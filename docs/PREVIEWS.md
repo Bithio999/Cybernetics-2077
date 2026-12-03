@@ -2,6 +2,14 @@
 
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
+## Monowire arm proportions (0.32.2)
+
+The first-person arms now keep their original proportions throughout charging. Native captures include charge rise, held charge, release and follow-through.
+
+![Held charge with corrected arm proportions](images/monowire-0.32.2/monowire-charge.png)
+
+[Charge rise](images/monowire-0.32.2/monowire-charge-rise.png) · [Release](images/monowire-0.32.2/monowire-release.png) · [Follow-through](images/monowire-0.32.2/monowire-follow-through.png) · [Third-person charge](images/monowire-0.32.2/monowire-third-person-charge.png)
+
 ## Cooldown dock (0.32.1)
 
 Native in-game HUD captures: icon-based actions, a quieter automatic row, charge markers and a live battery gauge. The dock wraps at smaller UI sizes and leaves the vanilla hotbar clear.

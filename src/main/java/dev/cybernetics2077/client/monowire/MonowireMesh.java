@@ -95,26 +95,13 @@ public final class MonowireMesh extends RenderStateShard {
       boolean left,
       MantisMotion.Pose pose,
       boolean far) {
-    arm(p, buffers, light, player, left, pose, far, new org.joml.Matrix4f());
-  }
-
-  public static void arm(
-      PoseStack p,
-      MultiBufferSource buffers,
-      int light,
-      AbstractClientPlayer player,
-      boolean left,
-      MantisMotion.Pose pose,
-      boolean far,
-      org.joml.Matrix4f upperWarp) {
     NativeArmSkin.cyberarm(
         p,
         buffers.getBuffer(RenderType.entityCutoutNoCull(player.getSkin().texture())),
         light,
         player,
         left,
-        MantisRig.elbow(pose),
-        upperWarp);
+        MantisRig.elbow(pose));
     p.pushPose();
     p.mulPose(MantisRig.elbow(pose));
     hardware(

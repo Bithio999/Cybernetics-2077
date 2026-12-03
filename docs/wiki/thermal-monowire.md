@@ -4,7 +4,7 @@
 
 <img src="assets/icons/thermal_monowire.png" alt="Thermal Monowire" width="48" height="48" class="item-icon">
 
-![Thermal Monowire in game](../images/monowire-0.31.0/thermal-monowire.png)
+![Thermal Monowire in game](../images/monowire-0.32.2/thermal-monowire.png)
 
 **Arms · Tiers 2–5.** **Damage type:** Thermal. 20% chance to ignite the target for four seconds.
 

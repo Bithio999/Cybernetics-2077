@@ -4,7 +4,7 @@
 
 <img src="assets/icons/monowire.png" alt="Monowire" width="48" height="48" class="item-icon">
 
-![Monowire in game](../images/monowire-0.31.0/monowire-ready.png)
+![Monowire in game](../images/monowire-0.32.2/monowire-ready.png)
 
 **Arms · Tiers 2–5.** **Damage type:** Physical. 20% chance to cause four bleeding pulses over four seconds.
 
@@ -19,9 +19,9 @@ Press **G** with both hands empty to deploy or retract. Left-click for a three-h
 
 Sweeps reach **6.5 blocks**; charged lashes reach **8 blocks** with a narrower arc. Each swing hits up to **eight** valid targets once. Walls, allies and PvP protection apply. Base attack intervals are **0.7 seconds**, or **1.2 seconds** after a charged lash. Held items remain stored and do not affect deployed attacks.
 
-[Charged lash](../images/monowire-0.31.1/monowire-charged-lash.png) · [Third-person sweep](../images/monowire-0.31.0/monowire-third-person-sweep.png) · [Sandevistan](../images/monowire-0.31.0/monowire-sandevistan.png)
+[Charged lash](../images/monowire-0.32.2/monowire-charged-lash.png) · [Third-person sweep](../images/monowire-0.31.0/monowire-third-person-sweep.png) · [Sandevistan](../images/monowire-0.32.2/monowire-sandevistan.png)
 
-[Watch deployment and attacks](../media/monowire-charge-0.31.1.mp4)
+[Held charge](../images/monowire-0.32.2/monowire-charge.png) · [Release](../images/monowire-0.32.2/monowire-release.png)
 
 ## Control payload
 

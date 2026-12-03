@@ -4,7 +4,7 @@
 
 <img src="assets/icons/electrical_monowire.png" alt="Electrifying Monowire" width="48" height="48" class="item-icon">
 
-![Electrical Monowire in game](../images/monowire-0.31.0/electrical-monowire.png)
+![Electrical Monowire in game](../images/monowire-0.32.2/electrical-monowire.png)
 
 **Arms · Tiers 2–5.** **Damage type:** Electrical. 20% chance to apply Slowness II and Weakness I for two seconds.
 

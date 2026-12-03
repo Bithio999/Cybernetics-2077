@@ -4,7 +4,7 @@
 
 <img src="assets/icons/toxic_monowire.png" alt="Toxic Monowire" width="48" height="48" class="item-icon">
 
-![Toxic Monowire in game](../images/monowire-0.31.0/toxic-monowire.png)
+![Toxic Monowire in game](../images/monowire-0.32.2/toxic-monowire.png)
 
 **Arms · Tiers 2–5.** **Damage type:** Chemical. 20% chance to apply Poison I for five seconds.
 

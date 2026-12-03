@@ -1,5 +1,9 @@
 # Validation
 
+## Monowire arm proportions (NeoForge 0.32.2)
+
+**131 JVM tests and the native Monowire review pass.** A new geometry regression covers 1,616 charge/release frames across both arm widths, sides and dominant hands: no arm scaling/shearing, hidden finite shoulder caps and native rest-frame handover. Native captures cover deployment, charge rise/hold/release/follow-through and third person; adjacent-target damage, payload upload, four variants and Sandevistan echoes also pass. Clean package and strict wiki checks pass. [Implementation](development/MONOWIRE-PROPORTIONS-0.32.2.md) · [Results](review/results/monowire-proportions-0.32.2.json) · [Native captures](PREVIEWS.md#monowire-arm-proportions-0322). Client visuals only; server combat suites are not rerun. Forge remains unchanged.
+
 ## Cooldown dock (NeoForge 0.32.1)
 
 **130 JVM tests and the native cooldown HUD review pass.** Actual synchronized equipment renders in ready, recovering and active states. Native captures and bounds checks cover 427×240 and 320×240 GUI sizes, battery/charge information, passive cooldowns, remapped modifier keys and a live Berserk model swap. Clean package and strict wiki checks pass. Combat values and timers are unchanged; the server gameplay suite is not rerun for this presentation change. [Implementation and scope](development/COOLDOWN-DOCK-0.32.1.md) · [Results](review/results/cooldown-dock-0.32.1.json) · [Native captures](PREVIEWS.md#cooldown-dock-0321). Forge remains 0.20.0.

@@ -99,18 +99,19 @@ public final class MonowireClient {
       for (boolean left : new boolean[] {false, true}) {
         var pose = motion(mc.player, left, e.getPartialTick());
         var matrix =
-            MantisView.filamentFrame(
-                left,
-                left == (mc.player.getMainArm() == HumanoidArm.LEFT),
-                mc.player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM,
-                e.getEquipProgress(),
-                e.getSwingProgress(),
-                pose);
+            MonowireView.frame(
+                MantisView.filamentFrame(
+                    left,
+                    left == (mc.player.getMainArm() == HumanoidArm.LEFT),
+                    mc.player.getSkin().model()
+                        == net.minecraft.client.resources.PlayerSkin.Model.SLIM,
+                    e.getEquipProgress(),
+                    e.getSwingProgress(),
+                    pose),
+                pose.ready());
         var p = e.getPoseStack();
         p.pushPose();
         p.mulPose(matrix);
-        // Anchor in the hand camera frame; the event stack also carries world orientation.
-        var upperWarp = MonowireView.upperWarp(matrix);
         dev.cybernetics2077.client.temporal.SandevistanTrails.hand(
             p,
             e.getMultiBufferSource(),
@@ -119,17 +120,9 @@ public final class MonowireClient {
             pose,
             e.getPackedLight(),
             recorder ->
-                MonowireMesh.arm(
-                    p, recorder, e.getPackedLight(), mc.player, left, pose, true, upperWarp));
+                MonowireMesh.arm(p, recorder, e.getPackedLight(), mc.player, left, pose, true));
         MonowireMesh.arm(
-            p,
-            e.getMultiBufferSource(),
-            e.getPackedLight(),
-            mc.player,
-            left,
-            pose,
-            false,
-            upperWarp);
+            p, e.getMultiBufferSource(), e.getPackedLight(), mc.player, left, pose, false);
         p.popPose();
         if (left) a = MonowireMesh.port(matrix, pose);
         else b = MonowireMesh.port(matrix, pose);
