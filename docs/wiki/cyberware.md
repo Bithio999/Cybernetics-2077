@@ -23,7 +23,7 @@ Choose a body system below. Each link opens an implant's effects, tiers and stat
 
 ## Tiers and buying
 
-Tiers run from **1–5**: white, green, blue, purple and orange. Each family starts at its listed tier and continues through tier 5. Higher tiers improve its effects.
+Tiers run from **1–5**: white, green, blue, purple and orange. Each family starts at its listed tier and continues through tier 5. Higher tiers improve its effects. Minecraft’s normal attribute limits still apply, including the maximum of **30 armor**.
 
 Buy implants from [daily ripperdoc stock](ripperdocs.md#daily-stock). Tiers 1–5 enter the pool at Street Cred **0 / 10 / 20 / 30 / 40**. Owning equipment allows you to install it regardless of its purchase requirement.
 

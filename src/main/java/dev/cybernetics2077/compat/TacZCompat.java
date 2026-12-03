@@ -140,6 +140,7 @@ public final class TacZCompat {
       cancel(event);
       return;
     }
+    ExpansionRuntime.attacked(shooter);
   }
 
   private static void reload(Object event) {

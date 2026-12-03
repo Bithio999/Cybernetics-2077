@@ -22,7 +22,8 @@
     "MobMeleeTimingMixin",
     "MobBowTimingMixin",
     "TacZRecoveryMixin",
-    "TacZBurstRecoveryMixin"
+    "TacZBurstRecoveryMixin",
+    "MobCyberarmDamageMixin"
   ],
   "injectors": {
     "defaultRequire": 1

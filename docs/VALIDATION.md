@@ -1,5 +1,9 @@
 # Validation
 
+## Complete cyberware audit (NeoForge 0.32.0)
+
+**130 JVM tests, 221 standalone GameTests and 246 GameTests with TaCZ/Tweaks pass.** The common lifecycle matrix physically installs, saves/restores, disables and removes all **398 tiered items across 113 families**. Focused regressions cover Tuner and kill recovery, neural overlap, medical/RAM stacks, poison, typed cyberarms, conditional defenses, death persistence and NPC adaptations. Native integrated-client checks verify synchronized neural/gun-recovery values, reserve slots, NPC uploads and rendered Sandevistan echoes. [Full findings and scope](development/CYBERWARE-AUDIT-0.32.0.md) · [Every-family index](review/results/cyberware-audit-0.32.0/families.md) · [Results](review/results/cyberware-audit-0.32.0.json). Forge remains 0.20.0.
+
 ## Charged pose and camera comfort (NeoForge 0.31.1)
 
 **130 JVM tests and the native Monowire review pass.** In-game captures cover charge rise, held charge, release, follow-through, third person, actual adjacent-target damage, payload upload, all variants and Sandevistan. Camera/scanner wobble uses 40% of the previous amplitude. This is a client-only adjustment; dedicated server suites were not rerun. [Results and scope](review/results/pose-wobble-0.31.1.json) · [Implementation](development/POSE-WOBBLE-0.31.1.md) · [Native footage](PREVIEWS.md#charged-monowire-framing-0311).

@@ -57,7 +57,10 @@ public final class AugmentRuntime {
 
   public static boolean berserk(Player p) {
     return p instanceof ServerPlayer server
-        ? p.isAlive() && berserkTier(p) > 0 && state(p).berserkEnd > now(server)
+        ? p.isAlive()
+            && berserkTier(p) > 0
+            && BerserkSpecs.matches(p)
+            && state(p).berserkEnd > now(server)
         : clientBerserk.test(p);
   }
 
@@ -125,13 +128,16 @@ public final class AugmentRuntime {
       s.smartTarget = null;
     }
     int b = berserkTier(p), pump = tier(p, BLOOD_PUMP), camo = tier(p, OPTICAL_CAMO);
-    if (s.berserkEnd != 0 && (time >= s.berserkEnd || b == 0)) {
-      if (b != 0 && p.isAlive()) p.heal(p.getMaxHealth() * .25f * s.berserkKills);
-      s.berserkReady = ExpansionRuntime.finished(p, s.berserkReady);
+    if (s.berserkEnd != 0 && (time >= s.berserkEnd || b == 0 || !BerserkSpecs.matches(p))) {
+      if (b != 0 && BerserkSpecs.matches(p) && p.isAlive())
+        p.heal(p.getMaxHealth() * .25f * s.berserkKills);
+      if (b > 0 && BerserkSpecs.matches(p))
+        s.berserkReady = ExpansionRuntime.finished(p, s.berserkReady);
       s.berserkEnd = 0;
       s.berserkKills = 0;
     }
-    if (s.camoEnd > 0 && time >= s.camoEnd) s.camoReady = ExpansionRuntime.finished(p, s.camoReady);
+    if (camo > 0 && s.camoEnd > 0 && time >= s.camoEnd)
+      s.camoReady = ExpansionRuntime.finished(p, s.camoReady);
     if (camo == 0 || time >= s.camoEnd) s.camoEnd = 0;
     if (pump == 0) s.pumpEnd = 0;
     while (s.pumpCharges < 2 && s.pumpNext != 0 && time >= s.pumpNext) {
@@ -250,6 +256,7 @@ public final class AugmentRuntime {
       case 5 -> {
         int t = berserkTier(p);
         if (t == 0 || time < s.berserkReady || berserk(p)) return false;
+        ExpansionRuntime.extra(p).putString("berserkFamily", ExpansionImplants.os(p).id);
         s.berserkEnd = time + (ExpansionImplants.os(p) == MILITECH_BERSERK ? 240 : (6 + t) * 20L);
         s.berserkReady =
             ExpansionRuntime.cooldown(
@@ -343,12 +350,12 @@ public final class AugmentRuntime {
         || s.pumpCharges <= 0
         || p.getHealth() >= p.getMaxHealth()) return false;
     s.pumpCharges--;
-    if (s.pumpCharges == 0) s.pumpNext = ExpansionRuntime.finished(p, s.pumpNext);
     ExpansionRuntime.medicalUsed(p);
     if (s.pumpNext == 0) {
-      s.pumpPeriod = (int) ((50 - t * 5) * 20 / (1 + tier(p, CELLULAR_ADAPTER) * .02));
+      s.pumpPeriod = ExpansionRuntime.medicalRechargeTicks(p, t);
       s.pumpNext = now(p) + s.pumpPeriod;
     }
+    if (s.pumpCharges == 0) s.pumpNext = ExpansionRuntime.finished(p, s.pumpNext);
     s.pumpEnd = now(p) + 120;
     s.pumpPulse = now(p) + 20;
     p.heal(p.getMaxHealth() * (.1f + t * .05f));
@@ -409,7 +416,8 @@ public final class AugmentRuntime {
                 || target instanceof Mob m
                     && (dev.cybernetics2077.mob.MobImplants.supported(m)
                         || m.getMainHandItem().getItem()
-                            instanceof net.minecraft.world.item.ProjectileWeaponItem);
+                            instanceof net.minecraft.world.item.ProjectileWeaponItem
+                        || dev.cybernetics2077.compat.TacZCompat.gun(m.getMainHandItem()));
       else if (optic == ORACLE)
         eligible =
             target instanceof LivingEntity living && hostile(p, living)
@@ -496,7 +504,7 @@ public final class AugmentRuntime {
     long time = now(p);
     if (t > 0 && time - s.lastCombat >= 100 && time >= s.adrenalineReady) {
       s.adrenalineEnd = time + (4 + t) * 20L;
-      s.adrenalineReady = time + 400;
+      s.adrenalineReady = ExpansionRuntime.cooldown(p, time + 400);
     }
     s.lastCombat = time;
   }
@@ -554,6 +562,7 @@ public final class AugmentRuntime {
   @SubscribeEvent
   public static void death(LivingDeathEvent e) {
     if (e.getEntity() instanceof ServerPlayer dead) {
+      ExpansionRuntime.clearActive(dead);
       var s = state(dead);
       s.berserkEnd = s.camoEnd = s.pumpEnd = s.adrenalineEnd = s.scanUntil = 0;
       s.berserkKills = 0;

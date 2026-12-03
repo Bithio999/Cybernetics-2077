@@ -60,7 +60,9 @@ public final class HandsRuntime {
         || p.distanceToSqr(target) > Math.pow(24 + 4 * tier, 2)) return;
     var s = AugmentRuntime.state(p);
     s.smartTarget = target.getUUID();
-    s.smartUntil = AugmentRuntime.now(p) + (2 + tier) * 20L;
+    s.smartUntil =
+        AugmentRuntime.now(p)
+            + Math.round((2 + tier) * 20L * (AugmentRuntime.tier(p, TYGER_IMPRINT) > 0 ? 1.2 : 1));
   }
 
   public static LivingEntity locked(ServerPlayer p) {
@@ -123,6 +125,7 @@ public final class HandsRuntime {
     if (data.contains(DATA)) return;
     var t = new CompoundTag();
     data.put(DATA, t); // Mark once, including shots with no implants.
+    ExpansionRuntime.attacked(p);
     if (!p.isAlive() || p.isSpectator()) return;
     var target =
         p instanceof ServerPlayer player
@@ -138,6 +141,13 @@ public final class HandsRuntime {
         arrow instanceof ThrownTrident ? 0 : AugmentRuntime.tier(p, BALLISTIC_COPROCESSOR));
     t.putInt("flat", arrow instanceof ThrownTrident ? 0 : AugmentRuntime.tier(p, IMMOVABLE_FORCE));
     t.putInt("micro", AugmentRuntime.tier(p, MICROGENERATOR));
+    t.putBoolean(
+        "precision",
+        p instanceof Mob m
+            && m.getTarget() != null
+            && m.hasLineOfSight(m.getTarget())
+            && (m.getMainHandItem().getItem() instanceof BowItem
+                || m.getMainHandItem().getItem() instanceof CrossbowItem));
     t.putBoolean(
         "modified",
         smart > 0 || t.getInt("bounce") > 0 || t.getInt("flat") > 0 || t.getInt("micro") > 0);
@@ -282,10 +292,10 @@ public final class HandsRuntime {
   @SubscribeEvent
   public static void charging(LivingEntityUseItemEvent.Tick e) {
     var entity = e.getEntity();
-    if (!ranged(e.getItem())) return;
+    if (!ranged(e.getItem()) || dev.cybernetics2077.compat.TacZCompat.gun(e.getItem())) return;
     int tier =
-        entity instanceof ServerPlayer p
-            ? AugmentRuntime.tier(p, IMMOVABLE_FORCE)
+        !entity.level().isClientSide
+            ? AugmentRuntime.tier(entity, IMMOVABLE_FORCE)
             : clientImmovable.applyAsInt(entity);
     if (tier > 0
         && entity.level().getGameTime() % HandsRules.chargePeriod(tier) == 0
@@ -333,7 +343,7 @@ public final class HandsRuntime {
     var s = AugmentRuntime.state(p);
     long now = AugmentRuntime.now(p);
     if (tier == 0 || now < s.microReady) return;
-    s.microReady = now + (12 - tier) * 20L;
+    s.microReady = ExpansionRuntime.cooldown(p, now + (12 - tier) * 20L);
     var point = main.getBoundingBox().getCenter();
     var targets =
         p.serverLevel()

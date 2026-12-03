@@ -29,10 +29,10 @@ import net.neoforged.neoforge.event.entity.living.*;
 public final class AugmentExpansion {
   public static final ResourceKey<DamageType> DISCHARGE =
       ResourceKey.create(Registries.DAMAGE_TYPE, Cybernetics2077.id("cybernetic_discharge"));
-  public static java.util.function.ToIntFunction<Player> clientLynx = p -> 0;
+  public static java.util.function.ToIntFunction<LivingEntity> clientLynx = p -> 0;
 
   public static float stepVolume(Entity entity, float original) {
-    if (!(entity instanceof Player player)) return original;
+    if (!(entity instanceof LivingEntity player)) return original;
     int t =
         player.level().isClientSide
             ? clientLynx.applyAsInt(player)
@@ -110,6 +110,7 @@ public final class AugmentExpansion {
       }
       if (!healing || harmful) continue;
       var result = stack.getItem().finishUsingItem(stack, p.serverLevel(), p);
+      ExpansionRuntime.medicalUsed(p);
       p.getInventory().setItem(slot, result);
       p.getInventory().setChanged();
       p.level()

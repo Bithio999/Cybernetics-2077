@@ -142,9 +142,12 @@ public final class SandevistanGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "sandevistan", timeoutTicks = 80)
+  @GameTest(template = "empty", batch = "nativeTemporalClock", timeoutTicks = 200)
   public static void nativeMobAndProjectileTicksSlowWhileWorldTimeDoesNot(GameTestHelper h) {
     var p = runner(h, 5);
+    // Arena fixtures are closer together than a temporal field's radius. Measure this clock
+    // away from other fixtures so their stronger active fields cannot change the expected pace.
+    p.setPos(p.getX() + 1024, 180, p.getZ() + 1024);
     AugmentRuntime.action(p, 13);
     var center = new net.minecraft.world.level.ChunkPos(p.blockPosition());
     var alreadyForced =
@@ -159,6 +162,9 @@ public final class SandevistanGameTests {
                     "Waiting for forced chunk to tick entities"))
         .thenExecute(
             () -> {
+              h.assertTrue(
+                  Math.abs(Sandevistan.strength(p) - 2) < .0001,
+                  "Timing fixture did not activate Dynalar");
               var mob = EntityType.ZOMBIE.create(h.getLevel());
               mob.setPos(p.position().add(0, 0, 5));
               mob.setNoAi(true);
@@ -169,31 +175,51 @@ public final class SandevistanGameTests {
               arrow.setNoGravity(true);
               arrow.setDeltaMovement(0, 0, .1);
               h.getLevel().addFreshEntity(arrow);
-              long start = h.getLevel().getGameTime();
-              h.runAfterDelay(
-                  20,
-                  () -> {
-                    try {
-                      h.assertTrue(
-                          mob.tickCount >= 11
-                              && mob.tickCount <= 14
-                              && arrow.tickCount >= 11
-                              && arrow.tickCount <= 14,
-                          "Native ticks not paced: " + mob.tickCount + "/" + arrow.tickCount);
-                      h.assertTrue(h.getLevel().getGameTime() - start >= 20, "World clock slowed");
-                      h.assertTrue(arrow.getZ() - p.getZ() < 7, "Projectile physics did not slow");
-                    } finally {
-                      mob.discard();
-                      arrow.discard();
-                      cleanup(p);
-                      for (int x = center.x - 1; x <= center.x + 1; x++)
-                        for (int z = center.z - 1; z <= center.z + 1; z++)
-                          if (!alreadyForced.contains(
-                              net.minecraft.world.level.ChunkPos.asLong(x, z)))
-                            h.getLevel().setChunkForced(x, z, false);
-                    }
-                    h.succeed();
-                  });
+              // Entity-manager activation can lag the chunk-ready flag, especially with TaCZ.
+              // Start the measurement only after both native entities have actually ticked.
+              h.startSequence()
+                  .thenWaitUntil(
+                      () ->
+                          h.assertTrue(
+                              mob.tickCount > 0 && arrow.tickCount > 0,
+                              "Waiting for native entity activation"))
+                  .thenExecute(
+                      () -> {
+                        long start = h.getLevel().getGameTime();
+                        int mobStart = mob.tickCount, arrowStart = arrow.tickCount;
+                        double arrowZ = arrow.getZ();
+                        h.runAfterDelay(
+                            20,
+                            () -> {
+                              try {
+                                h.assertTrue(
+                                    mob.tickCount - mobStart >= 11
+                                        && mob.tickCount - mobStart <= 14
+                                        && arrow.tickCount - arrowStart >= 11
+                                        && arrow.tickCount - arrowStart <= 14,
+                                    "Native ticks not paced: "
+                                        + (mob.tickCount - mobStart)
+                                        + "/"
+                                        + (arrow.tickCount - arrowStart)
+                                        + "; field pace="
+                                        + Sandevistan.pace(mob));
+                                h.assertTrue(
+                                    h.getLevel().getGameTime() - start >= 20, "World clock slowed");
+                                h.assertTrue(
+                                    arrow.getZ() - arrowZ < 1.5, "Projectile physics did not slow");
+                              } finally {
+                                mob.discard();
+                                arrow.discard();
+                                cleanup(p);
+                                for (int x = center.x - 1; x <= center.x + 1; x++)
+                                  for (int z = center.z - 1; z <= center.z + 1; z++)
+                                    if (!alreadyForced.contains(
+                                        net.minecraft.world.level.ChunkPos.asLong(x, z)))
+                                      h.getLevel().setChunkForced(x, z, false);
+                              }
+                              h.succeed();
+                            });
+                      });
             });
   }
 

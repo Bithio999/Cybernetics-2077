@@ -16,3 +16,5 @@
 | 5 | Kills recover 7.5% of active cyberware cooldowns. | €$75,000 | 40 |
 
 [All cyberware](cyberware.md) · [Installation](installation.md) · [Daily stock](ripperdocs.md#daily-stock)
+
+When installed with [Newton Module](newton-module.md), only the stronger recovery percentage applies. Recovery reduces the remaining recharge time, including a partially recharged Sandevistan battery.

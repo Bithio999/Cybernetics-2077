@@ -41,6 +41,49 @@ public final class ExpansionRuntime {
         .getStackInSlot(CyberwareCategory.OPERATING_SYSTEM.firstSlot());
   }
 
+  public static long lastActivity(LivingEntity e) {
+    var x = extra(e);
+    long last = e.level().getGameTime() - 10000;
+    for (String key : new String[] {"lastAttack", "lastDamage", "lastThreat"})
+      if (x.contains(key)) last = Math.max(last, x.getLong(key));
+    return last;
+  }
+
+  public static void clearActive(ServerPlayer p) {
+    var x = extra(p);
+    for (String key :
+        new String[] {
+          "chronoEnd",
+          "reflexEnd",
+          "synapticEnd",
+          "kerenzikovEnd",
+          "boosterEnd",
+          "tyrosineEnd",
+          "countershellEnd",
+          "defenzikovEnd",
+          "adrenoEnd",
+          "disguiseEnd",
+          "disabledUntil",
+          "jammedUntil"
+        }) x.putLong(key, 0);
+    x.putDouble("chronoStrength", 1);
+    x.putDouble("chronoPersonalStrength", 1);
+    x.putFloat("woundDebt", 0);
+    x.putFloat("woundRate", 0);
+    x.putBoolean("payingDebt", false);
+    Sandevistan.invalidate(p.level());
+  }
+
+  public static void attacked(LivingEntity e) {
+    if (e.level().isClientSide) return;
+    extra(e).putLong("lastAttack", e.level().getGameTime());
+    extra(e).putLong("disguiseEnd", 0);
+  }
+
+  public static void threatened(LivingEntity e) {
+    if (!e.level().isClientSide) extra(e).putLong("lastThreat", e.level().getGameTime());
+  }
+
   public static boolean operational(LivingEntity e) {
     return e.isAlive()
         && !e.isSpectator()
@@ -94,7 +137,7 @@ public final class ExpansionRuntime {
   }
 
   public static double temporalStrength(LivingEntity e) {
-    if (!operational(e)) return 1;
+    if (!operational(e) || disabled(e)) return 1;
     var x = e.level().isClientSide ? client.apply(e) : extra(e);
     return x.getLong("chronoEnd") > e.level().getGameTime()
         ? Math.clamp(x.getDouble("chronoStrength"), 1, 20)
@@ -103,22 +146,85 @@ public final class ExpansionRuntime {
 
   public static double personalStrength(LivingEntity e) {
     var x = e.level().isClientSide ? client.apply(e) : extra(e);
-    return x.getBoolean("chronoSelf") ? 1 : temporalStrength(e);
+    if (!operational(e) || disabled(e) || x.getLong("chronoEnd") <= e.level().getGameTime())
+      return 1;
+    return x.contains("chronoPersonalStrength")
+        ? Math.clamp(x.getDouble("chronoPersonalStrength"), 1, 20)
+        : x.getBoolean("chronoSelf") ? 1 : temporalStrength(e);
   }
 
   public static void chrono(
       LivingEntity e, double slow, int ticks, boolean self, String reason, int cooldown) {
     var x = extra(e);
     long now = e.level().getGameTime();
-    if (now < x.getLong(reason + "Ready") || disabled(e)) return;
-    x.putLong(reason + "Ready", now + cooldown);
-    if (now + ticks > x.getLong("chronoEnd")) {
+    if (now < x.getLong(reason + "Ready") || now < x.getLong(reason + "End") || disabled(e)) return;
+    x.putLong(reason + "Ready", cooldown(e, now + cooldown));
+    x.putLong(reason + "End", now + ticks);
+    x.putDouble(reason + "Strength", TemporalRules.acceleration(slow));
+    x.putBoolean(reason + "Self", self);
+    x.putLong("lastSync", now - 10);
+    refreshChrono(e);
+    if (e instanceof Mob m) Sandevistan.trackMob(m);
+    Sandevistan.invalidate(e.level());
+  }
+
+  private static boolean chronoEquipped(LivingEntity e, String reason) {
+    return switch (reason) {
+      case "reflex" -> tier(e, REFLEX_TUNER) > 0 || tier(e, REVULSOR) > 0;
+      case "synaptic" -> tier(e, SYNAPTIC_ACCELERATOR) > 0;
+      case "kerenzikov" -> tier(e, KERENZIKOV) > 0;
+      default -> false;
+    };
+  }
+
+  /** Keep overlapping neural fields independent, including Kerenzikov's expiration benefit. */
+  private static void refreshChrono(LivingEntity e) {
+    var x = extra(e);
+    long now = e.level().getGameTime();
+    if (!x.getBoolean("chronoMigrated")) {
+      String old = x.getString("chronoKind");
+      if (chronoEquipped(e, old) && x.getLong(old + "End") == 0 && x.getLong("chronoEnd") > now) {
+        x.putLong(old + "End", x.getLong("chronoEnd"));
+        x.putDouble(old + "Strength", x.getDouble("chronoStrength"));
+        x.putBoolean(old + "Self", x.getBoolean("chronoSelf"));
+      }
+      x.putBoolean("chronoMigrated", true);
+    }
+    double strength = 1, personal = 1;
+    long end = 0;
+    String strongest = "";
+    for (String reason : new String[] {"reflex", "synaptic", "kerenzikov"}) {
+      long until = x.getLong(reason + "End");
+      boolean equipped = chronoEquipped(e, reason) && !disabled(e);
+      if (until > now && !equipped) {
+        x.putLong(reason + "End", 0);
+        until = 0;
+      }
+      if (until > 0 && until <= now) {
+        if (reason.equals("kerenzikov") && equipped && tier(e, DEFENZIKOV) > 0)
+          x.putLong("defenzikovEnd", now + 80);
+        x.putLong(reason + "End", 0);
+      }
+      if (until <= now || !equipped) continue;
+      double value = x.getDouble(reason + "Strength");
+      if (value > strength) {
+        strength = value;
+        strongest = reason;
+      }
+      if (!x.getBoolean(reason + "Self")) personal = Math.max(personal, value);
+      end = Math.max(end, until);
+    }
+    boolean changed =
+        x.getLong("chronoEnd") != end
+            || x.getDouble("chronoStrength") != strength
+            || x.getDouble("chronoPersonalStrength") != personal;
+    x.putLong("chronoEnd", end);
+    x.putDouble("chronoStrength", strength);
+    x.putDouble("chronoPersonalStrength", personal);
+    x.putBoolean("chronoSelf", personal <= 1);
+    x.putString("chronoKind", strongest);
+    if (changed) {
       x.putLong("lastSync", now - 10);
-      x.putLong("chronoEnd", now + ticks);
-      x.putDouble("chronoStrength", TemporalRules.acceleration(slow));
-      x.putBoolean("chronoSelf", self);
-      x.putString("chronoKind", reason);
-      if (e instanceof Mob m) Sandevistan.trackMob(m);
       Sandevistan.invalidate(e.level());
     }
   }
@@ -156,14 +262,20 @@ public final class ExpansionRuntime {
     return 1
         + tier(e, CLUTCH_PADDING) * .04
         + (tier(e, ISOMETRIC_STABILIZER) > 0 ? .2 : 0)
-        + (e.level().getGameTime() < extra(e).getLong("boosterEnd") ? .1 : 0);
+        + (tier(e, UNIVERSAL_BOOSTER) > 0
+                && e.level().getGameTime() < extra(e).getLong("boosterEnd")
+            ? .1
+            : 0);
   }
 
   public static double meleeRate(LivingEntity e) {
     return 1
         + tier(e, MICROROTORS) * .05
         + (tier(e, ISOMETRIC_STABILIZER) > 0 ? .2 : 0)
-        + (e.level().getGameTime() < extra(e).getLong("boosterEnd") ? .1 : 0);
+        + (tier(e, UNIVERSAL_BOOSTER) > 0
+                && e.level().getGameTime() < extra(e).getLong("boosterEnd")
+            ? .1
+            : 0);
   }
 
   public static float critChance(LivingEntity e, Entity target) {
@@ -172,16 +284,23 @@ public final class ExpansionRuntime {
     return 1 - (1 - c) * (1 - d);
   }
 
-  public static float attackBonus(
-      LivingEntity e, LivingEntity target, boolean ranged, boolean headshot, boolean precision) {
-    float n = 1;
-    if (tier(e, MECHATRONIC_CORE) > 0
+  public static float targetDamageMultiplier(
+      LivingEntity owner, LivingEntity target, boolean poison) {
+    float bonus = 1;
+    if (owner == target || owner.isAlliedTo(target)) return bonus;
+    if (tier(owner, MECHATRONIC_CORE) > 0
         && (target instanceof net.minecraft.world.entity.animal.IronGolem
             || dev.cybernetics2077.mob.EnhancedMobs.enhanced(target)
             || target instanceof dev.cybernetics2077.mob.Cyberpsycho))
-      n *= 1 + tier(e, MECHATRONIC_CORE) * .08f;
-    if (tier(e, BLACK_MAMBA) > 0 && target.hasEffect(MobEffects.POISON))
-      n *= 1 + tier(e, BLACK_MAMBA) * .044f;
+      bonus *= 1 + tier(owner, MECHATRONIC_CORE) * .08f;
+    if (!poison && tier(owner, BLACK_MAMBA) > 0 && target.hasEffect(MobEffects.POISON))
+      bonus *= 1 + tier(owner, BLACK_MAMBA) * .044f;
+    return bonus;
+  }
+
+  public static float attackBonus(
+      LivingEntity e, LivingEntity target, boolean ranged, boolean headshot, boolean precision) {
+    float n = 1;
     if (ranged && headshot && e.level().getGameTime() < extra(e).getLong("tyrosineEnd"))
       n *= 1 + tier(e, TYROSINE_INJECTOR) * .042f;
     if (ranged && precision) n *= 1 + tier(e, CELLULAR_ADAPTER) * .02f;
@@ -212,30 +331,7 @@ public final class ExpansionRuntime {
   }
 
   public static void reduceCooldowns(LivingEntity e, double fraction) {
-    var s = AugmentRuntime.state(e);
-    long n = e.level().getGameTime();
-    var x = extra(e);
-    for (String key :
-        new String[] {
-          "berserkReady",
-          "camoReady",
-          "heartReady",
-          "monitorReady",
-          "iceReady",
-          "adrenalineReady",
-          "microReady",
-          "reflexReady",
-          "synapticReady",
-          "kerenzikovReady"
-        })
-      if (x.getLong(key) > n) x.putLong(key, n + (long) ((x.getLong(key) - n) * (1 - fraction)));
-    s.heartReady = n + (long) (Math.max(0, s.heartReady - n) * (1 - fraction));
-    s.berserkReady = n + (long) (Math.max(0, s.berserkReady - n) * (1 - fraction));
-    s.camoReady = n + (long) (Math.max(0, s.camoReady - n) * (1 - fraction));
-    s.iceReady = n + (long) (Math.max(0, s.iceReady - n) * (1 - fraction));
-    if (s.pumpNext > n) s.pumpNext = n + (long) ((s.pumpNext - n) * (1 - fraction));
-    if (s.sandyEnd <= n)
-      s.sandyClock -= (long) (20 * Sandevistan.profile(s).recharge(s.sandyProfile) * fraction);
+    CyberwareCooldowns.reduce(e, fraction);
   }
 
   public static long cooldown(LivingEntity e, long ready) {
@@ -250,9 +346,11 @@ public final class ExpansionRuntime {
   public static boolean faceplate(ServerPlayer p) {
     var x = extra(p);
     long n = p.level().getGameTime();
-    if (tier(p, BEHAVIORAL_FACEPLATE) == 0
+    if (!CyberwareRuntime.usable(p)
+        || p.isPassenger()
+        || tier(p, BEHAVIORAL_FACEPLATE) == 0
         || n < x.getLong("faceplateReady")
-        || n - Math.max(x.getLong("lastAttack"), x.getLong("lastDamage")) < 100) return false;
+        || n - lastActivity(p) < 100) return false;
     x.putLong("disguiseEnd", n + 600);
     x.putLong("faceplateReady", cooldown(p, n + 18000));
     for (var m : p.serverLevel().getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(32)))
@@ -264,6 +362,13 @@ public final class ExpansionRuntime {
     return true;
   }
 
+  public static int medicalRechargeTicks(LivingEntity e, int tier) {
+    long n = e.level().getGameTime();
+    long base =
+        (long) ((50 - tier * 5) * 20L / (1 + AugmentRuntime.tier(e, CELLULAR_ADAPTER) * .02));
+    return (int) Math.max(1, cooldown(e, n + base) - n);
+  }
+
   public static void medicalUsed(LivingEntity e) {
     if (tier(e, UNIVERSAL_BOOSTER) > 0)
       extra(e).putLong("boosterEnd", e.level().getGameTime() + 100);
@@ -273,10 +378,7 @@ public final class ExpansionRuntime {
     if (!(e.level() instanceof ServerLevel) || !operational(e)) return;
     var x = extra(e);
     long n = e.level().getGameTime();
-    boolean combat =
-        n - x.getLong("lastDamage") < 100
-            || n - x.getLong("lastAttack") < 100
-            || e instanceof Mob m && m.getTarget() != null;
+    boolean combat = n - lastActivity(e) < 100 || e instanceof Mob m && m.getTarget() != null;
     if (!combat)
       combat =
           e.level()
@@ -285,23 +387,41 @@ public final class ExpansionRuntime {
                   .size()
               > 0;
     if (combat) x.putLong("lastCombat", n);
+    refreshChrono(e);
     QuantumTuner.tick(e);
     int reflex = Math.max(tier(e, REFLEX_TUNER), tier(e, REVULSOR));
     if (reflex > 0 && e.getHealth() <= e.getMaxHealth() * .25)
-      chrono(e, .6, 45 + reflex * 9, tier(e, REVULSOR) == 0, "reflex", 700);
+      chrono(
+          e,
+          .6,
+          tier(e, REVULSOR) > 0 ? 90 : 45 + reflex * 9,
+          tier(e, REVULSOR) == 0,
+          "reflex",
+          700);
     if (combat && !x.getBoolean("wasCombat")) {
+      if (e instanceof ServerPlayer p && tier(e, ADRENALINE_CONVERTER) > 0) {
+        var state = AugmentRuntime.state(p);
+        if (n >= state.adrenalineReady) {
+          state.adrenalineEnd = n + (4 + tier(e, ADRENALINE_CONVERTER)) * 20L;
+          state.adrenalineReady = cooldown(e, n + 400);
+        }
+      }
       if (tier(e, SYNAPTIC_ACCELERATOR) > 0)
         chrono(e, .5, 40 + tier(e, SYNAPTIC_ACCELERATOR) * 10, true, "synaptic", 1200);
       if (tier(e, ADRENO_TRIGGER) > 0 && n >= x.getLong("adrenoReady")) {
         x.putLong("adrenoEnd", n + (15 + 5 * tier(e, ADRENO_TRIGGER)) * 20);
-        x.putLong("adrenoReady", n + 800);
+        x.putLong("adrenoReady", cooldown(e, n + 800));
       }
     }
     x.putBoolean("wasCombat", combat);
     boolean aim =
         e instanceof ServerPlayer p
-            ? (dev.cybernetics2077.compat.TacZCompat.aiming(p) || p.isUsingItem())
-            : e instanceof Mob m && m.getTarget() != null && e.isUsingItem();
+            ? (dev.cybernetics2077.compat.TacZCompat.aiming(p)
+                || p.isUsingItem() && HandsRuntime.ranged(p.getUseItem()))
+            : e instanceof Mob m
+                && m.getTarget() != null
+                && e.isUsingItem()
+                && HandsRuntime.ranged(e.getUseItem());
     if (aim) {
       if (!x.getBoolean("aiming")) x.putLong("aimStart", n);
     } else x.putLong("aimStart", n);
@@ -314,17 +434,12 @@ public final class ExpansionRuntime {
           false,
           "kerenzikov",
           120);
-    if (x.getLong("chronoEnd") > 0 && n >= x.getLong("chronoEnd") && !x.getBoolean("chronoEnded")) {
-      if (x.getString("chronoKind").equals("kerenzikov") && tier(e, DEFENZIKOV) > 0)
-        x.putLong("defenzikovEnd", n + 80);
-      x.putBoolean("chronoEnded", true);
-      Sandevistan.invalidate(e.level());
-    } else if (n < x.getLong("chronoEnd")) x.putBoolean("chronoEnded", false);
+    refreshChrono(e);
     if (n % 10 == 0) {
       double move =
           (BerserkSpecs.active(e) && ExpansionImplants.os(e) == MILITECH_BERSERK ? .2 : 0)
               + (tier(e, LEEROY_LIGAMENT) > 0 ? .2 : 0)
-              + (n < x.getLong("adrenoEnd") ? .3 : 0)
+              + (tier(e, ADRENO_TRIGGER) > 0 && n < x.getLong("adrenoEnd") ? .3 : 0)
               + (n < x.getLong("tyrosineEnd") ? tier(e, TYROSINE_INJECTOR) * .022 : 0);
       if (e.getHealth() / e.getMaxHealth() < .25)
         move += tier(e, THREATEVAC) * .078 * (1 - e.getHealth() / e.getMaxHealth());
@@ -389,7 +504,9 @@ public final class ExpansionRuntime {
       int t = tier(e, manager);
       if (t > 0 && n >= x.getLong("ramManagerReady")) {
         ram(e, ram(e) + maxRam(e) * (manager == RAM_REALLOCATOR ? .2f + .05f * t : .1f + .04f * t));
-        x.putLong("ramManagerReady", n + (manager == RAM_REALLOCATOR ? 1500 : 1600));
+        x.putLong(
+            "ramManagerReady",
+            finished(e, cooldown(e, n + (manager == RAM_REALLOCATOR ? 1500 : 1600))));
       }
     }
     float debt = x.getFloat("woundDebt");
@@ -397,6 +514,7 @@ public final class ExpansionRuntime {
       x.putLong("woundPulse", n + 20);
       float part = Math.min(debt, x.getFloat("woundRate"));
       x.putFloat("woundDebt", Math.max(0, debt - part));
+      if (debt <= part) x.putFloat("woundRate", 0);
       x.putBoolean("payingDebt", true);
       try {
         e.hurt(
@@ -420,17 +538,26 @@ public final class ExpansionRuntime {
     if (event.getEntity() instanceof ServerPlayer p) tick(p);
   }
 
+  public static boolean meleeSource(DamageSource source) {
+    return source.is(DamageTypes.PLAYER_ATTACK)
+        || source.is(DamageTypes.MOB_ATTACK)
+        || MantisVariant.elemental(source);
+  }
+
   @SubscribeEvent
   public static void outgoing(LivingIncomingDamageEvent event) {
     if (!(event.getSource().getEntity() instanceof LivingEntity e) || e.level().isClientSide)
       return;
-    if (event.getSource().is(DamageTypes.PLAYER_ATTACK)
-        || event.getSource().is(DamageTypes.MOB_ATTACK)) {
-      extra(e).putLong("lastAttack", e.level().getGameTime());
-      extra(e).putLong("disguiseEnd", 0);
+    event.setAmount(
+        event.getAmount()
+            * targetDamageMultiplier(
+                e,
+                event.getEntity(),
+                event.getSource().is(net.neoforged.neoforge.common.NeoForgeMod.POISON_DAMAGE)));
+    if (meleeSource(event.getSource())) {
+      attacked(e);
     }
-    if (event.getSource().is(DamageTypes.PLAYER_ATTACK)
-        || event.getSource().is(DamageTypes.MOB_ATTACK))
+    if (meleeSource(event.getSource()))
       event.setAmount(event.getAmount() * attackBonus(e, event.getEntity(), false, false, false));
     if (event.getSource().getDirectEntity() instanceof AbstractArrow)
       event.setAmount(
@@ -441,10 +568,7 @@ public final class ExpansionRuntime {
                   true,
                   false,
                   event.getSource().getDirectEntity() instanceof AbstractArrow arrow
-                      && arrow.isCritArrow()));
-    if (event.getSource().is(DamageTypes.MAGIC)
-        && tier(e, BLACK_MAMBA) > 0
-        && event.getEntity().hasEffect(MobEffects.POISON)) event.setAmount(event.getAmount() * .1f);
+                      && NeuralInterference.precision(arrow)));
   }
 
   @SubscribeEvent(priority = EventPriority.HIGH)
@@ -481,8 +605,8 @@ public final class ExpansionRuntime {
     if ((e instanceof Player p
         ? p.getFoodData().getFoodLevel() > 17
         : e.getHealth() > e.getMaxHealth() * .85)) chance += tier(e, KINETIC_FRAME) * .032;
-    if (n < x.getLong("countershellEnd")) chance += .5;
-    if (n < x.getLong("defenzikovEnd")) chance += .9;
+    if (tier(e, COUNTERSHELL) > 0 && n < x.getLong("countershellEnd")) chance += .5;
+    if (tier(e, DEFENZIKOV) > 0 && n < x.getLong("defenzikovEnd")) chance += .9;
     if (Sandevistan.active(e) && Sandevistan.model(e) == SandevistanModel.QIANT) chance += .24;
     if (e.getRandom().nextDouble() < Math.min(.95, chance))
       amount *= 1 - Math.min(.9, .5 + tier(e, NEOFIBER) * .02 + tier(e, SPRING_JOINTS) * .032);
@@ -531,6 +655,7 @@ public final class ExpansionRuntime {
   @SubscribeEvent
   public static void targeting(LivingChangeTargetEvent event) {
     if (event.getNewAboutToBeSetTarget() instanceof ServerPlayer p
+        && tier(p, BEHAVIORAL_FACEPLATE) > 0
         && p.level().getGameTime() < extra(p).getLong("disguiseEnd"))
       event.setNewAboutToBeSetTarget(null);
   }
@@ -564,8 +689,7 @@ public final class ExpansionRuntime {
         || e.onGround()
         || !BerserkSpecs.active(e)
         || ExpansionImplants.os(e) != ZETATECH_BERSERK
-        || !(event.getSource().is(DamageTypes.PLAYER_ATTACK)
-            || event.getSource().is(DamageTypes.MOB_ATTACK))) return;
+        || !(meleeSource(event.getSource()))) return;
     var x = extra(e);
     long n = e.level().getGameTime();
     if (x.getBoolean("slamming") || n < x.getLong("slamReady")) return;
@@ -631,10 +755,15 @@ public final class ExpansionRuntime {
   public static void kill(LivingDeathEvent event) {
     if (event.isCanceled()
         || !(event.getSource().getEntity() instanceof LivingEntity e)
-        || e.level().isClientSide) return;
+        || e.level().isClientSide
+        || e == event.getEntity()
+        || e.isAlliedTo(event.getEntity())
+        || e instanceof ServerPlayer p
+            && (!AugmentRuntime.enemyKind(p, event.getEntity())
+                || event.getEntity() instanceof Player other
+                    && (!p.server.isPvpAllowed() || !p.canHarmPlayer(other)))) return;
     reduceCooldowns(e, Math.max(tier(e, AXOLOTL) * .015, tier(e, NEWTON_MODULE) * .003));
-    if (event.getSource().is(DamageTypes.PLAYER_ATTACK)
-        || event.getSource().is(DamageTypes.MOB_ATTACK)) {
+    if (meleeSource(event.getSource())) {
       if (tier(e, TYROSINE_INJECTOR) > 0)
         extra(e).putLong("tyrosineEnd", e.level().getGameTime() + 300);
       if (tier(e, ADRENALINE_BOOSTER) > 0) {

@@ -70,6 +70,7 @@ public final class MonowireRuntime {
     s.combo = heavy ? 3 : n - s.lastAttack > 35 ? 0 : s.nextCombo;
     s.nextCombo = (s.combo + 1) % 3;
     s.attack = s.lastAttack = n;
+    ExpansionRuntime.attacked(p);
     s.pendingHit = true;
     s.wireSource = stack(p);
     p.level()

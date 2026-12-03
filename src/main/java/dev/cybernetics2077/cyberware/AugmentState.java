@@ -103,7 +103,7 @@ public final class AugmentState implements INBTSerializable<CompoundTag> {
     pumpPulse = t.getLong("pumpPulse");
     pumpEnd = t.getLong("pumpEnd");
     pumpCharges = t.contains("pumpCharges") ? Math.clamp(t.getInt("pumpCharges"), 0, 2) : 2;
-    pumpPeriod = t.contains("pumpPeriod") ? Math.clamp(t.getInt("pumpPeriod"), 500, 800) : 800;
+    pumpPeriod = t.contains("pumpPeriod") ? Math.clamp(t.getInt("pumpPeriod"), 1, 800) : 800;
     lastCombat = t.contains("lastCombat") ? t.getLong("lastCombat") : -10000;
     berserkKills = Math.max(0, t.getInt("berserkKills"));
     adrenalineEnd = t.getLong("adrenalineEnd");

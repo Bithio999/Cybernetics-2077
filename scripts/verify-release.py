@@ -69,7 +69,7 @@ with PortZip(jar) as z:
                 assert b'creative_sandevistan' not in z.read(n), 'Creative implant in survival acquisition: '+n
         for cls in ('temporal/GunRecoveryClock', 'compat/GunRecovery', 'mixin/TacZRecoveryMixin', 'mixin/TacZBurstRecoveryMixin', 'mixin/client/TacZClientRecoveryMixin'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing gun recovery integration: '+cls
-        for cls in ('psychosis/CyberpsychosisProgress','psychosis/CyberpsychosisState','psychosis/CyberpsychosisRuntime','psychosis/PsychosisEffects','cyberware/QuantumTuner','psychosis/ImmunoblockerItem','psychosis/ImplantLock','client/ui/CyberpsychosisClient'):
+        for cls in ('psychosis/CyberpsychosisProgress','psychosis/CyberpsychosisState','psychosis/CyberpsychosisRuntime','psychosis/PsychosisEffects','cyberware/QuantumTuner','cyberware/CyberwareCooldowns','cyberware/PoisonAttribution','mixin/MobCyberarmDamageMixin','psychosis/ImmunoblockerItem','psychosis/ImplantLock','client/ui/CyberpsychosisClient'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing cyberpsychosis implementation: '+cls
         assert language['item.cybernetics2077.immunoblocker']=='Immunoblocker'
         assert struct.unpack('>II',z.read('assets/cybernetics2077/textures/item/immunoblocker.png')[16:24])==(32,32)

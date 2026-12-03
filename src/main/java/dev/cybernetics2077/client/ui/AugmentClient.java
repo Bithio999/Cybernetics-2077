@@ -234,6 +234,8 @@ public final class AugmentClient {
     public static void setup(FMLClientSetupEvent e) {
       e.enqueueWork(
           () -> {
+            dev.cybernetics2077.cyberware.ExpansionRuntime.client =
+                entity -> CyberwareClient.state(entity.getId()).getCompound("expansion");
             dev.cybernetics2077.cyberware.AugmentExpansion.clientLynx =
                 p -> CyberwareClient.state(p.getId()).getInt("lynxTier");
             AugmentRuntime.clientCamo =

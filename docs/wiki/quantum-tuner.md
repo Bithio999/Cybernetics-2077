@@ -14,4 +14,6 @@
 | ---: | --- | ---: | ---: |
 | 5 | Removes up to 50s from a spent cyberware cooldown, including Second Heart. Rearms after 60s out of combat; other cooldowns -15%. | €$75,000 | 40 |
 
-The charge is spent once, either when an eligible cooldown starts or when the Tuner rearms while a cooldown is already running. On rearm, it reduces the **longest remaining eligible cooldown** automatically. It does not repeatedly refund every tick. Taking damage, attacking or remaining targeted by a nearby hostile delays rearming.
+The charge is spent once, either when an eligible cooldown starts or when the Tuner rearms while a cooldown is already running. On rearm, it reduces the **longest remaining eligible cooldown** automatically. It does not repeatedly refund every tick. Taking damage, firing or attacking, uploading a quickhack, receiving a hostile quickhack, or remaining targeted by a nearby hostile delays rearming.
+
+Eligible cooldowns include Second Heart, exhausted Blood Pump charges, Berserk, Optical Camo, Sandevistan recharge, Self-ICE, Microgenerator, RAM managers, neural slow triggers, Adrenaline Converter, Adreno-trigger and Faceplate. Active effects finish before a rearmed charge services their cooldown. Quickhack program cooldowns are separate.

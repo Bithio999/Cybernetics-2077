@@ -91,6 +91,15 @@ public final class FullExpansionClientReview {
             inv.setStackInSlot(
                 CyberwareCategory.SKELETON.firstSlot(),
                 new ItemStack(Cybernetics2077.augment(Augment.TITANIUM_BONES, 5)));
+            inv.setStackInSlot(
+                CyberwareCategory.CIRCULATORY_SYSTEM.firstSlot(),
+                new ItemStack(Cybernetics2077.augment(Augment.CLUTCH_PADDING, 5)));
+            inv.setStackInSlot(
+                CyberwareCategory.CIRCULATORY_SYSTEM.firstSlot() + 1,
+                new ItemStack(Cybernetics2077.augment(Augment.ISOMETRIC_STABILIZER, 5)));
+            inv.setStackInSlot(
+                CyberwareCategory.NERVOUS_SYSTEM.firstSlot(),
+                new ItemStack(Cybernetics2077.augment(Augment.REFLEX_TUNER, 5)));
             p.getData(Cybernetics2077.CARRY_RESERVE)
                 .setStackInSlot(0, new ItemStack(Items.DIAMOND, 4));
           });
@@ -135,6 +144,21 @@ public final class FullExpansionClientReview {
             }
             p.teleportTo(0, 90, -8);
           });
+    }
+    if (t == 20)
+      server(
+          p ->
+              dev.cybernetics2077.cyberware.ExpansionRuntime.chrono(
+                  p, .6, 80, true, "reflex", 700));
+    if (t == 40) {
+      double rate = dev.cybernetics2077.cyberware.ExpansionRuntime.gunRate(mc.player);
+      double strength = dev.cybernetics2077.cyberware.ExpansionRuntime.temporalStrength(mc.player);
+      if (Math.abs(rate - 1.4) > .001 || Math.abs(strength - 2.5) > .001)
+        throw new IllegalStateException(
+            "Neural client bridge lost server values: gunRate=" + rate + ", field=" + strength);
+      Files.writeString(
+          out.resolve("neural-sync-passed.txt"),
+          "PASS: actual server snapshots reached client gunRate=1.4 and neural strength=2.5.\n");
     }
     if (t == 180) {
       server(

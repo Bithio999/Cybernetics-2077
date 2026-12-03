@@ -47,7 +47,7 @@ public final class ExpansionImplants {
     String s =
         switch (a) {
           case AXOLOTL -> "Kills recover " + (t * 1.5) + "% of active cyberware cooldowns.";
-          case NEWTON_MODULE -> "Kills recover " + (t * .3) + "% of active cyberware cooldowns.";
+          case NEWTON_MODULE -> "Kills recover " + Augment.number(t * .3) + "% of active cyberware cooldowns.";
           case BIOCONDUCTOR ->
               "Quickhacks gain " + (t * 8) + "% crit chance (1.5× damage). -4 max RAM.";
           case COX_2 -> "Quickhacks always critically hit for 1.5× damage. -4 max RAM.";

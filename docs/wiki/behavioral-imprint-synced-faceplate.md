@@ -15,3 +15,5 @@
 | 5 | J: shed mob pursuit when out of combat for 5s. Disguise for 30s / recharge 15 minutes. Players can still recognize you. | €$75,000 | 40 |
 
 [All cyberware](cyberware.md) · [Installation](installation.md) · [Daily stock](ripperdocs.md#daily-stock)
+
+Uses the Face socket instead of Kiroshi Optics, so the scanner is unavailable while Faceplate is installed. Attacking, firing or uploading a quickhack breaks the disguise.

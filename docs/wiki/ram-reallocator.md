@@ -16,3 +16,5 @@
 | 5 | Below 20% RAM: restore 45% RAM. +2 max RAM / recharge 75s. | €$75,000 | 40 |
 
 [All cyberware](cyberware.md) · [Installation](installation.md) · [Daily stock](ripperdocs.md#daily-stock)
+
+Takes priority over [Camillo RAM Manager](camillo-ram-manager.md), with one shared refill cooldown.

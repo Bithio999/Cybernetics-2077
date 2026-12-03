@@ -51,6 +51,7 @@ public final class ScannerNetwork {
 
   public static dev.cybernetics2077.cyberware.CyberwareTier tier(
       net.minecraft.world.entity.player.Player player) {
+    if (dev.cybernetics2077.cyberware.ExpansionRuntime.disabled(player)) return null;
     var stack =
         player
             .getData(Cybernetics2077.CYBERWARE)

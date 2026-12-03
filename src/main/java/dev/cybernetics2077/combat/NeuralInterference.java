@@ -72,11 +72,16 @@ public final class NeuralInterference {
     }
   }
 
+  public static boolean precision(AbstractArrow arrow) {
+    return arrow.isCritArrow()
+        || arrow.getPersistentData().getCompound(HandsRuntime.DATA).getBoolean("precision");
+  }
+
   @SubscribeEvent
   public static void hit(LivingDamageEvent.Post e) {
     if (e.getNewDamage() > 0
         && e.getSource().getDirectEntity() instanceof AbstractArrow arrow
-        && arrow.isCritArrow()
+        && precision(arrow)
         && e.getSource().getEntity() instanceof LivingEntity owner)
       ExpansionRuntime.precisionHit(owner, e.getEntity());
   }

@@ -71,6 +71,7 @@ public final class CyberwareRuntime {
   }
 
   public static CyberwareTier bladeTier(Player p) {
+    if (ExpansionRuntime.disabled(p)) return null;
     var stack =
         p.getData(Cybernetics2077.CYBERWARE).getStackInSlot(CyberwareCategory.ARMS.firstSlot());
     return stack.getItem() instanceof MantisBladesItem item ? item.tier() : null;
@@ -309,6 +310,7 @@ public final class CyberwareRuntime {
     s.nextCombo = (s.combo + 1) % 3;
     s.attack = now;
     s.lastAttack = now;
+    ExpansionRuntime.attacked(p);
     s.pendingHit = true;
     if (heavy) beginLunge(p);
     p.level()
@@ -348,6 +350,7 @@ public final class CyberwareRuntime {
     long start = s.uploads.isEmpty() ? now : Math.max(now, s.uploads.getLast().finish);
     int cost = quickhackCost(p, program);
     float damage = quickhackDamage(p, program);
+    ExpansionRuntime.attacked(p);
     s.ram -= cost;
     s.uploads.add(
         new Upload(

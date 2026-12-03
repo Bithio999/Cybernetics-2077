@@ -7,6 +7,13 @@ import net.minecraft.world.entity.LivingEntity;
 
 /** Model differences survive tier upgrades; Moore Tech does not inherit Biodyne's crit package. */
 public final class BerserkSpecs {
+  public static boolean matches(LivingEntity e) {
+    var os = ExpansionImplants.os(e);
+    var x = ExpansionRuntime.extra(e);
+    return os != null
+        && (!x.contains("berserkFamily") || x.getString("berserkFamily").equals(os.id));
+  }
+
   public static boolean active(LivingEntity e) {
     return e instanceof ServerPlayer p
         ? AugmentRuntime.berserk(p)

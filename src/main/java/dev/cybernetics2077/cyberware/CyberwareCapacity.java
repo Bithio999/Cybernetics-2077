@@ -12,7 +12,16 @@ public final class CyberwareCapacity {
   }
 
   public static int limit(Player player) {
-    int t = AugmentRuntime.tier(player, Augment.CHROME_COMPRESSOR);
+    // Capacity is the installed chassis budget, not an active combat effect.
+    var installed =
+        player
+            .getData(Cybernetics2077.CYBERWARE)
+            .getStackInSlot(CyberwareCategory.OPERATING_SYSTEM.firstSlot());
+    int t =
+        installed.getItem() instanceof AugmentItem item
+                && item.augment() == Augment.CHROME_COMPRESSOR
+            ? item.tier().level
+            : 0;
     return (int)
         Math.clamp(
             (long)

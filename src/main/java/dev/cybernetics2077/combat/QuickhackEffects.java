@@ -71,6 +71,8 @@ public final class QuickhackEffects {
       float damage,
       ItemStack sourceDeck) {
     if (!NeuralActors.canAttack(p, target)) return;
+    dev.cybernetics2077.cyberware.ExpansionRuntime.attacked(p);
+    dev.cybernetics2077.cyberware.ExpansionRuntime.threatened(target);
     Vec3 origin = target.position().add(0, target.getBbHeight() * .6, 0);
     float duration =
         sourceDeck.getItem() instanceof CyberdeckItem d ? d.durationMultiplier(program) : 1;

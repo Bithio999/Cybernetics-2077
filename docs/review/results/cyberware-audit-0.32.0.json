@@ -1,0 +1,84 @@
+{
+  "version": "0.32.0",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21",
+  "catalogueLifecycle": {
+    "families": 113,
+    "tieredItems": 398,
+    "status": "passed",
+    "evidence": "cyberware-audit-0.32.0/every-tier.json",
+    "scope": "Physical install, runtime tier/availability lookup, save/load, malfunction and removal. Conditional abilities are covered through source review and focused tests, not all possible loadouts."
+  },
+  "jvmTests": {
+    "tests": 130,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "standaloneGameTests": {
+    "tests": 221,
+    "failures": 0
+  },
+  "optionalGameTests": {
+    "tests": 246,
+    "failures": 0,
+    "includesStandaloneSuite": true,
+    "tacz": "1.2.0-hotfix",
+    "taczTweaks": "3.0.0-alpha.12+1.21.1-neoforge",
+    "kotlinForForge": "5.13.0",
+    "yacl": "3.8.2+1.21.1-neoforge"
+  },
+  "newServerRegressions": {
+    "standalone": 28,
+    "optionalTaCZ": 2
+  },
+  "coverage": [
+    "Actual Quantum Tuner timer storage, one charge, 60-second rearm and existing cooldowns",
+    "Kill recovery uses remaining recharge and stronger Axolotl/Newton once",
+    "Blood Pump, Cellular Adapter, Biomonitor, Universal Booster and Tuner stacks/save-load",
+    "RAM-manager priority, RAM capacities, Feen-X threshold and RAM Recoup",
+    "Independent neural windows, mixed personal slowing and Defenzikov expiration",
+    "Every Sandevistan/Berserk tier activation/expiry and model swap isolation",
+    "Conditional armor, proximity/directional reduction, mitigation and projectile-block cap",
+    "Typed cyberarms, Mechatronic/Black Mamba single damage application, attributed native poison",
+    "Equipment removal, malfunction, Compressor installation budget and real death persistence",
+    "NPC medical, native elemental melee/bow, Jenkins fatigue, Lynx and physical deck-swap refunds",
+    "TaCZ native bullet pipeline and armed-mob optics recognition with Tweaks enabled"
+  ],
+  "nativeClient": {
+    "status": "passed",
+    "taczAndTweaks": true,
+    "checks": [
+      "Synchronized client gunRate 1.4 and neural strength 2.5 from actual server snapshots",
+      "Native tier-five reserve screen and slots",
+      "Three actual role models and catalogue item rendering",
+      "NPC installed-program uploads",
+      "NPC Sandevistan synchronization and rendered afterimages"
+    ],
+    "evidence": [
+      "cyberware-audit-0.32.0/native-passed.txt",
+      "cyberware-audit-0.32.0/native-neural-sync-passed.txt"
+    ],
+    "scope": "Integrated client with cloud software OpenGL; not a hardware benchmark or two-machine latency test."
+  },
+  "confirmedRules": [
+    "Minecraft armor attribute cap remains 30",
+    "Axolotl/Newton strongest recovery only",
+    "Reallocator takes priority over Camillo with one refill cooldown",
+    "COX-2/Bioconductor shared RAM penalty applied once",
+    "Cosmetic Johnny Special/Together Forever have no combat modifier",
+    "NPC adaptations do not open player screens"
+  ],
+  "wiki": {
+    "pages": 143,
+    "itemProgramFamilies": 122,
+    "strictBuild": "passed"
+  },
+  "package": "Clean production build; review fixtures and optional mod dependencies excluded; metadata/resources/mixins verified",
+  "forge": "0.20.0 unchanged",
+  "forgeSha256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a",
+  "limitations": [
+    "The full powerset of every possible loadout is not exhaustively tested",
+    "Third-party packs beyond the specified optional bridge are outside this audit"
+  ],
+  "sha256": "5fa706e15339cb1756142706d6c2fe140c4dc1b642f94232ed1e6d93f9375820"
+}

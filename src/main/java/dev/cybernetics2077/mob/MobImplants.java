@@ -47,6 +47,7 @@ public final class MobImplants {
 
   public static boolean berserk(Mob m) {
     return AugmentRuntime.berserkTier(m) > 0
+        && BerserkSpecs.matches(m)
         && state(m).getLong("berserkEnd") > m.level().getGameTime()
         && ExpansionRuntime.operational(m);
   }
@@ -196,11 +197,11 @@ public final class MobImplants {
         || x.getInt("pumpCharges") <= 0
         || m.getHealth() >= m.getMaxHealth()) return false;
     x.putInt("pumpCharges", x.getInt("pumpCharges") - 1);
-    if (x.getLong("pumpNext") == 0)
-      x.putLong(
-          "pumpNext",
-          ExpansionRuntime.cooldown(
-              m, n + (long) ((50 - t * 5) * 20L / (1 + tier(m, CELLULAR_ADAPTER) * .02))));
+    if (x.getLong("pumpNext") == 0) {
+      int period = ExpansionRuntime.medicalRechargeTicks(m, t);
+      x.putInt("pumpPeriod", period);
+      x.putLong("pumpNext", n + period);
+    }
     if (x.getInt("pumpCharges") == 0)
       x.putLong("pumpNext", ExpansionRuntime.finished(m, x.getLong("pumpNext")));
     x.putLong("pumpEnd", n + 120);
@@ -224,28 +225,34 @@ public final class MobImplants {
     var target = m.getTarget();
     boolean combat = target != null && NeuralActors.canAttack(m, target);
     int b = AugmentRuntime.berserkTier(m), pump = tier(m, BLOOD_PUMP);
-    if (x.getLong("berserkEnd") > 0 && n >= x.getLong("berserkEnd")) {
-      if (b > 0) m.heal(m.getMaxHealth() * .25f * x.getInt("berserkKills"));
-      x.putLong("berserkReady", ExpansionRuntime.finished(m, x.getLong("berserkReady")));
+    if (x.getLong("berserkEnd") > 0
+        && (n >= x.getLong("berserkEnd") || b == 0 || !BerserkSpecs.matches(m))) {
+      if (b > 0 && BerserkSpecs.matches(m))
+        m.heal(m.getMaxHealth() * .25f * x.getInt("berserkKills"));
+      if (b > 0 && BerserkSpecs.matches(m))
+        x.putLong("berserkReady", ExpansionRuntime.finished(m, x.getLong("berserkReady")));
       x.putInt("berserkKills", 0);
       x.putLong("berserkEnd", 0);
     }
     if (combat && b > 0 && n >= x.getLong("berserkReady")) {
+      x.putString("berserkFamily", ExpansionImplants.os(m).id);
       x.putLong(
           "berserkEnd", n + (ExpansionImplants.os(m) == MILITECH_BERSERK ? 240 : (6 + b) * 20));
       x.putLong(
           "berserkReady",
-          n
-              + (ExpansionImplants.os(m) == MILITECH_BERSERK
-                  ? 500
-                  : ExpansionImplants.os(m) == ZETATECH_BERSERK
-                      ? (50 - 5 * b) * 20
-                      : (60 - 5 * b) * 20));
+          ExpansionRuntime.cooldown(
+              m,
+              n
+                  + (ExpansionImplants.os(m) == MILITECH_BERSERK
+                      ? 500
+                      : ExpansionImplants.os(m) == ZETATECH_BERSERK
+                          ? (50 - 5 * b) * 20
+                          : (60 - 5 * b) * 20)));
     }
     int a = tier(m, ADRENALINE_CONVERTER);
     if (combat && !x.getBoolean("inCombat") && n >= x.getLong("adrenalineReady")) {
       x.putLong("adrenalineEnd", n + (4 + a) * 20L);
-      x.putLong("adrenalineReady", n + 400);
+      x.putLong("adrenalineReady", ExpansionRuntime.cooldown(m, n + 400));
       if (tier(m, HANDLE_WRAP) > 0 && n >= x.getLong("wrapReady")) {
         x.putLong("wrapEnd", n + 120);
         x.putLong("wrapReady", n + 200);
@@ -261,7 +268,20 @@ public final class MobImplants {
         "npc_adrenaline",
         n < x.getLong("adrenalineEnd") ? a * .08 : 0,
         AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-    if (combat) m.setSprinting(!(m.getMainHandItem().getItem() instanceof BowItem));
+    m.setSprinting(combat && !(m.getMainHandItem().getItem() instanceof BowItem));
+    long elapsed =
+        x.contains("jenkinsClock") ? Math.max(0, Math.min(100, n - x.getLong("jenkinsClock"))) : 1;
+    int fatigue =
+        (int)
+            Math.clamp(x.getInt("jenkinsFatigue") + (m.isSprinting() ? elapsed : -elapsed), 0, 100);
+    x.putLong("jenkinsClock", n);
+    x.putInt("jenkinsFatigue", fatigue);
+    ExpansionRuntime.modifier(
+        m,
+        Attributes.MOVEMENT_SPEED,
+        "npc_jenkins",
+        m.isSprinting() ? tier(m, JENKINS_TENDONS) * (.02 + .10 * (1 - fatigue / 100.)) : 0,
+        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     if (m instanceof Cyberpsycho c) c.combatVisual(berserk(m));
     var s = AugmentRuntime.state(m);
     int sandy = Sandevistan.tier(m);
@@ -305,7 +325,9 @@ public final class MobImplants {
           charges >= 2
               ? 0
               : x.getLong("pumpNext")
-                  + (long) ((50 - pump * 5) * 20L / (1 + tier(m, CELLULAR_ADAPTER) * .02)));
+                  + (x.getInt("pumpPeriod") > 0
+                      ? x.getInt("pumpPeriod")
+                      : ExpansionRuntime.medicalRechargeTicks(m, pump)));
     }
     if (pump > 0
         && m.getHealth() < m.getMaxHealth() * (tier(m, BIOMONITOR) > 0 ? .5 : .35)
@@ -357,7 +379,7 @@ public final class MobImplants {
       }
       if (tier(m, OPTICAL_CAMO) > 0 && n >= x.getLong("camoReady")) {
         int t = tier(m, OPTICAL_CAMO);
-        x.putLong("camoReady", n + (70 - 5 * t) * 20L);
+        x.putLong("camoReady", ExpansionRuntime.cooldown(m, n + (70 - 5 * t) * 20L));
         x.putLong("camoEnd", n + (3 + t) * 20L);
         m.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, (3 + t) * 20, 0, false, false));
       }
@@ -366,13 +388,9 @@ public final class MobImplants {
       x.putLong("camoReady", ExpansionRuntime.finished(m, x.getLong("camoReady")));
       x.putLong("camoEnd", 0);
     }
+    reconcileDeck(m);
     if (ExpansionRuntime.disabled(m)) x.remove("uploads");
     else if (hasPrograms(m)) uploads(m, target);
-    if (x.getLong("berserkReady") > n && !x.getBoolean("cooldownAdjusted")) {
-      x.putLong("berserkReady", ExpansionRuntime.cooldown(m, x.getLong("berserkReady")));
-      x.putBoolean("cooldownAdjusted", true);
-    }
-    if (n >= x.getLong("berserkReady")) x.putBoolean("cooldownAdjusted", false);
     ExpansionRuntime.tick(m);
     if (n % 20 == 0) {
       attributes(m);
@@ -382,6 +400,34 @@ public final class MobImplants {
       x.putLong("lastSync", n);
       PacketDistributor.sendToPlayersTrackingEntity(m, new CyberwareNetwork.State(snapshot(m)));
     }
+  }
+
+  private record UploadSource(ItemStack physical, ItemStack contents) {}
+
+  private static final Map<Mob, UploadSource> UPLOAD_SOURCES = new WeakHashMap<>();
+
+  private static void reconcileDeck(Mob m) {
+    var x = state(m);
+    var deck = ExpansionRuntime.deck(m);
+    var before = UPLOAD_SOURCES.get(m);
+    if (before != null
+        && before.physical == deck
+        && ItemStack.isSameItemSameComponents(before.contents, deck)) return;
+    boolean sameSaved =
+        before == null
+            && x.contains("uploadDeck")
+            && ItemStack.isSameItemSameComponents(
+                ItemStack.parseOptional(m.registryAccess(), x.getCompound("uploadDeck")), deck);
+    var jobs = x.getList("uploads", Tag.TAG_COMPOUND);
+    if (!sameSaved && !jobs.isEmpty()) {
+      int refund = 0;
+      for (var job : jobs) refund += ((CompoundTag) job).getInt("cost");
+      x.remove("uploads");
+      ExpansionRuntime.ram(m, ExpansionRuntime.ram(m) + refund);
+    }
+    if (deck.getItem() instanceof CyberdeckItem) x.put("uploadDeck", deck.save(m.registryAccess()));
+    else x.remove("uploadDeck");
+    UPLOAD_SOURCES.put(m, new UploadSource(deck, deck.copy()));
   }
 
   private static void uploads(Mob m, LivingEntity target) {
@@ -436,6 +482,7 @@ public final class MobImplants {
         x.putLong("hackReady", n + 20);
         var job = new CompoundTag();
         job.putUUID("target", target.getUUID());
+        job.putInt("cost", cost);
         job.putInt("kind", p.kind().ordinal());
         job.putInt("tier", p.tier().level);
         long start =
@@ -489,6 +536,7 @@ public final class MobImplants {
       t.putInt("wireVariant", wire.variant().ordinal());
       t.putInt("wireCombo", state(m).getInt("wireCombo"));
     }
+    t.putInt("lynxTier", tier(m, LYNX_PAWS));
     t.putBoolean("berserk", berserk(m));
     var neural = state(m).copy();
     neural.putDouble("gunRate", ExpansionRuntime.gunRate(m));
@@ -500,8 +548,10 @@ public final class MobImplants {
 
   public static LivingEntity smartTarget(Mob m) {
     var target = m.getTarget();
-    return (tier(m, SMART_LINK) > 0 || tier(m, TYGER_IMPRINT) > 0)
+    int smart = HandsRuntime.smartTier(m);
+    return smart > 0
             && target != null
+            && m.distanceToSqr(target) <= Math.pow(24 + 4 * smart, 2)
             && NeuralActors.canAttack(m, target)
             && m.hasLineOfSight(target)
         ? target
@@ -513,7 +563,7 @@ public final class MobImplants {
     long n = m.level().getGameTime();
     var x = state(m);
     if (t == 0 || n < x.getLong("microReady")) return;
-    x.putLong("microReady", n + (12 - t) * 20L);
+    x.putLong("microReady", ExpansionRuntime.cooldown(m, n + (12 - t) * 20L));
     shock(m, origin, t, 3, 4);
   }
 
@@ -572,7 +622,8 @@ public final class MobImplants {
   public static void incoming(LivingIncomingDamageEvent event) {
     if (!(event.getSource().getEntity() instanceof Mob m) || !supported(m) || !m.isAlive()) return;
     float damage = event.getAmount();
-    boolean melee = event.getSource().is(DamageTypes.MOB_ATTACK);
+    boolean melee =
+        event.getSource().is(DamageTypes.MOB_ATTACK) || MantisVariant.elemental(event.getSource());
     if (!melee && event.getSource().is(DamageTypeTags.IS_PROJECTILE) && EnhancedMobs.enhanced(m)) {
       var loadout = EnhancedMobs.loadout(m);
       damage *= 1 + loadout.count() * loadout.averageTier() * .08f;
@@ -582,7 +633,15 @@ public final class MobImplants {
         || event.getSource().is(DamageTypeTags.IS_PROJECTILE)
             && !dev.cybernetics2077.compat.TacZCompat.bullet(event.getSource().getDirectEntity())) {
       float stab =
-          melee && m.getMainHandItem().getItem() instanceof SwordItem ? tier(m, STABBER) * .04f : 0;
+          melee
+                  && (m.getMainHandItem().getItem() instanceof SwordItem
+                      || m.getData(Cybernetics2077.CYBERWARE)
+                              .getStackInSlot(CyberwareCategory.ARMS.firstSlot())
+                              .getItem()
+                          instanceof MantisBladesItem
+                      || MonowireRuntime.item(m) != null)
+              ? tier(m, STABBER) * .04f
+              : 0;
       float visual =
           tier(m, VISUAL_CORTEX_SUPPORT)
               * .06f
@@ -620,6 +679,7 @@ public final class MobImplants {
         || state(m).getBoolean("payingDebt")
         || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
     float damage = event.getNewDamage() * (1 - tier(m, PAIN_EDITOR) * .02f);
+    if (event.getSource().is(DamageTypeTags.IS_FALL)) damage *= 1 - tier(m, LYNX_PAWS) * .04f;
     if (berserk(m)) {
       damage =
           ExpansionImplants.os(m) == MILITECH_BERSERK
@@ -662,13 +722,14 @@ public final class MobImplants {
     if (event.getNewDamage() <= 0) return;
     if (event.getSource().getEntity() instanceof Mob attacker
         && supported(attacker)
-        && !event.getSource().is(AugmentExpansion.DISCHARGE)) {
+        && (ExpansionRuntime.meleeSource(event.getSource())
+            || event.getSource().getDirectEntity() instanceof AbstractArrow)) {
       discharge(attacker, event.getEntity());
       var arms =
           attacker
               .getData(Cybernetics2077.CYBERWARE)
               .getStackInSlot(CyberwareCategory.ARMS.firstSlot());
-      if (event.getSource().is(DamageTypes.MOB_ATTACK)
+      if (ExpansionRuntime.meleeSource(event.getSource())
           && arms.getItem() instanceof MantisBladesItem blades)
         MantisEffects.hit(
             attacker, event.getEntity(), blades.variant(), blades.tier().level, false);

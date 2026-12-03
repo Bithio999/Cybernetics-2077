@@ -16,3 +16,5 @@
 | 5 | Below 20% RAM: restore 30% RAM. +2 max RAM / recharge 80s. | €$25,000 | 40 |
 
 [All cyberware](cyberware.md) · [Installation](installation.md) · [Daily stock](ripperdocs.md#daily-stock)
+
+Shares its refill cooldown with [RAM Reallocator](ram-reallocator.md). When both are installed, Reallocator supplies the refill; they do not trigger two refills together.
