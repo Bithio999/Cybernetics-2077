@@ -31,6 +31,10 @@ Replace `<tier>` only with a tier listed in the table.
 | Thermal Mantis Blades | `cybernetics2077:thermal_mantis_blades_tier_<tier>` | 2–5 |
 | Electrifying Mantis Blades | `cybernetics2077:electrical_mantis_blades_tier_<tier>` | 2–5 |
 | Toxic Mantis Blades | `cybernetics2077:toxic_mantis_blades_tier_<tier>` | 2–5 |
+| Monowire | `cybernetics2077:monowire_tier_<tier>` | 2–5 |
+| Thermal Monowire | `cybernetics2077:thermal_monowire_tier_<tier>` | 2–5 |
+| Electrifying Monowire | `cybernetics2077:electrical_monowire_tier_<tier>` | 2–5 |
+| Toxic Monowire | `cybernetics2077:toxic_monowire_tier_<tier>` | 2–5 |
 | Smart Link | `cybernetics2077:smart_link_tier_<tier>` | 1–5 |
 | Ballistic Coprocessor | `cybernetics2077:ballistic_coprocessor_tier_<tier>` | 1–5 |
 | Microgenerator | `cybernetics2077:microgenerator_tier_<tier>` | 1–5 |

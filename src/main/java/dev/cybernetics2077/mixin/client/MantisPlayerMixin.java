@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MantisPlayerMixin {
   @Inject(method = "setModelProperties", at = @At("TAIL"))
   private void cybernetics$splitArms(AbstractClientPlayer player, CallbackInfo ci) {
-    if (CyberwareClient.visible(player)) {
+    if ((CyberwareClient.visible(player)
+        || dev.cybernetics2077.client.monowire.MonowireClient.visible(player))) {
       var model = ((PlayerRenderer) (Object) this).getModel();
       model.rightArm.visible = false;
       model.leftArm.visible = false;

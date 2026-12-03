@@ -1,0 +1,10 @@
+{
+  "near": {
+    "triangles": 2344,
+    "bytes": 253237
+  },
+  "far": {
+    "triangles": 1520,
+    "bytes": 164245
+  }
+}

@@ -29,6 +29,7 @@ public final class CyberpsychoRenderer
         new net.minecraft.client.renderer.entity.layers.ItemInHandLayer<>(
             this, context.getItemInHandRenderer()));
     addLayer(new dev.cybernetics2077.client.mantis.MobMantisLayer<>(this));
+    addLayer(new dev.cybernetics2077.client.monowire.MobWireLayer<>(this));
     addLayer(
         new RenderLayer<>(this) {
           @Override

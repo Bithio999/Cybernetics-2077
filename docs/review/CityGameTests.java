@@ -205,7 +205,8 @@ public final class CityGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", timeoutTicks = 100)
+  // Large authored buildings must not overlap other tests' sky-level placement fixtures.
+  @GameTest(template = "empty", batch = "cityResidents", timeoutTicks = 100)
   public static void templatesSpawnExactlyTheirIntendedResidents(GameTestHelper h) {
     var level = h.getLevel();
     var mgr = level.getStructureManager();

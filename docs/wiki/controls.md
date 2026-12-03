@@ -13,9 +13,10 @@ Default bindings can be changed under **Options → Controls → Cybernetics 207
 | Open scanner | Hold V |
 | Select a loaded quickhack | Mouse wheel while scanning |
 | Queue the selected quickhack | Left-click while scanning a valid target |
-| Deploy / retract Mantis Blades | G; both hands must be empty to deploy |
-| Mantis light attacks | Left-click |
+| Deploy / retract cyberarms | G; both hands must be empty to deploy |
+| Mantis / Monowire light attacks | Left-click |
 | Mantis lunge | Hold right-click ≥0.4 s, then release |
+| Monowire charged lash | Hold right-click ≥0.6 s, then release |
 | Activate Berserk | I |
 | Toggle Sandevistan | O |
 | Use Blood Pump | H |
@@ -24,7 +25,7 @@ Default bindings can be changed under **Options → Controls → Cybernetics 207
 | Fortified Ankles charged jump | Hold jump on ground, then release |
 | Install/remove implants or chips | Shift-click in the appropriate menu |
 
-With **TaCZ installed**, new default bindings use **Alt+V** for the scanner, **Alt+G** for blades, **Alt+H** for Blood Pump, **Alt+C** for camo, **Alt+O** for Sandevistan and **Alt+I** for Berserk. This avoids conflicting with the gun controls. Previously saved keybindings are kept; resolve existing conflicts in Options → Controls.
+With **TaCZ installed**, new default bindings use **Alt+V** for the scanner, **Alt+G** for cyberarms, **Alt+H** for Blood Pump, **Alt+C** for camo, **Alt+O** for Sandevistan and **Alt+I** for Berserk. This avoids conflicting with the gun controls. Previously saved keybindings are kept; resolve existing conflicts in Options → Controls.
 
 [TaCZ compatibility](compatibility.md) · [Cyberware](cyberware.md) · [Quickhacks](quickhacks.md)
 

@@ -109,8 +109,9 @@ public final class CyberwareScreen extends AbstractContainerScreen<CyberwareMenu
     previous.visible = next.visible = selected >= 0;
     loadout.visible =
         selected >= 0
-            && menu.getSlot(selected).getItem().getItem()
-                instanceof dev.cybernetics2077.deck.CyberdeckItem;
+            && (menu.getSlot(selected).getItem().getItem()
+                    instanceof dev.cybernetics2077.deck.CyberdeckItem
+                || menu.getSlot(selected).getItem().getItem() instanceof MonowireItem);
     for (var r : renderables) r.render(g, mouseX, mouseY, partial);
     int hovered = -1;
     for (var b : sockets)
@@ -426,6 +427,37 @@ public final class CyberwareScreen extends AbstractContainerScreen<CyberwareMenu
             loadout.isHoveredOrFocused() ? 0xff244454 : 0xff172632,
             loadout.isHoveredOrFocused() ? WHITE : CYAN);
         c.text("MANAGE QUICKHACKS  >", 452, 649, 23, CYAN);
+      } else if (stack.getItem() instanceof MonowireItem wire) {
+        c.glowText(wire.variant().title.toUpperCase(Locale.ROOT) + " MONOWIRE", 434, 548, 23, CYAN);
+        c.body(
+            "Sweeping attacks / 6.5 blocks / "
+                + dev.cybernetics2077.combat.MonowireRules.damage(item.tier().level, 0)
+                + " damage",
+            434,
+            581,
+            16,
+            WHITE);
+        c.body(
+            "Charged lash / 8 blocks / "
+                + dev.cybernetics2077.combat.MonowireRules.damage(item.tier().level, 3)
+                + " damage",
+            434,
+            605,
+            16,
+            WHITE);
+        var chip = MonowireItem.payload(stack);
+        c.body(
+            c.fit(
+                chip == null ? "Control payload: empty" : chip.getDescription().getString(),
+                466,
+                14,
+                false),
+            434,
+            625,
+            14,
+            CYAN);
+        c.panel(434, 637, 466, 48, 7, loadout.isHoveredOrFocused() ? 0xff244454 : 0xff172632, CYAN);
+        c.text("MANAGE WIRE PAYLOAD  >", 452, 649, 23, CYAN);
       } else if (stack.getItem() instanceof MantisBladesItem blades) {
         c.glowText(
             blades.variant().title.toUpperCase(Locale.ROOT) + " ARM BLADES", 434, 548, 23, CYAN);
@@ -677,7 +709,9 @@ public final class CyberwareScreen extends AbstractContainerScreen<CyberwareMenu
 
     @Override
     public void onPress() {
-      minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+      minecraft.gameMode.handleInventoryButtonClick(
+          menu.containerId,
+          menu.getSlot(selected).getItem().getItem() instanceof MonowireItem ? 1 : 0);
     }
 
     @Override

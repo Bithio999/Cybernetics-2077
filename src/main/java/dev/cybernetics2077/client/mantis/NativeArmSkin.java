@@ -12,7 +12,31 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  * Captures native cube UVs once, then clips faces without stretching or replacing the wearer's
  * skin.
  */
-final class NativeArmSkin {
+public final class NativeArmSkin {
+  public static void cyberarm(
+      PoseStack p,
+      VertexConsumer out,
+      int light,
+      AbstractClientPlayer player,
+      boolean left,
+      org.joml.Matrix4f elbow) {
+    boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
+    var flag =
+        left
+            ? net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE
+            : net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE;
+    for (boolean sleeve : new boolean[] {false, true}) {
+      if (sleeve && !player.isModelPartShown(flag)) continue;
+      for (var face : mesh(player, left, sleeve, slim))
+        part(p, out, light, face, -1, 1, -1, MantisRig.ELBOW_Y + .006f);
+      p.pushPose();
+      p.mulPose(elbow);
+      for (var face : mesh(player, left, sleeve, slim))
+        part(p, out, light, face, -1, 1, MantisRig.ELBOW_Y - .006f, 1);
+      p.popPose();
+    }
+  }
+
   record V(float x, float y, float z, float u, float v, float nx, float ny, float nz) {
     V lerp(V b, float t) {
       return new V(

@@ -67,6 +67,18 @@ public final class CyberwareClient {
             || DEPLOYMENT.containsKey(p.getId()) && DEPLOYMENT.get(p.getId()).visible());
   }
 
+  public static float deployment(AbstractClientPlayer p, float partial) {
+    var track = DEPLOYMENT.get(p.getId());
+    return track == null
+        ? (state(p.getId()).getBoolean("deployed") ? 1 : 0)
+        : track.sample(p.level().getGameTime() + partial);
+  }
+
+  public static boolean transitioning(int id) {
+    var track = DEPLOYMENT.get(id);
+    return track != null && track.visible();
+  }
+
   public static MantisMotion.Pose pose(AbstractClientPlayer p, boolean left, float partial) {
     var t = state(p.getId());
     long now = p.level().getGameTime();
@@ -168,7 +180,10 @@ public final class CyberwareClient {
           () -> {
             CyberwareNetwork.receiver = CyberwareClient::receive;
             MantisHands.clientOccupied =
-                p -> p instanceof AbstractClientPlayer player && visible(player);
+                p ->
+                    p instanceof AbstractClientPlayer player
+                        && (visible(player)
+                            || dev.cybernetics2077.client.monowire.MonowireClient.visible(player));
             CyberwareNetwork.impact =
                 id -> {
                   var m = Minecraft.getInstance();

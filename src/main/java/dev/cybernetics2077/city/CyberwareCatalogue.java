@@ -67,6 +67,8 @@ public final class CyberwareCatalogue {
       for (var kind : dev.cybernetics2077.deck.QuickhackKind.values())
         if (kind.ordinal() > dev.cybernetics2077.deck.QuickhackKind.SYNAPSE_BURNOUT.ordinal())
           for (var entry : Cybernetics2077.QUICKHACKS.get(kind)) add(list, entry.get());
+      for (var family : Cybernetics2077.MONOWIRES.values())
+        for (var entry : family) add(list, entry.get());
       offers = List.copyOf(list);
     }
     return offers;
@@ -78,7 +80,9 @@ public final class CyberwareCatalogue {
     int base =
         item instanceof CyberwareItem i && i.iconic()
             ? 3000
-            : item instanceof QuickhackItem ? 300 : item instanceof MantisBladesItem ? 1600 : 1000;
+            : item instanceof QuickhackItem
+                ? 300
+                : item instanceof MantisBladesItem || item instanceof MonowireItem ? 1600 : 1000;
     list.add(
         new Offer(
             item,

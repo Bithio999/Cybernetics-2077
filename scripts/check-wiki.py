@@ -61,6 +61,8 @@ families = {
     'thermal_mantis_blades':'thermal-mantis-blades',
     'electrical_mantis_blades':'electrifying-mantis-blades',
     'toxic_mantis_blades':'toxic-mantis-blades',
+    'monowire':'monowire', 'thermal_monowire':'thermal-monowire',
+    'electrical_monowire':'electrical-monowire', 'toxic_monowire':'toxic-monowire',
     'smart_link':'smart-link',
     'ballistic_coprocessor':'ballistic-coprocessor',
     'microgenerator':'microgenerator',

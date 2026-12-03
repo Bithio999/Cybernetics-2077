@@ -50,9 +50,16 @@ public final class CyberdeckScreen extends AbstractContainerScreen<CyberdeckMenu
     try {
       var c = new CyberCanvas(g, 1);
       ServiceStyle.frame(c, imageWidth, imageHeight, 0xffdf6c78);
-      c.text("QUICKHACK LOADOUT", 17, 7, 12, ServiceStyle.INK);
+      c.text(
+          menu.monowire() ? "MONOWIRE PAYLOAD" : "QUICKHACK LOADOUT", 17, 7, 12, ServiceStyle.INK);
       c.body(
-          c.fit(menu.cyberdeck().getDescription().getString(), 166, 9, false),
+          c.fit(
+              menu.monowire()
+                  ? "One control chip / charged attacks"
+                  : menu.cyberdeck().getDescription().getString(),
+              166,
+              9,
+              false),
           12,
           29,
           9,
@@ -63,10 +70,22 @@ public final class CyberdeckScreen extends AbstractContainerScreen<CyberdeckMenu
         ServiceStyle.slot(c, sx - 1, sy - 1, false);
         c.body("" + (i + 1), sx + 18, sy + 5, 6, ServiceStyle.MUTED);
       }
-      c.text("RAM", 138, 48, 8, ServiceStyle.MUTED);
-      c.text("" + menu.cyberdeck().ram(), 138, 60, 20, ServiceStyle.CYAN);
-      c.body("Queue " + menu.tier().queueLimit(), 138, 85, 8, ServiceStyle.MUTED);
-      c.body("Tier " + menu.tier().level + " chips or lower", 12, 100, 8, ServiceStyle.MUTED);
+      if (menu.monowire()) {
+        c.text("CONTACT", 138, 48, 8, ServiceStyle.MUTED);
+        c.text("UPLOAD", 138, 62, 12, ServiceStyle.CYAN);
+        c.body("No RAM cost / 4s", 12, 85, 8, ServiceStyle.MUTED);
+        c.body(
+            "Control chips only / tier " + menu.tier().level + " or lower",
+            12,
+            100,
+            8,
+            ServiceStyle.MUTED);
+      } else {
+        c.text("RAM", 138, 48, 8, ServiceStyle.MUTED);
+        c.text("" + menu.cyberdeck().ram(), 138, 60, 20, ServiceStyle.CYAN);
+        c.body("Queue " + menu.tier().queueLimit(), 138, 85, 8, ServiceStyle.MUTED);
+        c.body("Tier " + menu.tier().level + " chips or lower", 12, 100, 8, ServiceStyle.MUTED);
+      }
       c.line(12, 111, 208, 111, .5f, ServiceStyle.LINE);
       for (int row = 0; row < 3; row++)
         for (int col = 0; col < 9; col++)

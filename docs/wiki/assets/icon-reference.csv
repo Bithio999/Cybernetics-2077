@@ -30,9 +30,13 @@ Number,Name,Category,Texture
 29,Zetatech Berserk,Operating System,zetatech_berserk
 30,Zetatech Sandevistan,Operating System,zetatech_sandevistan
 31,Electrifying Mantis Blades,Arms,electrical_mantis_blades
+130,Electrifying Monowire — Tier 5,Arms,electrical_monowire
+131,Monowire — Tier 5,Arms,monowire
 32,Physical Mantis Blades,Arms,mantis_claws_tier_1
 33,Thermal Mantis Blades,Arms,thermal_mantis_blades
+132,Thermal Monowire — Tier 5,Arms,thermal_monowire
 34,Toxic Mantis Blades,Arms,toxic_mantis_blades
+133,Toxic Monowire — Tier 5,Arms,toxic_monowire
 35,Basic Kiroshi Optics,Face,optical_scanner
 36,Behavioral Imprint-synced Faceplate,Face,behavioral_imprint_synced_faceplate
 37,"Kiroshi ""Clairvoyant"" Optics",Face,kiroshi_clairvoyant_optics

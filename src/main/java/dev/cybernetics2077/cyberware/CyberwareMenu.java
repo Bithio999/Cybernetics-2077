@@ -91,15 +91,19 @@ public final class CyberwareMenu extends AbstractContainerMenu {
 
   @Override
   public boolean clickMenuButton(Player player, int button) {
-    if (button != 0
+    if ((button != 0 && button != 1)
         || !stillValid(player)
         || !getCarried().isEmpty()
         || !(player instanceof net.minecraft.server.level.ServerPlayer server)) return false;
     var deck =
         player
             .getData(Cybernetics2077.CYBERWARE)
-            .getStackInSlot(CyberwareCategory.OPERATING_SYSTEM.firstSlot());
-    if (!(deck.getItem() instanceof dev.cybernetics2077.deck.CyberdeckItem)) return false;
+            .getStackInSlot(
+                (button == 1 ? CyberwareCategory.ARMS : CyberwareCategory.OPERATING_SYSTEM)
+                    .firstSlot());
+    if (button == 0
+        ? !(deck.getItem() instanceof dev.cybernetics2077.deck.CyberdeckItem)
+        : !(deck.getItem() instanceof MonowireItem)) return false;
     server.openMenu(
         new net.minecraft.world.SimpleMenuProvider(
             (id, inv, owner) ->

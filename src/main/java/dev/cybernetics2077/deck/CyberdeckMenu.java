@@ -30,14 +30,15 @@ public final class CyberdeckMenu extends AbstractContainerMenu {
     this.access = access;
     this.deck = deck;
     this.owner = inv.player;
-    this.tier = deck.getItem() instanceof CyberdeckItem item ? item.tier() : CyberwareTier.ONE;
-    this.programSlots = tier.programSlots();
+    this.tier = deck.getItem() instanceof CyberwareItem item ? item.tier() : CyberwareTier.ONE;
+    this.programSlots = deck.getItem() instanceof MonowireItem ? 1 : tier.programSlots();
     var store =
         new ItemStackHandler(programSlots) {
           @Override
           public boolean isItemValid(int slot, ItemStack stack) {
             return stack.getItem() instanceof QuickhackItem program
                 && program.tier().level <= tier.level
+                && (!(deck.getItem() instanceof MonowireItem) || program.kind().control())
                 && !java.util.stream.IntStream.range(0, programSlots)
                     .anyMatch(
                         i ->
@@ -93,6 +94,10 @@ public final class CyberdeckMenu extends AbstractContainerMenu {
     return tier;
   }
 
+  public boolean monowire() {
+    return deck.getItem() instanceof MonowireItem;
+  }
+
   public CyberdeckItem cyberdeck() {
     return (CyberdeckItem) deck.getItem();
   }
@@ -114,9 +119,13 @@ public final class CyberdeckMenu extends AbstractContainerMenu {
     return p.isAlive()
         && (p.level().isClientSide
             || p.getData(Cybernetics2077.CYBERWARE)
-                        .getStackInSlot(CyberwareCategory.OPERATING_SYSTEM.firstSlot())
+                        .getStackInSlot(
+                            (monowire()
+                                    ? CyberwareCategory.ARMS
+                                    : CyberwareCategory.OPERATING_SYSTEM)
+                                .firstSlot())
                     == deck
-                && deck.getItem() instanceof CyberdeckItem)
+                && (deck.getItem() instanceof CyberdeckItem || monowire()))
         && stillValid(access, p, Cybernetics2077.BENCH.get());
   }
 

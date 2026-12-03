@@ -115,6 +115,26 @@ public final class Cybernetics2077 {
     return QUICKHACKS.get(kind).get(tier - kind.firstTier).get();
   }
 
+  public static final java.util.Map<MantisVariant, java.util.List<Supplier<MonowireItem>>>
+      MONOWIRES = registerMonowires();
+
+  private static java.util.Map<MantisVariant, java.util.List<Supplier<MonowireItem>>>
+      registerMonowires() {
+    var map =
+        new java.util.EnumMap<MantisVariant, java.util.List<Supplier<MonowireItem>>>(
+            MantisVariant.class);
+    for (var v : MantisVariant.values()) {
+      var list = new java.util.ArrayList<Supplier<MonowireItem>>();
+      for (int t = 2; t <= 5; t++) {
+        var tier = CyberwareTier.of(t);
+        list.add(
+            ITEMS.register(MonowireItem.family(v) + "_tier_" + t, () -> new MonowireItem(tier, v)));
+      }
+      map.put(v, java.util.List.copyOf(list));
+    }
+    return java.util.Collections.unmodifiableMap(map);
+  }
+
   public static final java.util.List<Supplier<MantisBladesItem>> MANTIS_TIERS =
       java.util.stream.IntStream.rangeClosed(2, 5)
           .<Supplier<MantisBladesItem>>mapToObj(

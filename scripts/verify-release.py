@@ -69,6 +69,16 @@ with PortZip(jar) as z:
                 assert b'creative_sandevistan' not in z.read(n), 'Creative implant in survival acquisition: '+n
         for cls in ('temporal/GunRecoveryClock', 'compat/GunRecovery', 'mixin/TacZRecoveryMixin', 'mixin/TacZBurstRecoveryMixin', 'mixin/client/TacZClientRecoveryMixin'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing gun recovery integration: '+cls
+        for family in ('monowire','thermal_monowire','electrical_monowire','toxic_monowire'):
+            for tier in range(2,6):
+                assert f'assets/cybernetics2077/models/item/{family}_tier_{tier}.json' in names
+                assert f'item.cybernetics2077.{family}_tier_{tier}' in language
+            assert f'assets/cybernetics2077/textures/item/{family}.png' in names
+        for lod in ('near','far'):
+            data=z.read(f'assets/cybernetics2077/meshes/monowire/{lod}.wmesh')
+            assert data[:12]==struct.pack('>III',0x57495245,1,6), 'Invalid Monowire mesh header'
+        for cls in ('combat/MonowireRuntime','combat/MonowireRules','cyberware/MonowireItem','client/monowire/MonowireClient','client/monowire/MonowireMesh'):
+            assert 'dev/cybernetics2077/'+cls+'.class' in names
         assert 'assets/cybernetics2077/textures/entity/cyberpsycho.png' in names
         assert not [n for n in names if 'canto' in n.lower() or '/recipe/' in n and any(d['id'] in n for d in definitions)], 'Excluded cyberdeck or unrequested cyberware recipes'
     for required in ('dev/cybernetics2077/Cybernetics2077.class',

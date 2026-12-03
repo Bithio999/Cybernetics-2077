@@ -124,13 +124,18 @@ public final class CyberpsychoLoadouts {
                   .toList());
       for (int i = candidates.size() - 1; i > 0; i--)
         Collections.swap(candidates, i, rng.nextInt(i + 1));
-      if (role != Role.NETRUNNER && rng.nextBoolean()) {
+      if (rng.nextBoolean()) {
         var variants = MantisVariant.values();
-        var arms =
-            Cybernetics2077.MANTIS_VARIANTS
-                .get(variants[rng.nextInt(variants.length)])
-                .get(tier - 2)
-                .get();
+        CyberwareItem arms =
+            role == Role.NETRUNNER
+                ? Cybernetics2077.MONOWIRES
+                    .get(variants[rng.nextInt(variants.length)])
+                    .get(tier - 2)
+                    .get()
+                : Cybernetics2077.MANTIS_VARIANTS
+                    .get(variants[rng.nextInt(variants.length)])
+                    .get(tier - 2)
+                    .get();
         if (inv.capacityUsed() + arms.capacityCost() <= high && insert(inv, new ItemStack(arms)))
           chosen.add(arms);
       }

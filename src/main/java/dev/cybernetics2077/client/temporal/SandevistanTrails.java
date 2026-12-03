@@ -212,6 +212,24 @@ public final class SandevistanTrails {
       boolean left,
       MantisMotion.Pose motion,
       int light) {
+    hand(
+        pose,
+        source,
+        player,
+        left,
+        motion,
+        light,
+        recorder -> MantisMesh.render(pose, recorder, light, player, left, motion, true));
+  }
+
+  public static void hand(
+      PoseStack pose,
+      MultiBufferSource source,
+      AbstractClientPlayer player,
+      boolean left,
+      MantisMotion.Pose motion,
+      int light,
+      java.util.function.Consumer<PoseMesh> render) {
     if (capturing) return;
     var history = left ? LEFT : RIGHT;
     double now =
@@ -224,7 +242,7 @@ public final class SandevistanTrails {
       var recorder = new PoseMesh();
       capturing = true;
       try {
-        MantisMesh.render(pose, recorder, light, player, left, motion, true);
+        render.accept(recorder);
       } finally {
         capturing = false;
       }

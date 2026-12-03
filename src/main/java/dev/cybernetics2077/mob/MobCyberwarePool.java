@@ -31,6 +31,7 @@ public final class MobCyberwarePool {
 
   private static String family(CyberwareItem item) {
     if (item instanceof AugmentItem a) return "augment:" + a.augment().id;
+    if (item instanceof MonowireItem w) return "wire:" + w.variant();
     if (item instanceof MantisBladesItem a) return "arms:" + a.variant();
     if (item instanceof CyberdeckItem a) return "deck:" + a.model();
     if (item instanceof OpticsItem) return "optics:kiroshi";

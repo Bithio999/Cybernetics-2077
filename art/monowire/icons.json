@@ -1,0 +1,42 @@
+[
+  {
+    "id": "monowire",
+    "bounds": [
+      4,
+      3,
+      28,
+      29
+    ],
+    "colors": 7
+  },
+  {
+    "id": "thermal_monowire",
+    "bounds": [
+      3,
+      3,
+      29,
+      29
+    ],
+    "colors": 7
+  },
+  {
+    "id": "electrical_monowire",
+    "bounds": [
+      3,
+      4,
+      29,
+      28
+    ],
+    "colors": 7
+  },
+  {
+    "id": "toxic_monowire",
+    "bounds": [
+      3,
+      3,
+      29,
+      29
+    ],
+    "colors": 8
+  }
+]

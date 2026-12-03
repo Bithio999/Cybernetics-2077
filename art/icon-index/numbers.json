@@ -127,5 +127,9 @@
   "iconic_requisition_tier_2": 126,
   "iconic_requisition_tier_3": 127,
   "iconic_requisition_tier_4": 128,
-  "iconic_requisition_tier_5": 129
+  "iconic_requisition_tier_5": 129,
+  "electrical_monowire": 130,
+  "monowire": 131,
+  "thermal_monowire": 132,
+  "toxic_monowire": 133
 }

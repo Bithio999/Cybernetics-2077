@@ -1,5 +1,9 @@
 # Validation
 
+## Monowire (NeoForge 0.29.0)
+
+**121 JVM tests, 184 standalone GameTests and 207 GameTests with TaCZ/Tweaks pass.** Native integrated-client review exercises the actual payload editor, all four variants, adjacent-target damage, charged control upload, first/third-person hardware and Sandevistan. Geometry tests cover anchored curves and continuous contact/release sampling; gameplay checks include overhead aiming, walls, allies, chip tiers, packet spam, equipment swaps and an NPC's real attack goal. Strict wiki and clean release audits pass. [Results and scope](review/results/monowire-0.29.0.json) · [References](research/monowire/README.md) · [Native captures](PREVIEWS.md#monowire-0290). Forge remains 0.20.0.
+
 ## Icon identity (NeoForge 0.28.2)
 
 84 actual item models pass the native comparison review at 16 and 32 GUI pixels. All 116 implant/program families render in the catalogue, and the native creative tab correctly exposes 457 canonical items with working search. Export checks cover transparency, padding, palette, unique sprites, unchanged retained textures and wiki parity; package checks enforce the audited texture hashes. [Comparisons and scope](development/ICON-IDENTITY-0.28.2.md) · [Results](review/results/icon-identity-0.28.2.json). No production gameplay or rendering code changes; Forge remains unchanged.

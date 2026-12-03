@@ -25,9 +25,11 @@ public enum MantisVariant {
     return values()[Math.clamp(ordinal, 0, values().length - 1)];
   }
 
-  public DamageSource source(ServerPlayer p) {
+  public DamageSource source(net.minecraft.world.entity.LivingEntity p) {
     return this == PHYSICAL
-        ? p.damageSources().playerAttack(p)
+        ? (p instanceof ServerPlayer sp
+            ? p.damageSources().playerAttack(sp)
+            : p.damageSources().mobAttack(p))
         : new DamageSource(
             p.registryAccess()
                 .registryOrThrow(Registries.DAMAGE_TYPE)

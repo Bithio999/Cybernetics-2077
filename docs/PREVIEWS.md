@@ -2,6 +2,14 @@
 
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
+## Monowire (0.29.0)
+
+Native integrated-client captures: animated wrist receivers and reels, three-hit sweeps, charged contact, four elemental variants, the actual control-chip menu, third-person presentation and Sandevistan. These are Minecraft screenshots; the Blender source is in `art/monowire`.
+
+![Deployed Monowire](images/monowire-0.29.0/monowire-ready.png)
+
+[Charged lash](images/monowire-0.29.0/monowire-charged-lash.png) · [Control-chip editor](images/monowire-0.29.0/monowire-payload.png) · [Third person](images/monowire-0.29.0/monowire-third-person-sweep.png) · [Player guide](wiki/monowire.md)
+
 ## Sandevistan trails (0.15.1)
 
 Longer eleven-stop spectrum, movement reversal through the previous poses, and a return to first person. Direct silent X11 capture; no generated or interpolated frames.

@@ -30,6 +30,8 @@ public final class CyberwareRuntime {
     public long changed = -1000, attack = -1000, charge = -1, lastAttack = -1000;
     public int combo, nextCombo, target = -1;
     public boolean pendingHit, lungeFinished;
+    public ItemStack wireSource = ItemStack.EMPTY;
+    public long wirePayloadReady;
     public Lunge lunge;
     public final ArrayDeque<Upload> uploads = new ArrayDeque<>();
     private CompoundTag sent;
@@ -58,6 +60,10 @@ public final class CyberwareRuntime {
         ? ItemStack.EMPTY
         : p.getData(Cybernetics2077.CYBERWARE)
             .getStackInSlot(CyberwareCategory.OPERATING_SYSTEM.firstSlot());
+  }
+
+  public static boolean armed(Player p) {
+    return claws(p) || MonowireRuntime.item(p) != null;
   }
 
   public static boolean claws(Player p) {
@@ -152,6 +158,11 @@ public final class CyberwareRuntime {
     AugmentRuntime.snapshot(p, t);
     t.putInt("bladeVariant", bladeVariant(p).ordinal());
     t.putBoolean("claws", claws(p));
+    var wire = MonowireRuntime.item(p);
+    t.putBoolean("monowire", wire != null);
+    t.putInt("wireTier", wire == null ? 0 : wire.tier().level);
+    t.putInt("wireVariant", wire == null ? 0 : wire.variant().ordinal());
+    t.putLong("wirePayloadReady", s.wirePayloadReady);
     t.putBoolean("deployed", s.deployed);
     t.putFloat("ram", s.ram);
     t.putLong("time", p.serverLevel().getGameTime());
@@ -237,6 +248,10 @@ public final class CyberwareRuntime {
       return;
     }
     if (!usable(p)) return;
+    if (MonowireRuntime.item(p) != null) {
+      MonowireRuntime.action(p, action);
+      return;
+    }
     if (action == 0) {
       if (!claws(p)) return;
       if (!s.deployed && !emptyHands(p)) {
@@ -363,7 +378,7 @@ public final class CyberwareRuntime {
       s.charge = -1;
       broadcast(p);
     }
-    if (s.deployed && (!claws(p) || !p.isAlive() || p.isSpectator())) {
+    if (s.deployed && (!armed(p) || !p.isAlive() || p.isSpectator())) {
       long elapsed = Math.clamp(now - s.changed, 0, CombatRules.DEPLOY);
       s.deployed = false;
       s.changed = now - (CombatRules.DEPLOY - elapsed);
@@ -372,8 +387,10 @@ public final class CyberwareRuntime {
       s.lunge = null;
       broadcast(p);
     }
+    if (MonowireRuntime.item(p) != null) MonowireRuntime.tick(p);
     if (s.lunge != null) tickLunge(p);
     if (s.deployed
+        && claws(p)
         && s.lunge == null
         && s.pendingHit
         && now - s.attack >= AugmentRuntime.interval(p, CombatRules.impactTick(s.combo))) {

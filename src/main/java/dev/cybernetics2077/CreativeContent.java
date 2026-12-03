@@ -65,6 +65,7 @@ public final class CreativeContent {
     if (item instanceof AugmentItem a) return a.augment().id;
     if (item instanceof OpticsItem) return "kiroshi_optics";
     if (item instanceof CyberdeckItem d) return CyberdeckItem.id(d.model());
+    if (item instanceof MonowireItem w) return MonowireItem.family(w.variant());
     if (item instanceof MantisBladesItem m) return m.variant().id + "_mantis_blades";
     return BuiltInRegistries.ITEM.getKey(item).getPath();
   }

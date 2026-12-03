@@ -56,6 +56,7 @@ public final class MobImplants {
 
   public static void initialize(Mob m) {
     if (!supported(m) || m.level().isClientSide) return;
+    dev.cybernetics2077.combat.MonowireRuntime.initialize(m);
     var x = state(m);
     // 0.27 stored Self-ICE in PsychoSystems; preserve its recharge during migration.
     if (x.contains("iceReady")) {
@@ -482,6 +483,12 @@ public final class MobImplants {
         "claws", arms.getItem() instanceof MantisBladesItem && !ExpansionRuntime.disabled(m));
     if (arms.getItem() instanceof MantisBladesItem blades)
       t.putInt("mantisVariant", blades.variant().ordinal());
+    var wire = dev.cybernetics2077.combat.MonowireRuntime.item(m);
+    t.putBoolean("monowire", wire != null);
+    if (wire != null) {
+      t.putInt("wireVariant", wire.variant().ordinal());
+      t.putInt("wireCombo", state(m).getInt("wireCombo"));
+    }
     t.putBoolean("berserk", berserk(m));
     var neural = state(m).copy();
     neural.putDouble("gunRate", ExpansionRuntime.gunRate(m));
