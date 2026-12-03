@@ -1,5 +1,9 @@
 # Validation
 
+## Charged pose and camera comfort (NeoForge 0.31.1)
+
+**130 JVM tests and the native Monowire review pass.** In-game captures cover charge rise, held charge, release, follow-through, third person, actual adjacent-target damage, payload upload, all variants and Sandevistan. Camera/scanner wobble uses 40% of the previous amplitude. This is a client-only adjustment; dedicated server suites were not rerun. [Results and scope](review/results/pose-wobble-0.31.1.json) · [Implementation](development/POSE-WOBBLE-0.31.1.md) · [Native footage](PREVIEWS.md#charged-monowire-framing-0311).
+
 ## Reference animation and runtime fixes (NeoForge 0.31.0)
 
 **130 JVM tests, 193 standalone GameTests and 216 GameTests with TaCZ/Tweaks pass.** Server regressions cover Quantum Tuner's exact 60-second rearm against an existing Second Heart cooldown, hostile targeting, persistence and late-stage healing/damage penalties. Native Monowire review exercises deployment, adjacent-target damage, charged payloads, all variants, third person and Sandevistan. Native cyberpsychosis review with TaCZ/Tweaks verifies escalating interference, real motor/melee effects, permanent stages through death/respawn and bounded AKM reflex bursts. [Results and scope](review/results/refinements-0.31.0.json) · [Implementation](development/REFINEMENTS-0.31.0.md) · [Native footage](PREVIEWS.md#monowire-reference-rework-0310). Forge remains 0.20.0.

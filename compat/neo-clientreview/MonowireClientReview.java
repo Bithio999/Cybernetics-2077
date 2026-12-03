@@ -191,9 +191,12 @@ public final class MonowireClientReview {
     if (t == 120 || t == 138 || t == 153) action(1);
     if (t == 125) shot("monowire-sweep");
     if (t == 170) action(2);
+    if (t == 176) shot("monowire-charge-rise");
     if (t == 185) shot("monowire-charge");
     if (t == 190) action(3);
+    if (t == 194) shot("monowire-release");
     if (t == 198) shot("monowire-charged-lash");
+    if (t == 204) shot("monowire-follow-through");
     if (t == 218)
       server(
           p -> {
@@ -207,7 +210,10 @@ public final class MonowireClientReview {
       Files.writeString(out.resolve("capture-end.flag"), Long.toString(System.currentTimeMillis()));
       mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
     }
+    if (t == 226) action(2);
+    if (t == 239) shot("monowire-third-person-charge");
     if (t == 240) shot("monowire-third-person");
+    if (t == 241) action(3);
     if (t == 245) mc.options.setCameraType(CameraType.FIRST_PERSON);
     if (t == 260 || t == 340 || t == 420)
       server(

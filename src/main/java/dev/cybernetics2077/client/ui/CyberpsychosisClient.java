@@ -14,6 +14,7 @@ import net.neoforged.neoforge.client.event.*;
 public final class CyberpsychosisClient {
   private static long lastGunEpisode = Long.MIN_VALUE, lastGunPulse = -1;
   private static Object gunLevel;
+  private static final float WOBBLE_SCALE = .40f;
 
   @SubscribeEvent
   public static void gunReflex(ClientTickEvent.Post e) {
@@ -64,14 +65,18 @@ public final class CyberpsychosisClient {
   }
 
   public static float scannerShift(boolean y) {
-    return stage() * episode() * (float) Math.sin(clock() * (y ? .8 : 1.1)) * (y ? 2.8f : 7f);
+    return stage()
+        * episode()
+        * WOBBLE_SCALE
+        * (float) Math.sin(clock() * (y ? .8 : 1.1))
+        * (y ? 2.8f : 7f);
   }
 
   @SubscribeEvent
   public static void camera(ViewportEvent.ComputeCameraAngles e) {
     var m = Minecraft.getInstance();
     if (m.player == null || m.screen != null || m.isPaused()) return;
-    float intensity = stage() * episode();
+    float intensity = stage() * episode() * WOBBLE_SCALE;
     e.setRoll(e.getRoll() + (float) Math.sin(clock() * .8) * intensity * 1.5f);
     e.setYaw(e.getYaw() + (float) Math.sin(clock() * 1.2) * intensity * .65f);
     e.setPitch(e.getPitch() + (float) Math.cos(clock() * .9) * intensity * .45f);

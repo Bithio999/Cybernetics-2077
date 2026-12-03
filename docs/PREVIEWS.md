@@ -2,6 +2,16 @@
 
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
+## Charged Monowire framing (0.31.1)
+
+Straighter raised forearms and corrected camera-space shoulder anchoring through charge, release and follow-through. Direct silent native capture, 854×480.
+
+[Watch the updated motion](media/monowire-charge-0.31.1.mp4) · [Player guide](wiki/monowire.md)
+
+![Held charge](images/monowire-0.31.1/monowire-charge.png)
+
+[Release](images/monowire-0.31.1/monowire-release.png) · [Follow-through](images/monowire-0.31.1/monowire-follow-through.png) · [Third person](images/monowire-0.31.1/monowire-third-person-charge.png)
+
 ## Monowire reference rework (0.31.0)
 
 Grip-and-pull deployment, alternating basic cuts, overhead charged lash and inertial filament, recorded directly from the running integrated client. Silent 854×480/60fps X11 capture; no generated or interpolated frames.

@@ -29,8 +29,8 @@ public final class MonowireMotion {
     {.03f, .01f, 0, 0, 4, -4, -3, 0}, {0, 0, 0, 0, 0, 0, 0, 0}
   };
   private static final float[][] HEAVY = {
-    {0, 0, 0, 0, 0, 0, 0, 0}, {.06f, .12f, .10f, 28, 10, -14, -28, -8},
-    {-.09f, -.16f, -.20f, -38, -12, 36, 12, 15}, {-.18f, -.23f, -.10f, -16, -25, 42, 20, 18},
+    {0, 0, 0, 0, 0, 0, 0, 0}, {.04f, .02f, .02f, -4, 6, -4, 4, -2},
+    {-.09f, -.16f, -.20f, -38, -12, 24, 12, 10}, {-.18f, -.23f, -.10f, -16, -25, 42, 20, 18},
     {-.08f, -.10f, .03f, 15, -8, 12, 3, 5}, {0, 0, 0, 0, 0, 0, 0, 0}
   };
 
@@ -78,19 +78,19 @@ public final class MonowireMotion {
     float x =
         value(DRAW_TIME, left ? LEFT_DRAW : RIGHT_DRAW, 0, deploy)
             + (active ? value(CUT_TIME, cut, 0, t) * mirror : 0)
-            - side * .10f * charge;
+            + side * .08f * charge;
     float y =
         value(DRAW_TIME, left ? LEFT_DRAW : RIGHT_DRAW, 1, deploy)
             + (active ? value(CUT_TIME, cut, 1, t) : 0)
-            + .80f * charge;
+            + .68f * charge;
     float z =
         value(DRAW_TIME, left ? LEFT_DRAW : RIGHT_DRAW, 2, deploy)
             + (active ? value(CUT_TIME, cut, 2, t) : 0)
-            + .16f * charge;
+            - .04f * charge;
     float pitch =
         value(DRAW_TIME, left ? LEFT_DRAW : RIGHT_DRAW, 3, deploy)
             + (active ? value(CUT_TIME, cut, 3, t) : 0)
-            + 42 * charge;
+            - 12 * charge;
     if (active && combo == 2 && lead) {
       y += stroke(age, combo) * .16f;
       pitch -= stroke(age, combo) * 22;
@@ -101,15 +101,15 @@ public final class MonowireMotion {
     float roll =
         value(DRAW_TIME, left ? LEFT_DRAW : RIGHT_DRAW, 5, deploy)
             + (active ? value(CUT_TIME, cut, 5, t) * mirror : 0)
-            - side * 18 * charge;
+            - side * 4 * charge;
     float elbow =
         value(DRAW_TIME, left ? LEFT_DRAW : RIGHT_DRAW, 6, deploy)
             + (active ? value(CUT_TIME, cut, 6, t) : 0)
-            - 38 * charge;
+            - 8 * charge;
     float twist =
         value(DRAW_TIME, left ? LEFT_DRAW : RIGHT_DRAW, 7, deploy)
             + (active ? value(CUT_TIME, cut, 7, t) * mirror : 0)
-            - side * 14 * charge;
+            - side * 6 * charge;
     return new MantisMotion.Pose(
         deploy,
         0,

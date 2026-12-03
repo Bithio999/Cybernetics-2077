@@ -109,7 +109,8 @@ public final class MonowireClient {
         var p = e.getPoseStack();
         p.pushPose();
         p.mulPose(matrix);
-        var upperWarp = MonowireView.upperWarp(p.last().pose());
+        // Anchor in the hand camera frame; the event stack also carries world orientation.
+        var upperWarp = MonowireView.upperWarp(matrix);
         dev.cybernetics2077.client.temporal.SandevistanTrails.hand(
             p,
             e.getMultiBufferSource(),

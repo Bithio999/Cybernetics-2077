@@ -8,12 +8,12 @@ import org.joml.Vector3f;
 /** Keep the shoulder below the lens without dragging the animated wrists down with it. */
 public final class MonowireView {
   public static Matrix4f upperWarp(Matrix4fc frame) {
-    float tangent = (float) Math.tan(Math.toRadians(70) / 2), cap = -.145f;
+    float tangent = (float) Math.tan(Math.toRadians(70) / 2), cap = -.125f;
     float boundary =
         (frame.m11() - tangent * frame.m12()) * cap
             + frame.m31()
             - tangent * frame.m32()
-            + .02f
+            + .08f
             + Math.abs(frame.m01() - tangent * frame.m02()) * .145f
             + Math.abs(frame.m21() - tangent * frame.m22()) * .145f;
     float drop = Math.max(0, boundary);
