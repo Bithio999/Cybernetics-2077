@@ -15,6 +15,8 @@ A fatal hit restores **100% maximum HP** and grants Minecraft’s normal **1-sec
 | 4 | 240 s |
 | 5 | 200 s |
 
+[Quantum Tuner](quantum-tuner.md) can reduce this recharge immediately and again after 60 seconds out of combat.
+
 [All cyberware](cyberware.md) · [Installing implants](installation.md) · [Street Cred requirements](street-cred.md)
 
 ![Full health after Second Heart, with the recharge indicator](../images/cyberware-0.14-second-heart.png)

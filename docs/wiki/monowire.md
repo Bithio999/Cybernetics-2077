@@ -4,11 +4,11 @@
 
 <img src="assets/icons/monowire.png" alt="Monowire" width="48" height="48" class="item-icon">
 
-![Monowire in game](../images/monowire-0.29.0/monowire-ready.png)
+![Monowire in game](../images/monowire-0.31.0/monowire-ready.png)
 
 **Arms · Tiers 2–5.** **Damage type:** Physical. 20% chance to cause four bleeding pulses over four seconds.
 
-Press **G** with both hands empty to deploy or retract. Left-click for a three-hit sweeping combo. Hold right-click for **0.6 seconds**, then release for a longer charged lash. Deployment takes **1.5 seconds**. With TaCZ, the default draw binding is **Alt+G**. Attack-speed implants and Sandevistan affect the attack/charge timings.
+Press **G** with both hands empty to deploy or retract. Left-click for a three-hit sweeping combo. Hold right-click for **0.6 seconds**, then release for a longer charged lash. Deployment takes **2.4 seconds**. With TaCZ, the default draw binding is **Alt+G**. Attack-speed implants and Sandevistan affect the attack/charge timings.
 
 | Tier | Capacity | Sweeps 1–2 | Third hit | Charged lash |
 | --- | ---: | ---: | ---: | ---: |
@@ -19,11 +19,13 @@ Press **G** with both hands empty to deploy or retract. Left-click for a three-h
 
 Sweeps reach **6.5 blocks**; charged lashes reach **8 blocks** with a narrower arc. Each swing hits up to **eight** valid targets once. Walls, allies and PvP protection apply. Base attack intervals are **0.7 seconds**, or **1.2 seconds** after a charged lash. Held items remain stored and do not affect deployed attacks.
 
-[Charged lash](../images/monowire-0.29.0/monowire-charged-lash.png) · [Third-person sweep](../images/monowire-0.29.0/monowire-third-person-sweep.png) · [Sandevistan](../images/monowire-0.29.0/monowire-sandevistan.png)
+[Charged lash](../images/monowire-0.31.0/monowire-charged-lash.png) · [Third-person sweep](../images/monowire-0.31.0/monowire-third-person-sweep.png) · [Sandevistan](../images/monowire-0.31.0/monowire-sandevistan.png)
+
+[Watch deployment and attacks](../media/monowire-reference-rework-0.31.0.mp4)
 
 ## Control payload
 
-![Control-chip editor](../images/monowire-0.29.0/monowire-payload.png)
+![Control-chip editor](../images/monowire-0.31.0/monowire-payload.png)
 
 Select the implanted wire in the **cyberware menu**, then choose **Manage Wire Payload**. Install one **control quickhack** of the wire's tier or lower; combat quickhacks are excluded. The chip stays on the implant when removed or saved.
 

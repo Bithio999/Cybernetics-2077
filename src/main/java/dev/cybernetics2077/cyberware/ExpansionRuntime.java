@@ -244,15 +244,7 @@ public final class ExpansionRuntime {
   }
 
   public static long finished(LivingEntity e, long ready) {
-    var x = extra(e);
-    if (tier(e, QUANTUM_TUNER) > 0
-        && x.getBoolean("quantumAvailable")
-        && ready > e.level().getGameTime()) {
-      x.putBoolean("quantumAvailable", false);
-      x.putLong("lastCombat", e.level().getGameTime());
-      return Math.max(e.level().getGameTime(), ready - 1000);
-    }
-    return ready;
+    return QuantumTuner.spend(e, ready);
   }
 
   public static boolean faceplate(ServerPlayer p) {
@@ -293,12 +285,7 @@ public final class ExpansionRuntime {
                   .size()
               > 0;
     if (combat) x.putLong("lastCombat", n);
-    if (tier(e, QUANTUM_TUNER) > 0 && !x.getBoolean("quantumInitialized")) {
-      x.putBoolean("quantumInitialized", true);
-      x.putBoolean("quantumAvailable", true);
-    }
-    if (!combat && tier(e, QUANTUM_TUNER) > 0 && n - x.getLong("lastCombat") >= 1200)
-      x.putBoolean("quantumAvailable", true);
+    QuantumTuner.tick(e);
     int reflex = Math.max(tier(e, REFLEX_TUNER), tier(e, REVULSOR));
     if (reflex > 0 && e.getHealth() <= e.getMaxHealth() * .25)
       chrono(e, .6, 45 + reflex * 9, tier(e, REVULSOR) == 0, "reflex", 700);

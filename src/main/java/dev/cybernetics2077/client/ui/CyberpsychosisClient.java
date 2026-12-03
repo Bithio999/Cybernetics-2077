@@ -12,19 +12,25 @@ import net.neoforged.neoforge.client.event.*;
 /** Bounded HUD interference; no random targeting data or permanent changes to mouse input. */
 @EventBusSubscriber(modid = Cybernetics2077.ID, value = Dist.CLIENT)
 public final class CyberpsychosisClient {
-  private static long lastGunEpisode = Long.MIN_VALUE;
+  private static long lastGunEpisode = Long.MIN_VALUE, lastGunPulse = -1;
+  private static Object gunLevel;
 
   @SubscribeEvent
   public static void gunReflex(ClientTickEvent.Post e) {
     var m = Minecraft.getInstance();
     if (m.player == null || m.level == null || m.screen != null || m.isPaused()) return;
     var state = CyberwareClient.own().getCompound("psychosis");
-    long start = state.getLong("episodeStart");
-    if (stage() < 2
-        || start == lastGunEpisode
-        || clock() < start
-        || clock() >= state.getLong("episodeEnd")) return;
-    lastGunEpisode = start;
+    long start = state.getLong("episodeStart"), now = m.level.getGameTime();
+    if (stage() < 2 || now < start || now >= state.getLong("episodeEnd")) return;
+    if (gunLevel != m.level || start != lastGunEpisode) {
+      gunLevel = m.level;
+      lastGunEpisode = start;
+      lastGunPulse = -1;
+    }
+    long pulse = (now - start) / 10;
+    // Tick-only, monotonic pulses: render partials/time resync must not re-fire an older pulse.
+    if (pulse <= lastGunPulse) return;
+    lastGunPulse = pulse;
     if (!dev.cybernetics2077.compat.TacZCompat.gun(m.player.getMainHandItem())) return;
     try {
       // One native trigger, with its normal ammo, draw/reload, fire-mode and server validation.
@@ -58,7 +64,7 @@ public final class CyberpsychosisClient {
   }
 
   public static float scannerShift(boolean y) {
-    return stage() * episode() * (float) Math.sin(clock() * (y ? .8 : 1.1)) * (y ? 1.1f : 2.8f);
+    return stage() * episode() * (float) Math.sin(clock() * (y ? .8 : 1.1)) * (y ? 2.8f : 7f);
   }
 
   @SubscribeEvent
@@ -66,9 +72,9 @@ public final class CyberpsychosisClient {
     var m = Minecraft.getInstance();
     if (m.player == null || m.screen != null || m.isPaused()) return;
     float intensity = stage() * episode();
-    e.setRoll(e.getRoll() + (float) Math.sin(clock() * .8) * intensity * .55f);
-    e.setYaw(e.getYaw() + (float) Math.sin(clock() * 1.2) * intensity * .22f);
-    e.setPitch(e.getPitch() + (float) Math.cos(clock() * .9) * intensity * .16f);
+    e.setRoll(e.getRoll() + (float) Math.sin(clock() * .8) * intensity * 1.5f);
+    e.setYaw(e.getYaw() + (float) Math.sin(clock() * 1.2) * intensity * .65f);
+    e.setPitch(e.getPitch() + (float) Math.cos(clock() * .9) * intensity * .45f);
   }
 
   private static int hash(int n) {
@@ -86,13 +92,13 @@ public final class CyberpsychosisClient {
     var c = new CyberCanvas(g, opacity);
     int salt = CyberwareClient.own().getCompound("psychosis").getInt("salt");
     int frame = (int) (clock() * .35);
-    int count = stage * 90;
+    int count = stage == 1 ? 90 : stage == 2 ? 360 : 720;
     for (int i = 0; i < count; i++) {
       int a = hash(i * 683 + frame * 31 + salt), b = hash(a);
       float x = (a & 65535) / 65535f * w, y = (b & 65535) / 65535f * h;
-      c.rect(x, y, (i % 9 == 0 ? 2 : .6f), .5f, ((18 + stage * 11) << 24) | 0x91c1c8);
+      c.rect(x, y, (i % 9 == 0 ? 2 : .6f), .5f, ((18 + stage * 21) << 24) | 0x91c1c8);
     }
-    for (int i = 0; i < stage * 3; i++) {
+    for (int i = 0; i < stage * 6; i++) {
       int n = hash(frame / 2 + i * 191 + salt);
       float y = (n & 65535) / 65535f * h;
       c.rect(0, y, w, .6f, ((16 + stage * 6) << 24) | 0xa7cbd0);
@@ -100,6 +106,11 @@ public final class CyberpsychosisClient {
         c.rect(w * .66f, y + 2, w * .29f, 3 + stage, 0x9906090e);
         c.rect(w * .66f + 3, y + 2, w * .11f, .7f, 0x80ff4451);
       }
+    }
+    if (stage >= 2 && motor > .2f) {
+      var veil = c.fade(motor * (stage == 3 ? .72f : .35f));
+      veil.rect(0, 0, w, h, 0xc00b1019);
+      veil.rect(0, h * .44f, w, h * .12f, 0x70201b25);
     }
     float x = w * .68f, y = h * .13f;
     c.rect(x - 3, y - 3, w * .25f, 14, 0xb0080d14);

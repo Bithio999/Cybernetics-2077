@@ -209,7 +209,8 @@ public final class AugmentExpansion {
     var s = AugmentRuntime.state(p);
     long now = AugmentRuntime.now(p);
     if (t == 0 || now < s.heartReady) return;
-    s.heartReady = now + (400 - 40 * t) * 20L;
+    s.heartReady =
+        ExpansionRuntime.finished(p, ExpansionRuntime.cooldown(p, now + (400 - 40 * t) * 20L));
     e.setCanceled(true);
     p.setHealth(p.getMaxHealth());
     p.clearFire();

@@ -203,7 +203,7 @@ public final class MonowireGameTests {
     var t = target(h, p.position().add(0, 0, 4));
     var s = CyberwareRuntime.state(p);
     CyberwareRuntime.action(p, 0);
-    s.changed -= 40;
+    s.changed -= 60;
     CyberwareRuntime.action(p, 1);
     long attack = s.attack;
     CyberwareRuntime.action(p, 1);

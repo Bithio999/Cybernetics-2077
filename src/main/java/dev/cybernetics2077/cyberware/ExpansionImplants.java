@@ -59,8 +59,8 @@ public final class ExpansionImplants {
           case MECHATRONIC_CORE ->
               "+" + (t * 8) + "% damage against golems and chromed enemies. +2 max RAM.";
           case QUANTUM_TUNER ->
-              "Restores up to 50s of a spent active's cooldown. Rearms after 60s out of combat;"
-                  + " other cooldowns -15%.";
+              "Removes up to 50s from a cyberware cooldown, including Second Heart. Rearms after"
+                  + " 60s out of combat; other cooldowns -15%.";
           case ZETATECH_SANDEVISTAN ->
               "O: 30% slow on ground / 60% in air. "
                   + (5 + t)

@@ -647,7 +647,9 @@ public final class MobImplants {
     var x = state(m);
     long n = m.level().getGameTime();
     if (t > 0 && n >= x.getLong("heartReady")) {
-      x.putLong("heartReady", n + (400 - 40 * t) * 20L);
+      x.putLong(
+          "heartReady",
+          ExpansionRuntime.finished(m, ExpansionRuntime.cooldown(m, n + (400 - 40 * t) * 20L)));
       event.setCanceled(true);
       m.setHealth(m.getMaxHealth());
       m.clearFire();

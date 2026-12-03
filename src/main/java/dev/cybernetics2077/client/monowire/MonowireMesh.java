@@ -95,13 +95,26 @@ public final class MonowireMesh extends RenderStateShard {
       boolean left,
       MantisMotion.Pose pose,
       boolean far) {
+    arm(p, buffers, light, player, left, pose, far, new org.joml.Matrix4f());
+  }
+
+  public static void arm(
+      PoseStack p,
+      MultiBufferSource buffers,
+      int light,
+      AbstractClientPlayer player,
+      boolean left,
+      MantisMotion.Pose pose,
+      boolean far,
+      org.joml.Matrix4f upperWarp) {
     NativeArmSkin.cyberarm(
         p,
         buffers.getBuffer(RenderType.entityCutoutNoCull(player.getSkin().texture())),
         light,
         player,
         left,
-        MantisRig.elbow(pose));
+        MantisRig.elbow(pose),
+        upperWarp);
     p.pushPose();
     p.mulPose(MantisRig.elbow(pose));
     hardware(
@@ -186,13 +199,55 @@ public final class MonowireMesh extends RenderStateShard {
       int rgb,
       boolean far,
       float reach) {
+    wire(
+        p,
+        buffers,
+        a,
+        b,
+        age,
+        combo,
+        charge,
+        time,
+        ready,
+        rgb,
+        far,
+        reach,
+        null,
+        new org.joml.Matrix4f(),
+        time / 20.0);
+  }
+
+  public static void wire(
+      PoseStack p,
+      MultiBufferSource buffers,
+      Vector3f a,
+      Vector3f b,
+      float age,
+      int combo,
+      float charge,
+      float time,
+      float ready,
+      int rgb,
+      boolean far,
+      float reach,
+      WireDynamics dynamics,
+      org.joml.Matrix4f space,
+      double seconds) {
     if (ready <= .001f) return;
     var out = buffers.getBuffer(FILAMENT);
-    int segments = far ? 20 : 56;
-    Vector3f previous = WireCurve.point(0, a, b, age, combo, charge, time, reach);
+    var solved =
+        dynamics == null
+            ? null
+            : dynamics.sample(space, a, b, age, combo, charge, time, reach, seconds);
+    int segments = far ? 20 : 64;
+    Vector3f previous =
+        solved == null ? WireCurve.point(0, a, b, age, combo, charge, time, reach) : solved[0];
     for (int i = 1; i <= segments; i++) {
       float t = i / (float) segments;
-      var next = WireCurve.point(t, a, b, age, combo, charge, time, reach);
+      var next =
+          solved == null
+              ? WireCurve.point(t, a, b, age, combo, charge, time, reach)
+              : WireDynamics.interpolate(solved, t);
       var d = new Vector3f(next).sub(previous).normalize();
       var side = new Vector3f(d).cross(0, 0, 1);
       if (side.lengthSquared() < .001) side.set(1, 0, 0);

@@ -135,6 +135,11 @@ public final class MonowireClientReview {
                     .getEntitiesOfClass(
                         net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(18)))
               old.discard();
+            for (var drop :
+                p.serverLevel()
+                    .getEntitiesOfClass(
+                        net.minecraft.world.entity.item.ItemEntity.class,
+                        p.getBoundingBox().inflate(18))) drop.discard();
             for (double x : new double[] {-1.1, 1.1}) {
               var cow = EntityType.HUSK.create(p.serverLevel());
               cow.setPos(x, 120, 4.5);
@@ -172,11 +177,17 @@ public final class MonowireClientReview {
       mc.setScreen(null);
     }
     if (t == 65) {
+      Files.createDirectories(out);
+      Files.writeString(
+          out.resolve("capture-start.flag"), Long.toString(System.currentTimeMillis()));
       mc.player.setYRot(0);
       mc.player.setXRot(0);
     }
     if (t == 70) action(0);
-    if (t == 110) shot("monowire-ready");
+    if (t == 82) shot("deployment-palm");
+    if (t == 92) shot("deployment-draw");
+    if (t == 102) shot("deployment-tension");
+    if (t == 119) shot("monowire-ready");
     if (t == 120 || t == 138 || t == 153) action(1);
     if (t == 125) shot("monowire-sweep");
     if (t == 170) action(2);
@@ -192,22 +203,25 @@ public final class MonowireClientReview {
                 .noneMatch(e -> QuickhackEffects.affected(e, QuickhackKind.CRIPPLE_MOVEMENT)))
               throw new IllegalStateException("Charged payload not applied");
           });
-    if (t == 225) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+    if (t == 225) {
+      Files.writeString(out.resolve("capture-end.flag"), Long.toString(System.currentTimeMillis()));
+      mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+    }
     if (t == 240) shot("monowire-third-person");
     if (t == 245) mc.options.setCameraType(CameraType.FIRST_PERSON);
-    if (t == 260 || t == 320 || t == 380)
+    if (t == 260 || t == 340 || t == 420)
       server(
           p ->
               install(
                   p,
                   t == 260
                       ? MantisVariant.THERMAL
-                      : t == 320 ? MantisVariant.ELECTRICAL : MantisVariant.TOXIC));
-    if (t == 265 || t == 325 || t == 385) action(0);
-    if (t == 300 || t == 360 || t == 420) action(1);
-    if (t == 305 || t == 365 || t == 425)
-      shot(t == 305 ? "thermal-monowire" : t == 365 ? "electrical-monowire" : "toxic-monowire");
-    if (t == 435)
+                      : t == 340 ? MantisVariant.ELECTRICAL : MantisVariant.TOXIC));
+    if (t == 265 || t == 345 || t == 425) action(0);
+    if (t == 320 || t == 400 || t == 480) action(1);
+    if (t == 325 || t == 405 || t == 485)
+      shot(t == 325 ? "thermal-monowire" : t == 405 ? "electrical-monowire" : "toxic-monowire");
+    if (t == 500)
       server(
           p -> {
             p.getData(Cybernetics2077.CYBERWARE)
@@ -221,19 +235,19 @@ public final class MonowireClientReview {
                 || !dev.cybernetics2077.temporal.Sandevistan.active(p))
               throw new IllegalStateException("Wire/Sandevistan activation failed");
           });
-    if (t == 450) action(1);
-    if (t == 455) shot("monowire-sandevistan");
-    if (t == 460) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-    if (t == 463) action(1);
-    if (t == 468) shot("monowire-third-person-sweep");
-    if (t == 475)
+    if (t == 515) action(1);
+    if (t == 520) shot("monowire-sandevistan");
+    if (t == 525) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+    if (t == 528) action(1);
+    if (t == 533) shot("monowire-third-person-sweep");
+    if (t == 540)
       server(
           p -> {
             if (!CyberwareRuntime.state(p).deployed)
               throw new IllegalStateException("Sandevistan retracted wire");
             dev.cybernetics2077.temporal.Sandevistan.stop(p, AugmentRuntime.now(p));
           });
-    if (t == 490) {
+    if (t == 555) {
       Files.createDirectories(out);
       var sorted = timings.stream().sorted().toList();
       Files.writeString(

@@ -2,7 +2,8 @@ package dev.cybernetics2077.combat;
 
 /** Gameplay and choreography share the same bounded sweep and contact timing. */
 public final class MonowireRules {
-  public static final int LIGHT = 14,
+  public static final int DEPLOY = 48,
+      LIGHT = 14,
       HEAVY = 24,
       CHARGE = 12,
       PAYLOAD_COOLDOWN = 80,

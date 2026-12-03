@@ -4,11 +4,11 @@
 
 <img src="assets/icons/electrical_monowire.png" alt="Electrifying Monowire" width="48" height="48" class="item-icon">
 
-![Electrical Monowire in game](../images/monowire-0.29.0/electrical-monowire.png)
+![Electrical Monowire in game](../images/monowire-0.31.0/electrical-monowire.png)
 
 **Arms · Tiers 2–5.** **Damage type:** Electrical. 20% chance to apply Slowness II and Weakness I for two seconds.
 
-Press **G** with both hands empty to deploy or retract. Left-click for a three-hit sweeping combo. Hold right-click for **0.6 seconds**, then release for a longer charged lash. Deployment takes **1.5 seconds**. With TaCZ, the default draw binding is **Alt+G**. Attack-speed implants and Sandevistan affect the attack/charge timings.
+Press **G** with both hands empty to deploy or retract. Left-click for a three-hit sweeping combo. Hold right-click for **0.6 seconds**, then release for a longer charged lash. Deployment takes **2.4 seconds**. With TaCZ, the default draw binding is **Alt+G**. Attack-speed implants and Sandevistan affect the attack/charge timings.
 
 | Tier | Capacity | Sweeps 1–2 | Third hit | Charged lash |
 | --- | ---: | ---: | ---: | ---: |

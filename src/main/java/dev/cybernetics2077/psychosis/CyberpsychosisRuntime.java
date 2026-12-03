@@ -144,24 +144,31 @@ public final class CyberpsychosisRuntime {
         secondTicks())) changed(p);
     if (s.stage() == 0) return;
     long now = p.server.overworld().getGameTime();
-    if (s.nextEpisode == 0)
-      s.nextEpisode = now + 20L * (s.stage() == 1 ? 50 : s.stage() == 2 ? 25 : 10);
+    if (now < s.episodeEnd && s.stage() >= 2 && CyberwareRuntime.usable(p)) {
+      if (PsychosisEffects.pulse(now - s.episodeStart)) reflex(p);
+      if ((now - s.episodeStart) % 6 == 0) stumble(p, s);
+    }
+    if (s.nextEpisode == 0) s.nextEpisode = now + 20L * PsychosisEffects.minimumInterval(s.stage());
     if (now < s.nextEpisode || !CyberwareRuntime.usable(p) || p.isPassenger() || p.isSleeping())
       return;
     s.nextEpisode =
         now
             + 20L
-                * (s.stage() == 1
-                    ? 45 + p.getRandom().nextInt(30)
-                    : s.stage() == 2
-                        ? 20 + p.getRandom().nextInt(15)
-                        : 8 + p.getRandom().nextInt(7));
+                * (PsychosisEffects.minimumInterval(s.stage())
+                    + p.getRandom().nextInt(PsychosisEffects.intervalVariation(s.stage())));
     s.episodeStart = now;
-    s.episodeEnd = now + (s.stage() == 1 ? 8 : s.stage() == 2 ? 14 : 22);
+    s.episodeEnd = now + PsychosisEffects.duration(s.stage());
     s.episodeSalt = p.getRandom().nextInt();
+    stumble(p, s);
+    if (s.stage() >= 2) reflex(p);
+    CyberwareRuntime.broadcast(p);
+  }
+
+  private static void stumble(ServerPlayer p, CyberpsychosisState s) {
+    if (p.isPassenger() || p.isSleeping()) return;
     if (p.onGround() && !p.getAbilities().flying && !p.isFallFlying() && !p.isSwimming()) {
       double angle = p.getYRot() * Math.PI / 180 + (s.episodeSalt % 2 == 0 ? 1 : -1) * Math.PI / 2;
-      double amount = s.stage() == 1 ? .08 : s.stage() == 2 ? .16 : .26;
+      double amount = s.stage() == 1 ? .08 : s.stage() == 2 ? .20 : .32;
       Vec3 v = p.getDeltaMovement();
       p.setDeltaMovement(
           Math.clamp(v.x - Math.sin(angle) * amount, -.6, .6),
@@ -169,8 +176,22 @@ public final class CyberpsychosisRuntime {
           Math.clamp(v.z + Math.cos(angle) * amount, -.6, .6));
       p.connection.send(new ClientboundSetEntityMotionPacket(p));
     }
-    if (s.stage() >= 2) reflex(p);
-    CyberwareRuntime.broadcast(p);
+  }
+
+  @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+  public static void healing(net.neoforged.neoforge.event.entity.living.LivingHealEvent e) {
+    if (e.getEntity() instanceof ServerPlayer p)
+      e.setAmount(e.getAmount() * PsychosisEffects.healing(state(p).stage()));
+  }
+
+  @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+  public static void injury(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Pre e) {
+    if (e.getEntity() instanceof ServerPlayer p)
+      e.setNewDamage(
+          (float)
+              Math.min(
+                  Float.MAX_VALUE,
+                  e.getNewDamage() * (double) PsychosisEffects.incoming(state(p).stage())));
   }
 
   @SubscribeEvent

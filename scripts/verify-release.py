@@ -69,7 +69,7 @@ with PortZip(jar) as z:
                 assert b'creative_sandevistan' not in z.read(n), 'Creative implant in survival acquisition: '+n
         for cls in ('temporal/GunRecoveryClock', 'compat/GunRecovery', 'mixin/TacZRecoveryMixin', 'mixin/TacZBurstRecoveryMixin', 'mixin/client/TacZClientRecoveryMixin'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing gun recovery integration: '+cls
-        for cls in ('psychosis/CyberpsychosisProgress','psychosis/CyberpsychosisState','psychosis/CyberpsychosisRuntime','psychosis/ImmunoblockerItem','psychosis/ImplantLock','client/ui/CyberpsychosisClient'):
+        for cls in ('psychosis/CyberpsychosisProgress','psychosis/CyberpsychosisState','psychosis/CyberpsychosisRuntime','psychosis/PsychosisEffects','cyberware/QuantumTuner','psychosis/ImmunoblockerItem','psychosis/ImplantLock','client/ui/CyberpsychosisClient'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing cyberpsychosis implementation: '+cls
         assert language['item.cybernetics2077.immunoblocker']=='Immunoblocker'
         assert struct.unpack('>II',z.read('assets/cybernetics2077/textures/item/immunoblocker.png')[16:24])==(32,32)
@@ -82,7 +82,7 @@ with PortZip(jar) as z:
         for lod in ('near','far'):
             data=z.read(f'assets/cybernetics2077/meshes/monowire/{lod}.wmesh')
             assert data[:12]==struct.pack('>III',0x57495245,1,6), 'Invalid Monowire mesh header'
-        for cls in ('combat/MonowireRuntime','combat/MonowireRules','cyberware/MonowireItem','client/monowire/MonowireClient','client/monowire/MonowireMesh'):
+        for cls in ('combat/MonowireRuntime','combat/MonowireRules','cyberware/MonowireItem','client/monowire/MonowireClient','client/monowire/MonowireMesh','client/monowire/WireDynamics','client/monowire/MonowireView'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names
         assert 'assets/cybernetics2077/textures/entity/cyberpsycho.png' in names
         assert not [n for n in names if 'canto' in n.lower() or '/recipe/' in n and any(d['id'] in n for d in definitions)], 'Excluded cyberdeck or unrequested cyberware recipes'

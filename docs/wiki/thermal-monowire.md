@@ -4,11 +4,11 @@
 
 <img src="assets/icons/thermal_monowire.png" alt="Thermal Monowire" width="48" height="48" class="item-icon">
 
-![Thermal Monowire in game](../images/monowire-0.29.0/thermal-monowire.png)
+![Thermal Monowire in game](../images/monowire-0.31.0/thermal-monowire.png)
 
 **Arms · Tiers 2–5.** **Damage type:** Thermal. 20% chance to ignite the target for four seconds.
 
-Press **G** with both hands empty to deploy or retract. Left-click for a three-hit sweeping combo. Hold right-click for **0.6 seconds**, then release for a longer charged lash. Deployment takes **1.5 seconds**. With TaCZ, the default draw binding is **Alt+G**. Attack-speed implants and Sandevistan affect the attack/charge timings.
+Press **G** with both hands empty to deploy or retract. Left-click for a three-hit sweeping combo. Hold right-click for **0.6 seconds**, then release for a longer charged lash. Deployment takes **2.4 seconds**. With TaCZ, the default draw binding is **Alt+G**. Attack-speed implants and Sandevistan affect the attack/charge timings.
 
 | Tier | Capacity | Sweeps 1–2 | Third hit | Charged lash |
 | --- | ---: | ---: | ---: | ---: |

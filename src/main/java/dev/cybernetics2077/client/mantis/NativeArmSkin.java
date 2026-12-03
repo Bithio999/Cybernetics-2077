@@ -20,6 +20,17 @@ public final class NativeArmSkin {
       AbstractClientPlayer player,
       boolean left,
       org.joml.Matrix4f elbow) {
+    cyberarm(p, out, light, player, left, elbow, new org.joml.Matrix4f());
+  }
+
+  public static void cyberarm(
+      PoseStack p,
+      VertexConsumer out,
+      int light,
+      AbstractClientPlayer player,
+      boolean left,
+      org.joml.Matrix4f elbow,
+      org.joml.Matrix4f upperWarp) {
     boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
     var flag =
         left
@@ -27,8 +38,11 @@ public final class NativeArmSkin {
             : net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE;
     for (boolean sleeve : new boolean[] {false, true}) {
       if (sleeve && !player.isModelPartShown(flag)) continue;
+      p.pushPose();
+      p.mulPose(upperWarp);
       for (var face : mesh(player, left, sleeve, slim))
         part(p, out, light, face, -1, 1, -1, MantisRig.ELBOW_Y + .006f);
+      p.popPose();
       p.pushPose();
       p.mulPose(elbow);
       for (var face : mesh(player, left, sleeve, slim))

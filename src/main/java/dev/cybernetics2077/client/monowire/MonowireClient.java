@@ -22,6 +22,10 @@ import org.joml.Vector3f;
 
 @EventBusSubscriber(modid = Cybernetics2077.ID, value = Dist.CLIENT)
 public final class MonowireClient {
+  private static final java.util.Map<AbstractClientPlayer, WireDynamics>
+      FIRST = new java.util.WeakHashMap<>(),
+      BODY = new java.util.WeakHashMap<>();
+
   public static boolean visible(AbstractClientPlayer p) {
     var t = CyberwareClient.state(p.getId());
     return t.getBoolean("monowire")
@@ -95,7 +99,7 @@ public final class MonowireClient {
       for (boolean left : new boolean[] {false, true}) {
         var pose = motion(mc.player, left, e.getPartialTick());
         var matrix =
-            MantisView.frame(
+            MantisView.filamentFrame(
                 left,
                 left == (mc.player.getMainArm() == HumanoidArm.LEFT),
                 mc.player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM,
@@ -105,6 +109,7 @@ public final class MonowireClient {
         var p = e.getPoseStack();
         p.pushPose();
         p.mulPose(matrix);
+        var upperWarp = MonowireView.upperWarp(p.last().pose());
         dev.cybernetics2077.client.temporal.SandevistanTrails.hand(
             p,
             e.getMultiBufferSource(),
@@ -113,9 +118,17 @@ public final class MonowireClient {
             pose,
             e.getPackedLight(),
             recorder ->
-                MonowireMesh.arm(p, recorder, e.getPackedLight(), mc.player, left, pose, true));
+                MonowireMesh.arm(
+                    p, recorder, e.getPackedLight(), mc.player, left, pose, true, upperWarp));
         MonowireMesh.arm(
-            p, e.getMultiBufferSource(), e.getPackedLight(), mc.player, left, pose, false);
+            p,
+            e.getMultiBufferSource(),
+            e.getPackedLight(),
+            mc.player,
+            left,
+            pose,
+            false,
+            upperWarp);
         p.popPose();
         if (left) a = MonowireMesh.port(matrix, pose);
         else b = MonowireMesh.port(matrix, pose);
@@ -133,6 +146,8 @@ public final class MonowireClient {
                   mc.player));
       if (collision.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK)
         reach = (float) Math.max(.1, start.distanceTo(collision.getLocation()) - .5);
+      var dynamics = FIRST.computeIfAbsent(mc.player, ignored -> new WireDynamics());
+      var camera = mc.gameRenderer.getMainCamera();
       MonowireMesh.wire(
           e.getPoseStack(),
           e.getMultiBufferSource(),
@@ -142,11 +157,19 @@ public final class MonowireClient {
           state.getInt("combo"),
           charge(mc.player, e.getPartialTick()),
           mc.player.tickCount + e.getPartialTick(),
-          right.ready(),
+          MonowireMotion.wireReady(CyberwareClient.deployment(mc.player, e.getPartialTick())),
           dev.cybernetics2077.cyberware.MonowireItem.filamentColor(
               MantisVariant.of(state.getInt("wireVariant"))),
           false,
-          reach);
+          reach,
+          dynamics,
+          dynamics.space(
+              camera.getPosition().x,
+              camera.getPosition().y,
+              camera.getPosition().z,
+              camera.rotation(),
+              e.getPoseStack().last().pose()),
+          (mc.level.getGameTime() + e.getPartialTick()) / 20.0);
     } finally {
       com.mojang.blaze3d.systems.RenderSystem.setProjectionMatrix(saved, sort);
     }
@@ -251,6 +274,7 @@ public final class MonowireClient {
       inverse.transformPosition(b);
       p.pushPose();
       p.mulPose(wireFrame);
+      var dynamics = BODY.computeIfAbsent(player, ignored -> new WireDynamics());
       MonowireMesh.wire(
           p,
           buffers,
@@ -260,11 +284,19 @@ public final class MonowireClient {
           state.getInt("combo"),
           charge(player, partial),
           player.tickCount + partial,
-          root.ready(),
+          MonowireMotion.wireReady(CyberwareClient.deployment(player, partial)),
           dev.cybernetics2077.cyberware.MonowireItem.filamentColor(
               MantisVariant.of(state.getInt("wireVariant"))),
           far,
-          (float) MonowireRules.reach(state.getInt("combo")));
+          (float) MonowireRules.reach(state.getInt("combo")),
+          dynamics,
+          dynamics.space(
+              player.getX(),
+              player.getY(),
+              player.getZ(),
+              new org.joml.Quaternionf().rotationY((float) Math.toRadians(180 - player.yBodyRot)),
+              new Matrix4f().scale(-1, -1, 1).translate(0, -1.501f, 0).mul(wireFrame)),
+          (player.level().getGameTime() + partial) / 20.0);
       p.popPose();
     }
   }

@@ -12,6 +12,6 @@
 
 | Tier | Effects | Price | Street Cred |
 | ---: | --- | ---: | ---: |
-| 5 | Restores up to 50s of a spent active's cooldown. Rearms after 60s out of combat; other cooldowns -15%. | €$75,000 | 40 |
+| 5 | Removes up to 50s from a spent cyberware cooldown, including Second Heart. Rearms after 60s out of combat; other cooldowns -15%. | €$75,000 | 40 |
 
-[All cyberware](cyberware.md) · [Installation](installation.md) · [Daily stock](ripperdocs.md#daily-stock)
+The charge is spent once, either when an eligible cooldown starts or when the Tuner rearms while a cooldown is already running. On rearm, it reduces the **longest remaining eligible cooldown** automatically. It does not repeatedly refund every tick. Taking damage, attacking or remaining targeted by a nearby hostile delays rearming.

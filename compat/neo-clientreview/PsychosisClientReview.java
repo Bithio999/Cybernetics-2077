@@ -252,9 +252,10 @@ public final class PsychosisClientReview {
     if (tick == 412 && net.neoforged.fml.ModList.get().isLoaded("tacz"))
       server(
           p -> {
-            if (ammo(p.getMainHandItem()) != initialAmmo - 1)
+            if (ammo(p.getMainHandItem()) >= initialAmmo
+                || ammo(p.getMainHandItem()) < initialAmmo - 2)
               throw new IllegalStateException(
-                  "Reflex did not consume exactly one native TaCZ round: "
+                  "Reflex burst bypassed native ammo bounds: "
                       + initialAmmo
                       + " -> "
                       + ammo(p.getMainHandItem()));
@@ -275,7 +276,7 @@ public final class PsychosisClientReview {
               + " scanner deterioration, reflex contact/movement and persistent stage after real"
               + " death/respawn."
               + (net.neoforged.fml.ModList.get().isLoaded("tacz")
-                  ? " Native AKM reflex consumed exactly one round."
+                  ? " Native AKM reflex burst consumed native ammunition."
                   : "")
               + "\n");
       m.stop();

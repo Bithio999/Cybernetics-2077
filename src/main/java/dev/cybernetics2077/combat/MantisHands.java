@@ -13,7 +13,12 @@ public final class MantisHands {
     if (p instanceof ServerPlayer server) {
       var state = CyberwareRuntime.state(server);
       long age = server.serverLevel().getGameTime() - state.changed;
-      return (state.deployed || age >= 0 && age < CombatRules.DEPLOY)
+      return (state.deployed
+              || age >= 0
+                  && age
+                      < (MonowireRuntime.item(p) != null
+                          ? MonowireRules.DEPLOY
+                          : CombatRules.DEPLOY))
           && CyberwareRuntime.armed(server);
     }
     return clientOccupied.test(p);

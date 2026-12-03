@@ -36,6 +36,22 @@ public final class MantisView {
 
   public static Matrix4f frame(
       boolean left, boolean main, boolean slim, float equip, float swing, MantisMotion.Pose pose) {
+    return frame(left, main, slim, equip, swing, pose, true);
+  }
+
+  public static Matrix4f filamentFrame(
+      boolean left, boolean main, boolean slim, float equip, float swing, MantisMotion.Pose pose) {
+    return frame(left, main, slim, equip, swing, pose, false);
+  }
+
+  private static Matrix4f frame(
+      boolean left,
+      boolean main,
+      boolean slim,
+      float equip,
+      float swing,
+      MantisMotion.Pose pose,
+      boolean anchor) {
     float side = left ? -1 : 1, blend = pose.ready();
     var start = vanilla(left, slim, equip, swing);
     if (!main) {
@@ -52,7 +68,7 @@ public final class MantisView {
             .scale(.9f)
             .mul(shoulder(left, slim, pose));
     if (blend <= 0) return start;
-    var view = anchor(blend(start, goal, blend), slim);
+    var view = anchor ? anchor(blend(start, goal, blend), slim) : blend(start, goal, blend);
     // Apply the small ready-pose drop after the shoulder guard so it is not cancelled by it.
     return view.m31(view.m31() - .025f * blend);
   }

@@ -3,7 +3,7 @@ package dev.cybernetics2077.client.monowire;
 import dev.cybernetics2077.combat.MonowireRules;
 import org.joml.Vector3f;
 
-/** One anchored filament: sag at rest, broad travelling bight and damped recoil under tension. */
+/** Paid-out guide path; the rendered filament follows this through an inertial solver. */
 public final class WireCurve {
   public static Vector3f point(
       float t,
@@ -14,34 +14,30 @@ public final class WireCurve {
       float charge,
       float clock,
       float reach) {
-    float stroke = MonowireMotion.stroke(age, combo);
-    float tension =
-        charge > 0
-            ? charge
-            : combo == 3 && age >= 0 && age < MonowireRules.impact(3)
-                ? 1 - MonowireRules.smooth(age / MonowireRules.impact(3))
-                : 0;
-    float loop = (float) Math.sin(Math.PI * t), centre = (float) Math.sin(Math.PI * t * 2);
-    float active = MonowireRules.smooth(stroke);
-    float side = combo == 1 ? -1 : 1;
-    float sweep =
-        side
-            * (float)
-                Math.cos(
-                    Math.PI * Math.clamp(age / Math.max(1, MonowireRules.impact(combo)), 0, 1));
-    float forward = .12f + active * reach;
-    float x = a.x + (b.x - a.x) * t + loop * sweep * active * (combo == 3 ? .5f : 2.25f);
-    float y =
-        a.y
-            + (b.y - a.y) * t
-            - loop * (.14f - .11f * tension)
-            + loop * active * (combo == 3 ? 1.35f : .20f * centre);
-    float z = a.z + (b.z - a.z) * t - loop * forward;
-    float ripple =
-        active * .035f * (float) Math.sin(t * 22 - age * 1.4f)
-            + .006f * (float) Math.sin(clock * .08f + t * 6);
-    y += loop * ripple;
-    return new Vector3f(x, y, z);
+    float loop = (float) Math.sin(Math.PI * t), cross = (float) Math.sin(Math.PI * 2 * t);
+    float delayed = age - .75f * loop;
+    float stroke = MonowireMotion.stroke(delayed, combo);
+    float phase = MonowireRules.smooth((delayed - 1.3f) / (MonowireRules.impact(combo) + 3));
+    float angle = (float) Math.toRadians(105 - 210 * phase), sign = combo == 1 ? -1 : 1;
+    float distance = stroke * reach;
+    float lateral =
+        combo == 3 ? cross * distance * .12f : sign * (float) Math.sin(angle) * distance * .83f;
+    float vertical =
+        combo == 3
+            ? (float) Math.sin(angle) * distance * .85f
+            : combo == 2
+                ? -sign * (float) Math.sin(angle) * distance * .4f
+                : cross * distance * .08f;
+    float forward = .035f + (float) Math.cos(angle) * distance;
+    return new Vector3f(a)
+        .lerp(b, t)
+        .add(
+            loop * lateral,
+            loop
+                * (vertical
+                    - .028f * (1 - charge)
+                    + .003f * (float) Math.sin(clock * .07f + t * 5)),
+            -loop * forward + cross * stroke * .10f);
   }
 
   private WireCurve() {}

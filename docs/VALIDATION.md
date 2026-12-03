@@ -1,5 +1,9 @@
 # Validation
 
+## Reference animation and runtime fixes (NeoForge 0.31.0)
+
+**130 JVM tests, 193 standalone GameTests and 216 GameTests with TaCZ/Tweaks pass.** Server regressions cover Quantum Tuner's exact 60-second rearm against an existing Second Heart cooldown, hostile targeting, persistence and late-stage healing/damage penalties. Native Monowire review exercises deployment, adjacent-target damage, charged payloads, all variants, third person and Sandevistan. Native cyberpsychosis review with TaCZ/Tweaks verifies escalating interference, real motor/melee effects, permanent stages through death/respawn and bounded AKM reflex bursts. [Results and scope](review/results/refinements-0.31.0.json) · [Implementation](development/REFINEMENTS-0.31.0.md) · [Native footage](PREVIEWS.md#monowire-reference-rework-0310). Forge remains 0.20.0.
+
 ## Cyberpsychosis (NeoForge 0.30.0)
 
 **127 JVM tests, 190 standalone GameTests and 213 GameTests with TaCZ/Tweaks pass.** Native client checks cover real stage transitions, medicine, clinic purchase, installation locks, scanner deterioration, motor displacement, actual melee damage and permanent Stage 3 through real death/respawn. The optional native review verifies an involuntary AKM trigger consumes exactly one round through TaCZ. Server checks cover persistence, finite medication, all removal routes and atomic upgrades/program transfer. Strict wiki and clean package audits pass. [Results and scope](review/results/cyberpsychosis-0.30.0.json) · [References](research/cyberpsychosis/README.md) · [Native captures](PREVIEWS.md#cyberpsychosis-0300). Forge remains 0.20.0.

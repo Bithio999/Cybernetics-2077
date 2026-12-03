@@ -32,9 +32,9 @@ public final class MonowireRuntime {
         return;
       }
       if (n - s.changed < 6) return;
-      long elapsed = Math.clamp(n - s.changed, 0, CombatRules.DEPLOY);
+      long elapsed = Math.clamp(n - s.changed, 0, MonowireRules.DEPLOY);
       s.deployed = !s.deployed;
-      s.changed = n - (CombatRules.DEPLOY - elapsed);
+      s.changed = n - (MonowireRules.DEPLOY - elapsed);
       s.charge = -1;
       s.pendingHit = false;
       s.lunge = null;
@@ -51,7 +51,7 @@ public final class MonowireRuntime {
       CyberwareRuntime.broadcast(p);
       return;
     }
-    if (!s.deployed || n - s.changed < CombatRules.DEPLOY) return;
+    if (!s.deployed || n - s.changed < MonowireRules.DEPLOY) return;
     if (action == 2) {
       if (s.charge < 0) {
         s.charge = n;

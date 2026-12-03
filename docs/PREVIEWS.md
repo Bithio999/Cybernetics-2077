@@ -2,6 +2,24 @@
 
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
+## Monowire reference rework (0.31.0)
+
+Grip-and-pull deployment, alternating basic cuts, overhead charged lash and inertial filament, recorded directly from the running integrated client. Silent 854×480/60fps X11 capture; no generated or interpolated frames.
+
+[Watch deployment and attacks](media/monowire-reference-rework-0.31.0.mp4) · [Player guide](wiki/monowire.md) · [Reference observations](research/monowire/README.md#user-supplied-deployment-and-attack-references)
+
+![Charged overhead stance](images/monowire-0.31.0/monowire-charge.png)
+
+[Draw](images/monowire-0.31.0/deployment-draw.png) · [Sweep](images/monowire-0.31.0/monowire-sweep.png) · [Third person](images/monowire-0.31.0/monowire-third-person-sweep.png)
+
+## Stronger cyberpsychosis (0.31.0)
+
+Later-stage scanner deterioration, movement/attack bursts and persistent progression, captured with TaCZ/Tweaks installed.
+
+![Stage 3 motor episode](images/cyberpsychosis-0.31.0/stage-three-motor-fault.png)
+
+[Stage 2 scanner](images/cyberpsychosis-0.31.0/stage-two-scanner.png) · [Player guide](wiki/cyberpsychosis.md)
+
 ## Cyberpsychosis (0.30.0)
 
 Native client captures of real stage transitions, the neural-status display, clinic medication purchase, permanent installation locks and scanner interference. The same review exercises real motor displacement, melee damage and death/respawn persistence.

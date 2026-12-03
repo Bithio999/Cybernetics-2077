@@ -33,7 +33,12 @@ public final class CyberwareClient {
     else if (old.getBoolean("deployed") != active) {
       var previous = DEPLOYMENT.get(id);
       float from = previous == null ? (old.getBoolean("deployed") ? 1 : 0) : previous.last();
-      DEPLOYMENT.put(id, new MantisDeployment(from, active ? 1 : 0));
+      DEPLOYMENT.put(
+          id,
+          new MantisDeployment(
+              from,
+              active ? 1 : 0,
+              t.getBoolean("monowire") ? MonowireRules.DEPLOY : CombatRules.DEPLOY));
     }
     STATES.put(id, t);
     var mc = Minecraft.getInstance();
