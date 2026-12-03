@@ -472,6 +472,9 @@ public final class AugmentRuntime {
     t.putLong("pumpNext", s.pumpNext);
     t.putInt("pumpTier", tier(p, BLOOD_PUMP));
     t.putInt("berserkTier", berserkTier(p));
+    var os = ExpansionImplants.os(p);
+    t.putString(
+        "berserkIcon", os != null && ExpansionImplants.berserk(os) ? os.id : "biodyne_berserk");
     t.putBoolean("weaponJammed", ExpansionRuntime.jammed(p));
     var neural = ExpansionRuntime.extra(p).copy();
     neural.putDouble("gunRate", ExpansionRuntime.gunRate(p));

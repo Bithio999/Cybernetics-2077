@@ -32,3 +32,9 @@ With **TaCZ installed**, new default bindings use **Alt+V** for the scanner, **A
 ## Additional implants
 
 **B:** open Titanium Bones’ carry reserve. **J:** activate Behavioral Imprint Faceplate after five seconds without attacking or taking damage. **O:** Sandevistan; **I:** Berserk. All bindings are configurable in Minecraft Controls.
+
+## Cooldown dock
+
+The bottom-left dock shows installed active implants with their current keybinds. **Amber** means active, **cyan** means usable, and a dimmed icon with a timer means recharging. Blood Pump has two charge markers; Sandevistan shows its battery and remaining active time.
+
+Self-ICE and Second Heart appear in the smaller automatic row above the action keys. Ready implants use a quiet dot instead of repeated “READY” labels. The dock wraps at smaller UI sizes and hides while menus or the scanner are open.

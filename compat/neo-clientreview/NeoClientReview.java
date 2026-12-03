@@ -160,6 +160,10 @@ public final class NeoClientReview {
         IconIdentityClientReview.tick(tick - 300, OUT);
         return;
       }
+      if (Boolean.getBoolean("cybernetics2077.cooldownDockReview") && tick >= 300) {
+        CooldownDockReview.tick(tick - 300, OUT);
+        return;
+      }
       if (Boolean.getBoolean("cybernetics2077.fullExpansionReview") && tick >= 300) {
         FullExpansionClientReview.tick(tick - 300, OUT);
         return;

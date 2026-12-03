@@ -1,0 +1,53 @@
+{
+  "version": "0.32.1",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21",
+  "jvmTests": {
+    "tests": 130,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "nativeClient": {
+    "status": "passed",
+    "optionalMods": false,
+    "guiSizes": [
+      [
+        427,
+        240
+      ],
+      [
+        320,
+        240
+      ]
+    ],
+    "checks": [
+      "Real five-implant synchronized loadout",
+      "Ready, depleted/partially recharged and active states",
+      "Live Sandevistan battery percentage and active timer",
+      "Blood Pump two-charge markers and next charge countdown",
+      "Self-ICE/Second Heart passive timers and ready markers",
+      "Remapped Alt modifier keys",
+      "Dock bounds leave native hotbar clear",
+      "Apogee to Militech Berserk model icon swap"
+    ],
+    "evidence": "PASS: real synchronized five-implant loadout; ready/recharging/active states; live battery, pump charges, passive timers and OS icon swap. 427x240 and 320x240 GUI bounds preserve vanilla hotbar.",
+    "screenshots": [
+      "docs/images/cooldown-dock-0.32.1/cooldown-dock-ready.png",
+      "docs/images/cooldown-dock-0.32.1/cooldown-dock-recharging.png",
+      "docs/images/cooldown-dock-0.32.1/cooldown-dock-active.png",
+      "docs/images/cooldown-dock-0.32.1/cooldown-dock-small.png",
+      "docs/images/cooldown-dock-0.32.1/cooldown-dock-berserk.png"
+    ],
+    "scope": "Native integrated-client framebuffer captures with cloud software OpenGL. Functional/visual checks, not a hardware benchmark."
+  },
+  "serverGameplay": "Unchanged; no server gameplay suite rerun. The only common-code change is an additive Berserk model icon string in the existing state snapshot.",
+  "wiki": {
+    "pages": 143,
+    "itemProgramFamilies": 122,
+    "strictBuild": "passed"
+  },
+  "package": "Clean production build; standalone resource/metadata/class checks; no review fixtures bundled",
+  "forge": "0.20.0 unchanged",
+  "forgeSha256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a",
+  "sha256": "97f8b38066a5b409ceeb08181e1a064810ce8a701d64f46c4984787fc4db7229"
+}

@@ -1,5 +1,9 @@
 # Validation
 
+## Cooldown dock (NeoForge 0.32.1)
+
+**130 JVM tests and the native cooldown HUD review pass.** Actual synchronized equipment renders in ready, recovering and active states. Native captures and bounds checks cover 427×240 and 320×240 GUI sizes, battery/charge information, passive cooldowns, remapped modifier keys and a live Berserk model swap. Clean package and strict wiki checks pass. Combat values and timers are unchanged; the server gameplay suite is not rerun for this presentation change. [Implementation and scope](development/COOLDOWN-DOCK-0.32.1.md) · [Results](review/results/cooldown-dock-0.32.1.json) · [Native captures](PREVIEWS.md#cooldown-dock-0321). Forge remains 0.20.0.
+
 ## Complete cyberware audit (NeoForge 0.32.0)
 
 **130 JVM tests, 221 standalone GameTests and 246 GameTests with TaCZ/Tweaks pass.** The common lifecycle matrix physically installs, saves/restores, disables and removes all **398 tiered items across 113 families**. Focused regressions cover Tuner and kill recovery, neural overlap, medical/RAM stacks, poison, typed cyberarms, conditional defenses, death persistence and NPC adaptations. Native integrated-client checks verify synchronized neural/gun-recovery values, reserve slots, NPC uploads and rendered Sandevistan echoes. [Full findings and scope](development/CYBERWARE-AUDIT-0.32.0.md) · [Every-family index](review/results/cyberware-audit-0.32.0/families.md) · [Results](review/results/cyberware-audit-0.32.0.json). Forge remains 0.20.0.

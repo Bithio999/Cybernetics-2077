@@ -53,7 +53,7 @@ with PortZip(jar) as z:
             assert e['opaqueColors']<=9 and min(e['bounds'][0],e['bounds'][1],32-e['bounds'][2],32-e['bounds'][3])>=3
         coverage=json.loads((root/'docs/research/expansion-028/coverage.json').read_text())
         assert len(coverage)==103 and len({x['family'] for x in coverage})==103
-        for extra in ('cyberware/ExpansionRuntime','cyberware/BerserkSpecs','mob/MobImplants','combat/NeuralActors','combat/NeuralInterference','cyberware/CarryReserveMenu','client/ui/CarryReserveScreen','client/ui/CyberpsychoModel','client/mantis/MobMantisLayer','mixin/MobGoalAccess','mixin/MobMeleeTimingMixin','mixin/MobBowTimingMixin'):
+        for extra in ('cyberware/ExpansionRuntime','cyberware/BerserkSpecs','mob/MobImplants','combat/NeuralActors','combat/NeuralInterference','cyberware/CarryReserveMenu','client/ui/CarryReserveScreen','client/ui/CooldownDock','client/ui/CyberpsychoModel','client/mantis/MobMantisLayer','mixin/MobGoalAccess','mixin/MobMeleeTimingMixin','mixin/MobBowTimingMixin'):
             assert 'dev/cybernetics2077/'+extra+'.class' in names, extra
         definitions=json.loads((root/'docs/research/expansion-028/new-implants.json').read_text())
         language=json.loads(z.read('assets/cybernetics2077/lang/en_us.json'))

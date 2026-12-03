@@ -2,6 +2,14 @@
 
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
+## Cooldown dock (0.32.1)
+
+Native in-game HUD captures: icon-based actions, a quieter automatic row, charge markers and a live battery gauge. The dock wraps at smaller UI sizes and leaves the vanilla hotbar clear.
+
+![Active implants and automatic cooldowns](images/cooldown-dock-0.32.1/cooldown-dock-active.png)
+
+[Ready](images/cooldown-dock-0.32.1/cooldown-dock-ready.png) · [Recharging](images/cooldown-dock-0.32.1/cooldown-dock-recharging.png) · [Small UI](images/cooldown-dock-0.32.1/cooldown-dock-small.png) · [Berserk model swap](images/cooldown-dock-0.32.1/cooldown-dock-berserk.png)
+
 ## Charged Monowire framing (0.31.1)
 
 Straighter raised forearms and corrected camera-space shoulder anchoring through charge, release and follow-through. Direct silent native capture, 854×480.
