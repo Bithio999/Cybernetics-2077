@@ -238,8 +238,13 @@ public final class QuickhackGameTests {
         });
   }
 
-  @GameTest(template = "empty", timeoutTicks = 60)
+  // Infection queries an eight-block area; isolate it from adjacent wall/target fixtures.
+  @GameTest(template = "empty", batch = "quickhackContagion", timeoutTicks = 60)
   public static void contagionSpreadsAndHeatDetonatesHighTierInfection(GameTestHelper h) {
+    for (int x = 1; x <= 5; x++)
+      for (int y = 30; y <= 33; y++)
+        for (int z = 2; z <= 6; z++)
+          h.setBlock(new BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR);
     var p = ImplantGameTests.player(h);
     var deck = loaded(false, 5, QuickhackKind.CONTAGION, QuickhackKind.OVERHEAT);
     install(p, deck);

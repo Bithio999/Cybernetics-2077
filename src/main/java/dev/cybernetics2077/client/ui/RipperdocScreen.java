@@ -16,7 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu> {
   private int page, category = -1, tier, selected = -1;
   private EditBox search;
-  private CyberActionButton purchase, install, filter, tierButton, prev, next, buy, trade;
+  private CyberActionButton purchase, install, filter, tierButton, prev, next, buy, trade, medicine;
   private final List<Row> rows = new ArrayList<>();
 
   public RipperdocScreen(RipperdocMenu menu, Inventory inventory, Component title) {
@@ -41,6 +41,9 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
     rows.clear();
     purchase = button(10, 25, 88, "PURCHASE", () -> send(10));
     install = button(104, 25, 74, "INSTALL", () -> send(11));
+    medicine = button(184, 25, 118, "IMMUNOBLOCKER", () -> send(3000));
+    medicine.setTooltip(
+        Tooltip.create(Component.literal("€$750 / delays the next stage; finite dose budget")));
     search =
         new EditBox(
             font, leftPos + 12, topPos + 46, 140, 14, Component.literal("Search cyberware"));
@@ -137,6 +140,8 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
   @Override
   public void render(GuiGraphics g, int mx, int my, float partial) {
     boolean shop = menu.tab() == 0;
+    medicine.visible = shop;
+    medicine.active = shop && menu.getCarried().isEmpty() && menu.eddies() >= 750;
     var offers = filtered();
     page = Math.min(page, Math.max(0, (offers.size() - 1) / 6));
     int selectedRow = offers.indexOf(selected);
@@ -285,8 +290,20 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
         for (int col = 0; col < 9; col++) ServiceStyle.slot(c, 83 + col * 18, 194, true);
         c.text("CAPACITY", 10, 147, 8, ServiceStyle.MUTED);
         c.text(menu.capacityUsed() + " / " + menu.capacityLimit(), 10, 160, 12, ServiceStyle.GOLD);
-        c.body("Shift-click", 10, 186, 8, ServiceStyle.MUTED);
-        c.body("equip/remove", 10, 198, 8, ServiceStyle.MUTED);
+        c.body(
+            menu.psychosisStage() >= 2 ? "IMPLANTS LOCKED" : "Shift-click",
+            10,
+            186,
+            7,
+            menu.psychosisStage() >= 2 ? 0xffff6672 : ServiceStyle.MUTED);
+        c.body(
+            menu.psychosisStage() >= 2 ? "Add / upgrade only" : "equip/remove",
+            10,
+            198,
+            7,
+            ServiceStyle.MUTED);
+        if (menu.capacityUsed() > menu.capacityLimit() || menu.psychosisStage() > 0)
+          c.body("STAGE " + Math.max(1, menu.psychosisStage()), 10, 175, 7, 0xffff6672);
       }
     } finally {
       CyberBatch.flush(g);

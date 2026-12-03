@@ -25,3 +25,5 @@ Each icon has a name and a stable number, so you can refer to it as **#042**, fo
 ![Named and numbered icons 104–129](../images/icon-index/sheet-05.png)
 
 Monowire icons are **#130–#133** on sheet 2. Existing icon numbers are retained. The Creative Sandevistan shares David’s hardware icon.
+
+**#134** is the Immunoblocker on sheet 5.

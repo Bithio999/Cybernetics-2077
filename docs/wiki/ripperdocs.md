@@ -7,7 +7,8 @@ Clinics can appear in newly generated **plains, desert, savanna, snowy and taiga
 Talk to **Dr. Vale** or **Dr. Iris**:
 
 - **Purchase:** search by name, filter by system/tier, hover to inspect, select an implant, then use **BUY** below. Purchases enter your inventory.
-- **Install:** equip or remove implants. Shift-click is supported. Installation and removal are free.
+- **Install:** equip or remove implants. Shift-click is supported. Installation and removal are free. [Cyberpsychosis](cyberpsychosis.md) locks removal from Stage 2.
+- **Immunoblocker:** buy a suppression dose for **€$750**, independent of daily stock and Street Cred. [Dose limits](immunoblocker.md).
 
 ![Small ripperdoc clinic](../images/clinic-small-exterior.png)
 
@@ -34,7 +35,8 @@ Stock rotates at **Overworld dawn**, every 24,000 ticks, including after sleepin
 | Item | Eddies |
 | --- | --- |
 | Ordinary implant / cyberdeck | 1,000 × tier² |
-| Mantis Blades | 1,600 × tier² |
+| Mantis Blades / Monowire | 1,600 × tier² |
+| Immunoblocker | 750 |
 | Quickhack chip | 300 × tier² |
 | Immovable Force Iconic | 3,000 × tier² + one matching-tier requisition chip |
 | Apogee Iconic | €$75,000 + one Tier 5 requisition chip |

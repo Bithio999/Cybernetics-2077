@@ -707,5 +707,18 @@
   "item.cybernetics2077.toxic_monowire_tier_2": "Toxic Monowire — Tier 2",
   "item.cybernetics2077.toxic_monowire_tier_3": "Toxic Monowire — Tier 3",
   "item.cybernetics2077.toxic_monowire_tier_4": "Toxic Monowire — Tier 4",
-  "item.cybernetics2077.toxic_monowire_tier_5": "Toxic Monowire — Tier 5"
+  "item.cybernetics2077.toxic_monowire_tier_5": "Toxic Monowire — Tier 5",
+  "item.cybernetics2077.immunoblocker": "Immunoblocker",
+  "cybernetics2077.immunoblocker.description": "Delays the next cyberpsychosis stage by %s seconds.",
+  "cybernetics2077.immunoblocker.limits": "Up to %s doses per stage. One-minute interval. Does not cure cyberpsychosis.",
+  "cybernetics2077.immunoblocker.healthy": "No cyberpsychosis to suppress.",
+  "cybernetics2077.immunoblocker.terminal": "The final stage can no longer be delayed.",
+  "cybernetics2077.immunoblocker.exhausted": "This stage’s immunoblocker limit has been reached.",
+  "cybernetics2077.immunoblocker.cooldown": "Wait before injecting another immunoblocker.",
+  "cybernetics2077.immunoblocker.used": "Next stage delayed by %ss. %s doses remain for this stage.",
+  "cybernetics2077.psychosis.stage_0": "Neural load stabilized. Stage 1 Cyberpsychosis reversed.",
+  "cybernetics2077.psychosis.stage_1": "Stage 1 Cyberpsychosis: remove implants to return within capacity. Stage 2 is irreversible.",
+  "cybernetics2077.psychosis.stage_2": "Stage 2 Cyberpsychosis: irreversible. Implants can only be added or upgraded within their family.",
+  "cybernetics2077.psychosis.stage_3": "Stage 3 Cyberpsychosis: full neural deterioration.",
+  "cybernetics2077.psychosis.locked": "Implants locked. Add cyberware or upgrade to a higher tier of the same family."
 }

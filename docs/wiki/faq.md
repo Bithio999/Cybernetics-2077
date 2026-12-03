@@ -16,7 +16,11 @@ Install a cyberdeck in **Operating System** and load chips through **Manage Quic
 
 ## Why can I not install an implant?
 
-Check its body system, your remaining capacity, duplicate-family restrictions and whether that system has a free socket. The inventory cyberware viewer is read-only; use a ripperdoc's Install tab or a bench.
+Check its body system, duplicate-family restrictions and whether that system has a free socket. Exceeding capacity is allowed and starts [Cyberpsychosis](cyberpsychosis.md); from Stage 2 only additions and higher-tier upgrades within the same family are allowed. The inventory cyberware viewer is read-only; use a ripperdoc's Install tab or a bench.
+
+## Why can I not remove my implants?
+
+[Stage 2 and Stage 3 Cyberpsychosis](cyberpsychosis.md) permanently lock them. You can still add implants or upgrade to higher tiers of the same family. Immunoblockers delay progression; they do not cure it.
 
 ## Why is an item missing from the shop?
 

@@ -28,7 +28,9 @@ public final class ServiceGameTests {
         inv.capacityUsed() == 70 && bench.capacityLimit() == 100 && viewer.capacityLimit() == 100,
         "Starting limit mismatch");
     p.getData(CityContent.ACCOUNT).reputation(9);
-    h.assertTrue(!bench.fits(socket, force), "Partial reputation step increased capacity");
+    h.assertTrue(
+        bench.capacityLimit() == 100 && bench.fits(socket, force),
+        "Overload installation must remain possible without inventing capacity");
     p.getData(CityContent.ACCOUNT).reputation(1);
     h.assertTrue(
         bench.capacityLimit() == 110 && viewer.capacityLimit() == 110 && bench.fits(socket, force),

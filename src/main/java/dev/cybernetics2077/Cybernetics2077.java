@@ -45,6 +45,8 @@ public final class Cybernetics2077 {
           () ->
               new net.minecraft.world.item.BlockItem(
                   BENCH.get(), new net.minecraft.world.item.Item.Properties()));
+  public static final Supplier<dev.cybernetics2077.psychosis.ImmunoblockerItem> IMMUNOBLOCKER =
+      ITEMS.register("immunoblocker", dev.cybernetics2077.psychosis.ImmunoblockerItem::new);
   // Keep the original tier-one registry IDs for existing saves and installed item components.
   public static final java.util.List<Supplier<OpticsItem>> OPTICS_TIERS =
       tiers("optical_scanner", "kiroshi_optics", OpticsItem::new);
@@ -258,6 +260,15 @@ public final class Cybernetics2077 {
       ATTACHMENTS.register(
           "cyberware",
           () -> AttachmentType.serializable(CyberwareInventory::new).copyOnDeath().build());
+  public static final Supplier<AttachmentType<dev.cybernetics2077.psychosis.CyberpsychosisState>>
+      PSYCHOSIS =
+          ATTACHMENTS.register(
+              "cyberpsychosis",
+              () ->
+                  AttachmentType.serializable(
+                          dev.cybernetics2077.psychosis.CyberpsychosisState::new)
+                      .copyOnDeath()
+                      .build());
   public static final Supplier<AttachmentType<AugmentState>> AUGMENT_STATE =
       ATTACHMENTS.register(
           "augment_state",
@@ -267,6 +278,22 @@ public final class Cybernetics2077 {
       CONFIG
           .comment("Base cyberware capacity; Street Cred adds 10 capacity per 10 levels.")
           .defineInRange("baseCapacity", 100, 1, 100000);
+  public static final ModConfigSpec.IntValue PSYCHOSIS_STAGE_ONE_SECONDS =
+      CONFIG
+          .comment("Stage 1 base online seconds. Overload drains time at 1 + 5 * excess/capacity.")
+          .defineInRange("cyberpsychosisStageOneSeconds", 1800, 1, 604800);
+  public static final ModConfigSpec.IntValue PSYCHOSIS_STAGE_TWO_SECONDS =
+      CONFIG
+          .comment("Stage 2 base online seconds. Irreversible even if capacity later increases.")
+          .defineInRange("cyberpsychosisStageTwoSeconds", 1200, 1, 604800);
+  public static final ModConfigSpec.IntValue PSYCHOSIS_DOSE_SECONDS =
+      CONFIG
+          .comment("Actual online seconds added by one immunoblocker injection.")
+          .defineInRange("immunoblockerDelaySeconds", 60, 1, 3600);
+  public static final ModConfigSpec.IntValue PSYCHOSIS_MAX_DOSES =
+      CONFIG
+          .comment("Finite injection budget per stage; retained across death, logout and upgrades.")
+          .defineInRange("immunoblockerDosesPerStage", 5, 1, 20);
   public static final ModConfigSpec.DoubleValue ENHANCED_SPAWN_CHANCE =
       CONFIG
           .comment(

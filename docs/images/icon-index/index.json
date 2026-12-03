@@ -1,5 +1,5 @@
 {
-  "version": "0.29.0",
+  "version": "0.30.0",
   "entries": [
     {
       "icon": "axolotl",
@@ -798,6 +798,12 @@
       "category": "utility",
       "name": "Iconic Requisition Chip — Tier 5",
       "number": 129
+    },
+    {
+      "icon": "immunoblocker",
+      "category": "utility",
+      "name": "Immunoblocker",
+      "number": 134
     }
   ],
   "sheets": [
@@ -850,8 +856,8 @@
       "sheet": 5,
       "file": "sheet-05.png",
       "first": 104,
-      "last": 129,
-      "count": 26,
+      "last": 134,
+      "count": 27,
       "categories": [
         "legs",
         "quickhacks",

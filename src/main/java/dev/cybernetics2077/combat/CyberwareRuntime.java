@@ -138,6 +138,7 @@ public final class CyberwareRuntime {
     var s = state(p);
     var t = new CompoundTag();
     t.putInt("entity", p.getId());
+    t.put("psychosis", dev.cybernetics2077.psychosis.CyberpsychosisRuntime.snapshot(p));
     t.putBoolean("deck", deck(p).getItem() instanceof CyberdeckItem);
     var program = CyberdeckItem.quickhack(deck(p));
     t.putBoolean(

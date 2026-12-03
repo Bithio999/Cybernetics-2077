@@ -166,3 +166,5 @@ Accept a [contract](contracts.md) from a fixer to receive an authorized contract
 | [Tetratronic Rippler](tetratronic-rippler.md) | `cybernetics2077:tetratronic_rippler_tier_<tier>` | 1–5 |
 | [Weapon Glitch](weapon-glitch.md) | `cybernetics2077:weapon_glitch_tier_<tier>` | 2–5 |
 | [Cyberware Malfunction](cyberware-malfunction.md) | `cybernetics2077:cyberware_malfunction_tier_<tier>` | 2–5 |
+
+The [Immunoblocker](immunoblocker.md) uses `cybernetics2077:immunoblocker`.

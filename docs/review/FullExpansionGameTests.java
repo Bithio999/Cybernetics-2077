@@ -295,8 +295,8 @@ public final class FullExpansionGameTests {
     var menu = new dev.cybernetics2077.bench.CyberneticsBenchMenu(2, p.getInventory());
     if (menu.capacityUsed() > base)
       h.assertTrue(
-          !menu.getSlot(CyberwareCategory.OPERATING_SYSTEM.firstSlot()).mayPickup(p),
-          "Compressor could be removed while extra capacity was occupied");
+          menu.getSlot(CyberwareCategory.OPERATING_SYSTEM.firstSlot()).mayPickup(p),
+          "Stage-zero removal must permit overload; cyberpsychosis now owns the restriction");
     h.succeed();
   }
 

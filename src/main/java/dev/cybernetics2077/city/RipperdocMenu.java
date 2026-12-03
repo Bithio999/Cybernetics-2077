@@ -190,6 +190,36 @@ public final class RipperdocMenu extends CyberneticsBenchMenu {
       broadcastChanges();
       return true;
     }
+    if (button == 3000) {
+      if (tab() != 0) return false;
+      var account = p.getData(CityContent.ACCOUNT);
+      int price = dev.cybernetics2077.psychosis.ImmunoblockerItem.PRICE;
+      var dose = new ItemStack(dev.cybernetics2077.Cybernetics2077.IMMUNOBLOCKER.get());
+      int space = p.getInventory().getFreeSlot();
+      boolean room = space >= 0;
+      for (int i = 0; i < 36 && !room; i++) {
+        var existing = p.getInventory().getItem(i);
+        room =
+            ItemStack.isSameItemSameComponents(existing, dose)
+                && existing.getCount() < existing.getMaxStackSize();
+      }
+      if (!room) {
+        data.set(6, 2);
+        return false;
+      }
+      if (!account.spend(price)) {
+        data.set(6, 1);
+        return false;
+      }
+      if (!p.getInventory().add(dose)) {
+        account.credit(price);
+        return false;
+      }
+      data.set(6, 3);
+      p.getInventory().setChanged();
+      broadcastChanges();
+      return true;
+    }
     boolean salvage = button >= 2000;
     int index = button - (salvage ? 2000 : 1000);
     if (tab() != 0 || index < 0 || index >= CyberwareCatalogue.offers().size()) return false;

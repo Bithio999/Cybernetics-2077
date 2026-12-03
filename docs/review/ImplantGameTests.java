@@ -71,7 +71,9 @@ public final class ImplantGameTests {
         "Body-system guard failed");
     h.assertTrue(!menu.getSlot(5).mayPlace(new ItemStack(Items.DIAMOND)), "Normal item accepted");
     p.getData(Cybernetics2077.CYBERWARE).setStackInSlot(0, ReviewItems.cortex());
-    h.assertTrue(!menu.getSlot(5).mayPlace(eye), "Capacity guard failed");
+    h.assertTrue(
+        menu.getSlot(5).mayPlace(eye),
+        "Overload installation was blocked rather than entering cyberpsychosis");
     h.succeed();
   }
 

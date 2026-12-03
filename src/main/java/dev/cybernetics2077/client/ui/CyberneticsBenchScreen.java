@@ -80,8 +80,21 @@ public final class CyberneticsBenchScreen extends AbstractContainerScreen<Cybern
           ServiceStyle.slot(c, 83 + col * 18, 118 + row * 18, false);
       for (int col = 0; col < 9; col++) ServiceStyle.slot(c, 83 + col * 18, 176, true);
       c.text("INSTALL", 10, 129, 9, ServiceStyle.CYAN);
-      c.body("Shift-click", 10, 143, 8, ServiceStyle.MUTED);
-      c.body("to equip/remove.", 10, 154, 8, ServiceStyle.MUTED);
+      c.body(
+          menu.psychosisStage() >= 2 ? "IMPLANTS LOCKED" : "Shift-click",
+          10,
+          143,
+          7,
+          menu.psychosisStage() >= 2 ? 0xffff6672 : ServiceStyle.MUTED);
+      c.body(
+          menu.psychosisStage() >= 2 ? "Add / upgrade only" : "to equip/remove.",
+          10,
+          154,
+          7,
+          ServiceStyle.MUTED);
+      if (menu.capacityUsed() > menu.capacityLimit() || menu.psychosisStage() > 0)
+        c.body(
+            "STAGE " + Math.max(1, menu.psychosisStage()) + " / OVERLOAD", 10, 165, 6, 0xffff6672);
     } finally {
       CyberBatch.flush(g);
       g.pose().popPose();

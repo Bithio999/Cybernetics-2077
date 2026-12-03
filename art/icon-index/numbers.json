@@ -131,5 +131,6 @@
   "electrical_monowire": 130,
   "monowire": 131,
   "thermal_monowire": 132,
-  "toxic_monowire": 133
+  "toxic_monowire": 133,
+  "immunoblocker": 134
 }

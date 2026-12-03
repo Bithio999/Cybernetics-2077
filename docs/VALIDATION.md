@@ -1,5 +1,9 @@
 # Validation
 
+## Cyberpsychosis (NeoForge 0.30.0)
+
+**127 JVM tests, 190 standalone GameTests and 213 GameTests with TaCZ/Tweaks pass.** Native client checks cover real stage transitions, medicine, clinic purchase, installation locks, scanner deterioration, motor displacement, actual melee damage and permanent Stage 3 through real death/respawn. The optional native review verifies an involuntary AKM trigger consumes exactly one round through TaCZ. Server checks cover persistence, finite medication, all removal routes and atomic upgrades/program transfer. Strict wiki and clean package audits pass. [Results and scope](review/results/cyberpsychosis-0.30.0.json) · [References](research/cyberpsychosis/README.md) · [Native captures](PREVIEWS.md#cyberpsychosis-0300). Forge remains 0.20.0.
+
 ## Monowire (NeoForge 0.29.0)
 
 **121 JVM tests, 184 standalone GameTests and 207 GameTests with TaCZ/Tweaks pass.** Native integrated-client review exercises the actual payload editor, all four variants, adjacent-target damage, charged control upload, first/third-person hardware and Sandevistan. Geometry tests cover anchored curves and continuous contact/release sampling; gameplay checks include overhead aiming, walls, allies, chip tiers, packet spam, equipment swaps and an NPC's real attack goal. Strict wiki and clean release audits pass. [Results and scope](review/results/monowire-0.29.0.json) · [References](research/monowire/README.md) · [Native captures](PREVIEWS.md#monowire-0290). Forge remains 0.20.0.

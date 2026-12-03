@@ -45,16 +45,21 @@ public class CyberneticsBenchMenu extends AbstractContainerMenu {
             : owner.getData(Cybernetics2077.CYBERWARE);
     capacity =
         owner.level().isClientSide
-            ? new SimpleContainerData(2)
+            ? new SimpleContainerData(5)
             : new ContainerData() {
               public int get(int i) {
-                return StatWords.word(CyberwareCapacity.limit(owner), i);
+                if (i < 2) return StatWords.word(CyberwareCapacity.limit(owner), i);
+                if (i == 2)
+                  return dev.cybernetics2077.psychosis.CyberpsychosisRuntime.state(owner).stage();
+                return StatWords.word(
+                    dev.cybernetics2077.psychosis.CyberpsychosisRuntime.remainingSeconds(owner),
+                    i - 3);
               }
 
               public void set(int i, int value) {}
 
               public int getCount() {
-                return 2;
+                return 5;
               }
             };
     addDataSlots(capacity);
@@ -74,12 +79,7 @@ public class CyberneticsBenchMenu extends AbstractContainerMenu {
 
               @Override
               public boolean mayPickup(Player player) {
-                return installationActive()
-                    && capacityAfter(index, ItemStack.EMPTY)
-                        >= capacityUsed()
-                            - (getItem().getItem() instanceof CyberwareItem item
-                                ? item.capacityCost()
-                                : 0);
+                return installationActive() && psychosisStage() < 2;
               }
 
               @Override
@@ -141,29 +141,61 @@ public class CyberneticsBenchMenu extends AbstractContainerMenu {
     return StatWords.combine(capacity.get(0), capacity.get(1));
   }
 
-  private int capacityAfter(int index, ItemStack stack) {
-    int limit = capacityLimit();
-    if (index == CyberwareCategory.OPERATING_SYSTEM.firstSlot()) {
-      var old = implants.getStackInSlot(index);
-      int before =
-          old.getItem() instanceof AugmentItem a && a.augment() == Augment.CHROME_COMPRESSOR
-              ? (a.tier().level == 4 ? 40 : 70)
-              : 0;
-      int after =
-          stack.getItem() instanceof AugmentItem a && a.augment() == Augment.CHROME_COMPRESSOR
-              ? (a.tier().level == 4 ? 40 : 70)
-              : 0;
-      limit = limit - before + after;
-    }
-    return limit;
+  public int psychosisStage() {
+    return capacity.get(2);
+  }
+
+  public int transitionSeconds() {
+    return StatWords.combine(capacity.get(3), capacity.get(4));
   }
 
   public boolean fits(int index, ItemStack stack) {
     if (!implants.isItemValid(index, stack) || stack.isEmpty()) return false;
-    int previous =
-        implants.getStackInSlot(index).getItem() instanceof CyberwareItem i ? i.capacityCost() : 0;
-    return (long) capacityUsed() - previous + ((CyberwareItem) stack.getItem()).capacityCost()
-        <= capacityAfter(index, stack);
+    return psychosisStage() < 2
+        || implants.getStackInSlot(index).isEmpty()
+        || dev.cybernetics2077.psychosis.ImplantLock.upgrade(implants.getStackInSlot(index), stack);
+  }
+
+  private ItemStack upgrade(int index, ItemStack incoming) {
+    var installed = implants.getStackInSlot(index);
+    var next = incoming.copyWithCount(1);
+    dev.cybernetics2077.psychosis.ImplantLock.transferPrograms(installed, next);
+    implants.setStackInSlot(index, next);
+    if (owner instanceof ServerPlayer p) {
+      dev.cybernetics2077.psychosis.CyberpsychosisRuntime.refresh(p);
+      ScannerNetwork.sync(p);
+    }
+    return installed;
+  }
+
+  @Override
+  public void clicked(int index, int button, ClickType type, Player player) {
+    if (!installationActive() || !stillValid(player)) return;
+    if (player instanceof ServerPlayer p)
+      dev.cybernetics2077.psychosis.CyberpsychosisRuntime.refresh(p);
+    if (psychosisStage() >= 2
+        && index >= 0
+        && index < CyberwareCategory.totalSlots()
+        && !implants.getStackInSlot(index).isEmpty()) {
+      if (type == ClickType.PICKUP && (button == 0 || button == 1) && fits(index, getCarried()))
+        setCarried(upgrade(index, getCarried()));
+      else if (type == ClickType.SWAP
+          && (button >= 0 && button <= 8 || button == 40)
+          && fits(index, player.getInventory().getItem(button)))
+        player
+            .getInventory()
+            .setItem(button, upgrade(index, player.getInventory().getItem(button)));
+      else if (!player.level().isClientSide)
+        player.displayClientMessage(
+            net.minecraft.network.chat.Component.translatable("cybernetics2077.psychosis.locked")
+                .withColor(0xff7580),
+            true);
+      broadcastChanges();
+      return;
+    }
+    super.clicked(index, button, type, player);
+    if (player instanceof ServerPlayer p)
+      dev.cybernetics2077.psychosis.CyberpsychosisRuntime.refresh(p);
   }
 
   public boolean hasDeck() {
@@ -194,11 +226,26 @@ public class CyberneticsBenchMenu extends AbstractContainerMenu {
 
   @Override
   public ItemStack quickMoveStack(Player player, int index) {
+    if (!installationActive() || !stillValid(player)) return ItemStack.EMPTY;
+    if (player instanceof ServerPlayer p)
+      dev.cybernetics2077.psychosis.CyberpsychosisRuntime.refresh(p);
     if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
     var slot = slots.get(index);
     if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
     var stack = slot.getItem();
     var original = stack.copy();
+    if (psychosisStage() >= 2
+        && index >= CyberwareCategory.totalSlots()
+        && stack.getItem() instanceof CyberwareItem item
+        && stack.getCount() == 1) {
+      int start = item.category().firstSlot();
+      for (int i = start; i < start + item.category().sockets; i++)
+        if (dev.cybernetics2077.psychosis.ImplantLock.upgrade(implants.getStackInSlot(i), stack)
+            && fits(i, stack)) {
+          slot.setByPlayer(upgrade(i, stack));
+          return original;
+        }
+    }
     if (index < 21) {
       if (!moveItemStackTo(stack, 21, 57, true)) return ItemStack.EMPTY;
     } else {
@@ -210,6 +257,8 @@ public class CyberneticsBenchMenu extends AbstractContainerMenu {
     if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
     else slot.setChanged();
     slot.onTake(player, stack);
+    if (player instanceof ServerPlayer p)
+      dev.cybernetics2077.psychosis.CyberpsychosisRuntime.refresh(p);
     return original;
   }
 

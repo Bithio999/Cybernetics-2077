@@ -205,13 +205,16 @@ public final class CyberwareScreen extends AbstractContainerScreen<CyberwareMenu
   }
 
   private void meters(CyberCanvas c) {
+    var psychosis =
+        dev.cybernetics2077.client.mantis.CyberwareClient.own().getCompound("psychosis");
+    int stage = psychosis.getInt("stage");
     c.tracked("CAPACITY", 104, 145, 13, 0xffb99759, 1.8f);
     c.text(
         menu.capacityUsed() + " / " + (menu.capacityLimit() > 0 ? menu.capacityLimit() : "—"),
         104,
         167,
         24,
-        0xffe5bc65);
+        menu.capacityUsed() > menu.capacityLimit() ? 0xffff4857 : 0xffe5bc65);
     c.tracked("TOTAL ARMOR", 1670, 145, 13, 0xff62aebc, 1.8f);
     c.right(format(menu.armor()), 1816, 167, 24, CYAN);
     CyberGlyphs.category(c, CyberwareCategory.INTEGUMENTARY_SYSTEM, 1745, 202, 38, 0xff66d2df);
@@ -224,11 +227,29 @@ public final class CyberwareScreen extends AbstractContainerScreen<CyberwareMenu
         582,
         menu.capacityUsed(),
         Math.max(1, menu.capacityLimit()),
-        0xffffc456,
+        menu.capacityUsed() > menu.capacityLimit() ? 0xffff4857 : 0xffffc456,
         false);
     meter(c, 1748, 263, 54, 582, menu.armor(), 20, 0xff63dae7, true);
     c.tracked("CYBERWARE LOAD", 104, 865, 10, 0xff79595e, 1);
     c.right("ARMOR POINTS", 1814, 865, 10, 0xff446b76);
+    if (stage > 0) {
+      c.text(
+          "STAGE " + stage + (stage == 1 ? " / REVERSIBLE" : " / PERMANENT"),
+          104,
+          901,
+          13,
+          0xffff6672);
+      int seconds = psychosis.getInt("seconds");
+      c.body(
+          stage == 3
+              ? "FULL DETERIORATION"
+              : "NEXT "
+                  + String.format(java.util.Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60),
+          104,
+          921,
+          12,
+          0xffd0dce1);
+    }
   }
 
   private void meter(

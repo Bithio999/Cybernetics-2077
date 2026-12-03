@@ -52,6 +52,7 @@ for path in [ROOT / 'README.md', ROOT / 'docs/README.md', ROOT / 'docs/developme
             errors.append(f'{path.relative_to(ROOT)}: missing anchor {raw}')
 
 families = {
+    'immunoblocker':'immunoblocker',
     'optical_scanner':'kiroshi-optics', 'cyberdeck_tier_1':'militech-paraline',
     'raven_microcyber':'raven-microcyber', 'mantis_claws_tier_1':'mantis-blades',
     'dynalar_sandevistan':'dynalar-sandevistan',

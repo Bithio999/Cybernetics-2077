@@ -234,9 +234,13 @@ public final class ScannerClient {
       g.pose().pushPose();
       g.pose().translate(layout.left(), layout.top(), 0);
       g.pose().scale((float) layout.scale(), (float) layout.scale(), 1);
+      g.pose()
+          .translate(
+              CyberpsychosisClient.scannerShift(false), CyberpsychosisClient.scannerShift(true), 0);
       scanner(new CyberCanvas(g, 1), frame);
       g.pose().popPose();
       overhead(g, w, h);
+      CyberpsychosisClient.scannerNoise(g, (float) frame.lens());
     } finally {
       CyberBatch.flush(g);
     }

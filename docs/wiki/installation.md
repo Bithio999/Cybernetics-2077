@@ -4,7 +4,7 @@
 
 ## Equip an implant
 
-Talk to a **[ripperdoc](ripperdocs.md)** and choose **Install**, or right-click a **Cybernetics Bench**. Move an implant into its matching body-system socket, or shift-click to install it. Move it back to your inventory to remove it. Installation and removal are free.
+Talk to a **[ripperdoc](ripperdocs.md)** and choose **Install**, or right-click a **Cybernetics Bench**. Move an implant into its matching body-system socket, or shift-click to install it. Move it back to your inventory to remove it. Installation and removal are free. From **[Stage 2 Cyberpsychosis](cyberpsychosis.md)**, implants can only be added to empty sockets or upgraded within their family.
 
 Carrying an implant gives no effects. Installed equipment stays with your character on death.
 
@@ -12,7 +12,7 @@ Carrying an implant gives no effects. Installed equipment stays with your charac
 
 ## Capacity and sockets
 
-Base cyberware capacity is **100** and can be changed in the world's server configuration. Each full **10 Street Cred adds 10 capacity**, up to **150** at Street Cred 50 with the default base. Each implant lists its cost. Only one version of each implant family can be installed.
+Base cyberware capacity is **100** and can be changed in the world's server configuration. Each full **10 Street Cred adds 10 capacity**, up to **150** at Street Cred 50 with the default base. Exceeding this limit is allowed and starts **[Stage 1 Cyberpsychosis](cyberpsychosis.md)**. Each implant lists its cost. Only one version of each implant family can be installed.
 
 | Body system | Sockets |
 | --- | ---: |

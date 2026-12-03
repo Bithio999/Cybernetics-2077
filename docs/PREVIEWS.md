@@ -2,6 +2,14 @@
 
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
+## Cyberpsychosis (0.30.0)
+
+Native client captures of real stage transitions, the neural-status display, clinic medication purchase, permanent installation locks and scanner interference. The same review exercises real motor displacement, melee damage and death/respawn persistence.
+
+![Peak scanner interference](images/cyberpsychosis-0.30.0/stage-three-motor-fault.png)
+
+[Stage 1](images/cyberpsychosis-0.30.0/stage-one-status.png) · [Cyberware viewer](images/cyberpsychosis-0.30.0/overload-viewer.png) · [Locked installation](images/cyberpsychosis-0.30.0/stage-two-install-lock.png) · [Medicine](images/cyberpsychosis-0.30.0/immunoblocker-shop.png) · [Player guide](wiki/cyberpsychosis.md)
+
 ## Monowire (0.29.0)
 
 Native integrated-client captures: animated wrist receivers and reels, three-hit sweeps, charged contact, four elemental variants, the actual control-chip menu, third-person presentation and Sandevistan. These are Minecraft screenshots; the Blender source is in `art/monowire`.

@@ -69,6 +69,11 @@ with PortZip(jar) as z:
                 assert b'creative_sandevistan' not in z.read(n), 'Creative implant in survival acquisition: '+n
         for cls in ('temporal/GunRecoveryClock', 'compat/GunRecovery', 'mixin/TacZRecoveryMixin', 'mixin/TacZBurstRecoveryMixin', 'mixin/client/TacZClientRecoveryMixin'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing gun recovery integration: '+cls
+        for cls in ('psychosis/CyberpsychosisProgress','psychosis/CyberpsychosisState','psychosis/CyberpsychosisRuntime','psychosis/ImmunoblockerItem','psychosis/ImplantLock','client/ui/CyberpsychosisClient'):
+            assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing cyberpsychosis implementation: '+cls
+        assert language['item.cybernetics2077.immunoblocker']=='Immunoblocker'
+        assert struct.unpack('>II',z.read('assets/cybernetics2077/textures/item/immunoblocker.png')[16:24])==(32,32)
+        assert json.loads(z.read('assets/cybernetics2077/models/item/immunoblocker.json'))['textures']['layer0']=='cybernetics2077:item/immunoblocker'
         for family in ('monowire','thermal_monowire','electrical_monowire','toxic_monowire'):
             for tier in range(2,6):
                 assert f'assets/cybernetics2077/models/item/{family}_tier_{tier}.json' in names
