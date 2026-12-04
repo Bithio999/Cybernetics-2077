@@ -30,6 +30,7 @@ public final class CyberpsychoRenderer
             this, context.getItemInHandRenderer()));
     addLayer(new dev.cybernetics2077.client.mantis.MobMantisLayer<>(this));
     addLayer(new dev.cybernetics2077.client.monowire.MobWireLayer<>(this));
+    addLayer(new dev.cybernetics2077.client.gorilla.GorillaMobLayer<>(this));
     addLayer(
         new RenderLayer<>(this) {
           @Override

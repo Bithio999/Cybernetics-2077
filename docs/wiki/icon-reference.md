@@ -8,9 +8,9 @@ Each icon has a name and a stable number, so you can refer to it as **#042**, fo
 
 ![Named and numbered icons 1–30](../images/icon-index/sheet-01.png)
 
-**#031–#055 and #130–#133: Arms / Face / Skeleton**
+**#031–#055, #130–#133 and #135–#138: Arms / Face / Skeleton**
 
-![Named and numbered icons 31–55 and 130–133](../images/icon-index/sheet-02.png)
+![Named and numbered icons 31–55, 130–133 and 135–138](../images/icon-index/sheet-02.png)
 
 **#056–#076: Hands / Nervous System**
 
@@ -27,3 +27,5 @@ Each icon has a name and a stable number, so you can refer to it as **#042**, fo
 Monowire icons are **#130–#133** on sheet 2. Existing icon numbers are retained. The Creative Sandevistan shares David’s hardware icon.
 
 **#134** is the Immunoblocker on sheet 5.
+
+Gorilla Arms variants are **#135–#138** on sheet 2.

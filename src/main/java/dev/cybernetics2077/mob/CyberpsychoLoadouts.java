@@ -132,7 +132,9 @@ public final class CyberpsychoLoadouts {
                     .get(variants[rng.nextInt(variants.length)])
                     .get(tier - 2)
                     .get()
-                : Cybernetics2077.MANTIS_VARIANTS
+                : (rng.nextBoolean()
+                        ? Cybernetics2077.GORILLA_ARMS
+                        : Cybernetics2077.MANTIS_VARIANTS)
                     .get(variants[rng.nextInt(variants.length)])
                     .get(tier - 2)
                     .get();

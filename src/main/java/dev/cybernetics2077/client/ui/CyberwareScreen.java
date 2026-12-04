@@ -448,6 +448,35 @@ public final class CyberwareScreen extends AbstractContainerScreen<CyberwareMenu
             loadout.isHoveredOrFocused() ? 0xff244454 : 0xff172632,
             loadout.isHoveredOrFocused() ? WHITE : CYAN);
         c.text("MANAGE QUICKHACKS  >", 452, 649, 23, CYAN);
+      } else if (stack.getItem() instanceof GorillaArmsItem arms) {
+        c.glowText(
+            "GORILLA ARMS / " + arms.variant().title.toUpperCase(java.util.Locale.ROOT),
+            434,
+            548,
+            22,
+            CYAN);
+        c.body("TAP / HOLD ATTACK: PUNCH / STRONG ATTACK", 434, 578, 15, WHITE);
+        c.body("HOLD USE: BLOCK FRONTAL MELEE DAMAGE (60%)", 434, 602, 15, WHITE);
+        c.body(
+            "DAMAGE "
+                + dev.cybernetics2077.cyberware.Augment.number(
+                    dev.cybernetics2077.combat.GorillaRules.damage(item.tier().level, 0))
+                + " / STRONG "
+                + dev.cybernetics2077.cyberware.Augment.number(
+                    dev.cybernetics2077.combat.GorillaRules.damage(item.tier().level, 3))
+                + " / REACH 3.25",
+            434,
+            630,
+            16,
+            CYAN);
+        c.body(
+            Math.round(
+                    dev.cybernetics2077.combat.GorillaRules.effectChance(item.tier().level) * 100)
+                + "% VARIANT EFFECT CHANCE",
+            434,
+            657,
+            14,
+            MUTED);
       } else if (stack.getItem() instanceof MonowireItem wire) {
         c.glowText(wire.variant().title.toUpperCase(Locale.ROOT) + " MONOWIRE", 434, 548, 23, CYAN);
         c.body(

@@ -20,6 +20,17 @@ public final class NativeArmSkin {
       AbstractClientPlayer player,
       boolean left,
       org.joml.Matrix4f elbow) {
+    cyberarm(p, out, light, player, left, elbow, 1);
+  }
+
+  public static void cyberarm(
+      PoseStack p,
+      VertexConsumer out,
+      int light,
+      AbstractClientPlayer player,
+      boolean left,
+      org.joml.Matrix4f elbow,
+      float wristEnd) {
     boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
     var flag =
         left
@@ -34,9 +45,36 @@ public final class NativeArmSkin {
       p.pushPose();
       p.mulPose(elbow);
       for (var face : mesh(player, left, sleeve, slim))
-        part(p, out, light, face, -1, 1, MantisRig.ELBOW_Y - .006f, 1);
+        part(p, out, light, face, -1, 1, MantisRig.ELBOW_Y - .006f, wristEnd);
       p.popPose();
     }
+  }
+
+  private static final java.util.Map<ModelPart, java.util.List<java.util.List<V>>> MOB_MESH =
+      new java.util.WeakHashMap<>();
+
+  /** Native humanoid skin clipped at the implant's wrist, without drawing a second hand. */
+  public static void replacementArm(
+      PoseStack p, VertexConsumer out, int light, ModelPart model, boolean left, float wristEnd) {
+    for (var face : MOB_MESH.computeIfAbsent(model, part -> capture(part, left, false)))
+      part(p, out, light, face, -1, 1, -1, wristEnd);
+  }
+
+  /** Jointed humanoid replacement keeps the shoulder fixed while the mechanical fist punches. */
+  public static void replacementArm(
+      PoseStack p,
+      VertexConsumer out,
+      int light,
+      ModelPart model,
+      boolean left,
+      float wristEnd,
+      org.joml.Matrix4f elbow) {
+    var faces = MOB_MESH.computeIfAbsent(model, part -> capture(part, left, false));
+    for (var face : faces) part(p, out, light, face, -1, 1, -1, MantisRig.ELBOW_Y + .006f);
+    p.pushPose();
+    p.mulPose(elbow);
+    for (var face : faces) part(p, out, light, face, -1, 1, MantisRig.ELBOW_Y - .006f, wristEnd);
+    p.popPose();
   }
 
   record V(float x, float y, float z, float u, float v, float nx, float ny, float nz) {

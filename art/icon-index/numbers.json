@@ -132,5 +132,9 @@
   "monowire": 131,
   "thermal_monowire": 132,
   "toxic_monowire": 133,
-  "immunoblocker": 134
+  "immunoblocker": 134,
+  "electrical_gorilla_arms": 135,
+  "gorilla_arms": 136,
+  "thermal_gorilla_arms": 137,
+  "toxic_gorilla_arms": 138
 }

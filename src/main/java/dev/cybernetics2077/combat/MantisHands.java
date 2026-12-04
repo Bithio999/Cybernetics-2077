@@ -16,9 +16,11 @@ public final class MantisHands {
       return (state.deployed
               || age >= 0
                   && age
-                      < (MonowireRuntime.item(p) != null
-                          ? MonowireRules.DEPLOY
-                          : CombatRules.DEPLOY))
+                      < (GorillaRuntime.item(p) != null
+                          ? GorillaRules.DEPLOY
+                          : MonowireRuntime.item(p) != null
+                              ? MonowireRules.DEPLOY
+                              : CombatRules.DEPLOY))
           && CyberwareRuntime.armed(server);
     }
     return clientOccupied.test(p);

@@ -29,12 +29,16 @@ Number,Name,Category,Texture
 28,Tetratronic Rippler,Operating System,tetratronic_rippler
 29,Zetatech Berserk,Operating System,zetatech_berserk
 30,Zetatech Sandevistan,Operating System,zetatech_sandevistan
+135,Electrifying Gorilla Arms — Tier 5,Arms,electrical_gorilla_arms
 31,Electrifying Mantis Blades,Arms,electrical_mantis_blades
 130,Electrifying Monowire — Tier 5,Arms,electrical_monowire
+136,Gorilla Arms — Tier 5,Arms,gorilla_arms
 131,Monowire — Tier 5,Arms,monowire
 32,Physical Mantis Blades,Arms,mantis_claws_tier_1
+137,Thermal Gorilla Arms — Tier 5,Arms,thermal_gorilla_arms
 33,Thermal Mantis Blades,Arms,thermal_mantis_blades
 132,Thermal Monowire — Tier 5,Arms,thermal_monowire
+138,Toxic Gorilla Arms — Tier 5,Arms,toxic_gorilla_arms
 34,Toxic Mantis Blades,Arms,toxic_mantis_blades
 133,Toxic Monowire — Tier 5,Arms,toxic_monowire
 35,Basic Kiroshi Optics,Face,optical_scanner

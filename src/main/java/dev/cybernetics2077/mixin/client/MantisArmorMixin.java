@@ -34,7 +34,8 @@ public abstract class MantisArmorMixin {
     cybernetics$openArms =
         entity instanceof AbstractClientPlayer p
             && (CyberwareClient.visible(p)
-                || dev.cybernetics2077.client.monowire.MonowireClient.visible(p));
+                || dev.cybernetics2077.client.monowire.MonowireClient.visible(p)
+                || dev.cybernetics2077.client.gorilla.GorillaClient.visible(p));
   }
 
   @Inject(method = "setPartVisibility", at = @At("TAIL"))

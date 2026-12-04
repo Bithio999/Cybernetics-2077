@@ -137,6 +137,28 @@ public final class Cybernetics2077 {
     return java.util.Collections.unmodifiableMap(map);
   }
 
+  public static final java.util.Map<MantisVariant, java.util.List<Supplier<GorillaArmsItem>>>
+      GORILLA_ARMS = registerGorillaArms();
+
+  private static java.util.Map<MantisVariant, java.util.List<Supplier<GorillaArmsItem>>>
+      registerGorillaArms() {
+    var map =
+        new java.util.EnumMap<MantisVariant, java.util.List<Supplier<GorillaArmsItem>>>(
+            MantisVariant.class);
+    for (var variant : MantisVariant.values()) {
+      var list = new java.util.ArrayList<Supplier<GorillaArmsItem>>();
+      for (int t = 2; t <= 5; t++) {
+        var tier = CyberwareTier.of(t);
+        list.add(
+            ITEMS.register(
+                GorillaArmsItem.family(variant) + "_tier_" + t,
+                () -> new GorillaArmsItem(tier, variant)));
+      }
+      map.put(variant, java.util.List.copyOf(list));
+    }
+    return java.util.Collections.unmodifiableMap(map);
+  }
+
   public static final java.util.List<Supplier<MantisBladesItem>> MANTIS_TIERS =
       java.util.stream.IntStream.rangeClosed(2, 5)
           .<Supplier<MantisBladesItem>>mapToObj(

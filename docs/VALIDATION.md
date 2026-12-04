@@ -1,5 +1,11 @@
 # Validation
 
+## Gorilla Arms (NeoForge 0.33.0)
+
+**136 JVM tests, 232 standalone GameTests and 257 GameTests with TaCZ/Tweaks pass.** Eleven new server regressions cover all sixteen variants/tiers, input/contact authority, charge timing, single-target geometry, terrain, inventory preservation, physical implant replacement, directional guard, accelerated hurt windows, typed melee bonuses, allies/PvP, malfunction and NPC fist use. The expanded lifecycle matrix installs, saves/restores, disables and removes **414 tiered items across 117 families**. Native integrated-client review passes draw, three light strokes, strong windup/contact/recovery, frontal-only blocking, visible third-person player arms, all variants, NPC actual contacts and Sandevistan. Five new JVM regressions cover continuous poses, contact frames, rigid camera transforms, connected finger joints and mesh budgets.
+
+[Implementation and limits](development/GORILLA-ARMS-0.33.0.md) · [Results](review/results/gorilla-arms-0.33.0.json) · [Preview](PREVIEWS.md#gorilla-arms-0330) · [References actually inspected](research/gorilla-arms/README.md). Wiki links and strict build pass. Production packaging excludes all review fixtures. Forge remains **0.20.0**, unchanged. Native evidence uses the cloud's software OpenGL client; it is not a hardware benchmark or a two-machine latency test.
+
 ## Monowire arm proportions (NeoForge 0.32.2)
 
 **131 JVM tests and the native Monowire review pass.** A new geometry regression covers 1,616 charge/release frames across both arm widths, sides and dominant hands: no arm scaling/shearing, hidden finite shoulder caps and native rest-frame handover. Native captures cover deployment, charge rise/hold/release/follow-through and third person; adjacent-target damage, payload upload, four variants and Sandevistan echoes also pass. Clean package and strict wiki checks pass. [Implementation](development/MONOWIRE-PROPORTIONS-0.32.2.md) · [Results](review/results/monowire-proportions-0.32.2.json) · [Native captures](PREVIEWS.md#monowire-arm-proportions-0322). Client visuals only; server combat suites are not rerun. Forge remains unchanged.

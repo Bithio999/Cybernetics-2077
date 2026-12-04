@@ -1,0 +1,42 @@
+[
+  {
+    "family": "gorilla_arms",
+    "bounds": [
+      3,
+      4,
+      29,
+      29
+    ],
+    "colors": 7
+  },
+  {
+    "family": "thermal_gorilla_arms",
+    "bounds": [
+      3,
+      4,
+      29,
+      29
+    ],
+    "colors": 9
+  },
+  {
+    "family": "electrical_gorilla_arms",
+    "bounds": [
+      3,
+      4,
+      29,
+      29
+    ],
+    "colors": 8
+  },
+  {
+    "family": "toxic_gorilla_arms",
+    "bounds": [
+      3,
+      4,
+      29,
+      29
+    ],
+    "colors": 8
+  }
+]

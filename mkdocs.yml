@@ -85,6 +85,10 @@ nav:
           - David’s Sandevistan: davids-sandevistan.md
           - Creative Sandevistan: creative-sandevistan.md
       - Arms:
+          - "Gorilla Arms": gorilla-arms.md
+          - "Thermal Gorilla Arms": thermal-gorilla-arms.md
+          - "Electrifying Gorilla Arms": electrical-gorilla-arms.md
+          - "Toxic Gorilla Arms": toxic-gorilla-arms.md
           - Physical Mantis Blades: mantis-blades.md
           - Monowire: monowire.md
           - Thermal Monowire: thermal-monowire.md

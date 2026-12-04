@@ -53,7 +53,7 @@ public final class MonowireGameTests {
       GameTestHelper h) {
     var offers = dev.cybernetics2077.city.CyberwareCatalogue.offers();
     h.assertTrue(
-        offers.size() == 431
+        offers.size() == 447
             && offers.get(197).item() == Cybernetics2077.augment(Augment.MILITECH_APOGEE, 5),
         "Saved shop prefix changed");
     for (var v : MantisVariant.values())

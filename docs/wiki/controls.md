@@ -14,6 +14,8 @@ Default bindings can be changed under **Options → Controls → Cybernetics 207
 | Select a loaded quickhack | Mouse wheel while scanning |
 | Queue the selected quickhack | Left-click while scanning a valid target |
 | Deploy / retract cyberarms | G; both hands must be empty to deploy |
+| Gorilla Arms light / strong punch | Tap / hold left-click, then release |
+| Gorilla Arms frontal block | Hold right-click |
 | Mantis / Monowire light attacks | Left-click |
 | Mantis lunge | Hold right-click ≥0.4 s, then release |
 | Monowire charged lash | Hold right-click ≥0.6 s, then release |

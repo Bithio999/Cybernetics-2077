@@ -82,6 +82,7 @@ public final class EnhancedMobLayer<T extends LivingEntity, M extends EntityMode
         if (e.getRenderer(type) instanceof LivingEntityRenderer renderer) {
           renderer.addLayer(new dev.cybernetics2077.client.mantis.MobMantisLayer(renderer));
           renderer.addLayer(new dev.cybernetics2077.client.monowire.MobWireLayer(renderer));
+          renderer.addLayer(new dev.cybernetics2077.client.gorilla.GorillaMobLayer(renderer));
           renderer.addLayer(
               new EnhancedMobLayer(
                   renderer,

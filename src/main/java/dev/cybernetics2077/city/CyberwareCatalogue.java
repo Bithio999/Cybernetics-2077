@@ -69,6 +69,8 @@ public final class CyberwareCatalogue {
           for (var entry : Cybernetics2077.QUICKHACKS.get(kind)) add(list, entry.get());
       for (var family : Cybernetics2077.MONOWIRES.values())
         for (var entry : family) add(list, entry.get());
+      for (var family : Cybernetics2077.GORILLA_ARMS.values())
+        for (var entry : family) add(list, entry.get());
       offers = List.copyOf(list);
     }
     return offers;
@@ -82,7 +84,11 @@ public final class CyberwareCatalogue {
             ? 3000
             : item instanceof QuickhackItem
                 ? 300
-                : item instanceof MantisBladesItem || item instanceof MonowireItem ? 1600 : 1000;
+                : item instanceof MantisBladesItem
+                        || item instanceof MonowireItem
+                        || item instanceof GorillaArmsItem
+                    ? 1600
+                    : 1000;
     list.add(
         new Offer(
             item,

@@ -74,6 +74,17 @@ with PortZip(jar) as z:
         assert language['item.cybernetics2077.immunoblocker']=='Immunoblocker'
         assert struct.unpack('>II',z.read('assets/cybernetics2077/textures/item/immunoblocker.png')[16:24])==(32,32)
         assert json.loads(z.read('assets/cybernetics2077/models/item/immunoblocker.json'))['textures']['layer0']=='cybernetics2077:item/immunoblocker'
+        for family in ('gorilla_arms','thermal_gorilla_arms','electrical_gorilla_arms','toxic_gorilla_arms'):
+            for tier in range(2,6):
+                assert f'assets/cybernetics2077/models/item/{family}_tier_{tier}.json' in names
+                assert f'item.cybernetics2077.{family}_tier_{tier}' in language
+            assert struct.unpack('>II',z.read(f'assets/cybernetics2077/textures/item/{family}.png')[16:24])==(32,32)
+            assert not any('/recipe/' in n and family in n for n in names)
+        for lod in ('near','far'):
+            data=z.read(f'assets/cybernetics2077/meshes/gorilla/{lod}.gmesh')
+            assert data[:12]==struct.pack('>III',0x474f5241,1,21)
+        for cls in ('combat/GorillaRuntime','combat/GorillaRules','cyberware/GorillaArmsItem','client/gorilla/GorillaClient','client/gorilla/GorillaMesh','client/gorilla/GorillaRig','client/gorilla/GorillaView','client/gorilla/GorillaMobLayer'):
+            assert 'dev/cybernetics2077/'+cls+'.class' in names
         for family in ('monowire','thermal_monowire','electrical_monowire','toxic_monowire'):
             for tier in range(2,6):
                 assert f'assets/cybernetics2077/models/item/{family}_tier_{tier}.json' in names

@@ -1,0 +1,2072 @@
+[
+  {
+    "family": "kiroshi_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "kiroshi_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "kiroshi_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kiroshi_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kiroshi_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "militech_paraline",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "militech_paraline",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "militech_paraline",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "militech_paraline",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "militech_paraline",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "physical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "physical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "physical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "physical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "ex_disk",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "ex_disk",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "ex_disk",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "memory_boost",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "memory_boost",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "memory_boost",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "memory_boost",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "biodyne_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "biodyne_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "biodyne_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "biodyne_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kiroshi_clairvoyant_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kiroshi_clairvoyant_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kiroshi_clairvoyant_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "bionic_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "bionic_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "bionic_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "bionic_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "bionic_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "epimorphic_skeleton",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "epimorphic_skeleton",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "neofiber",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "neofiber",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "neofiber",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "adrenaline_converter",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "adrenaline_converter",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "adrenaline_converter",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "adrenaline_converter",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "adrenaline_converter",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "blood_pump",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "blood_pump",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "blood_pump",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "blood_pump",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "heal_on_kill",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "heal_on_kill",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "heal_on_kill",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "heal_on_kill",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "heal_on_kill",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "subdermal_armor",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "subdermal_armor",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "subdermal_armor",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "subdermal_armor",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "subdermal_armor",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "optical_camo",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "optical_camo",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "optical_camo",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "optical_camo",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "reinforced_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "reinforced_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "reinforced_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "reinforced_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "fortified_ankles",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "fortified_ankles",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "fortified_ankles",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "fortified_ankles",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "raven_microcyber",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "raven_microcyber",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "raven_microcyber",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "ram_upgrade",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "ram_upgrade",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "ram_upgrade",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "ram_upgrade",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "ram_upgrade",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "self_ice",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "self_ice",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "self_ice",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kiroshi_doomsayer_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "kiroshi_doomsayer_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "kiroshi_doomsayer_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kiroshi_doomsayer_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kiroshi_doomsayer_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kiroshi_stalker_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "kiroshi_stalker_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "kiroshi_stalker_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kiroshi_stalker_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kiroshi_stalker_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "dense_marrow",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "dense_marrow",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "dense_marrow",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "dense_marrow",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "para_bellum",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "para_bellum",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "para_bellum",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "stabber",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "stabber",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "stabber",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "stabber",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "visual_cortex_support",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "visual_cortex_support",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "visual_cortex_support",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "visual_cortex_support",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "visual_cortex_support",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "biomonitor",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "biomonitor",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "biomonitor",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "biomonitor",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "biomonitor",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "second_heart",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "second_heart",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "shock_n_awe",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "shock_n_awe",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "shock_n_awe",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "shock_n_awe",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "shock_n_awe",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "pain_editor",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "pain_editor",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "lynx_paws",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "lynx_paws",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "lynx_paws",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "lynx_paws",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "jenkins_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "jenkins_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "jenkins_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "jenkins_tendons",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "dynalar_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "dynalar_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "dynalar_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "dynalar_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "smart_link",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "smart_link",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "smart_link",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "smart_link",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "smart_link",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "ballistic_coprocessor",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "ballistic_coprocessor",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "ballistic_coprocessor",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "ballistic_coprocessor",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "ballistic_coprocessor",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "microgenerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "microgenerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "microgenerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "microgenerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "microgenerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "handle_wrap",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "handle_wrap",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "handle_wrap",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "shock_absorber",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "shock_absorber",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "shock_absorber",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "shock_absorber",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "shock_absorber",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "immovable_force",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "immovable_force",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "immovable_force",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "immovable_force",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "thermal_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "thermal_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "thermal_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "thermal_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "electrical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "electrical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "electrical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "electrical_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "toxic_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "toxic_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "toxic_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "toxic_mantis_blades",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "militech_apogee_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "davids_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "axolotl",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "axolotl",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "bioconductor",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "bioconductor",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "bioconductor",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "camillo_ram_manager",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "camillo_ram_manager",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "camillo_ram_manager",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "camillo_ram_manager",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "cox_2_cybersomatic_optimizer",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kerenzikov_boost_system",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kerenzikov_boost_system",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kerenzikov_boost_system",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "mechatronic_core",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "mechatronic_core",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "mechatronic_core",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "mechatronic_core",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "mechatronic_core",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "newton_module",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "newton_module",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "newton_module",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "newton_module",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "quantum_tuner",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "ram_reallocator",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "ram_reallocator",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "zetatech_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "zetatech_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "zetatech_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "zetatech_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "qiant_warp_dancer",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "qiant_warp_dancer",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "qiant_warp_dancer",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "qiant_warp_dancer",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "militech_falcon_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "militech_falcon_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "moore_tech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "moore_tech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "moore_tech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "moore_tech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "zetatech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "zetatech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "zetatech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "zetatech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "militech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "militech_berserk",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "chrome_compressor",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "chrome_compressor",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kiroshi_cockatrice_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kiroshi_sentry_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "kiroshi_sentry_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "kiroshi_sentry_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kiroshi_sentry_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kiroshi_sentry_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kiroshi_oracle_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kiroshi_oracle_optics",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "behavioral_imprint_synced_faceplate",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "feen_x",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "feen_x",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "feen_x",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kinetic_frame",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "kinetic_frame",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kinetic_frame",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kinetic_frame",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "rara_avis",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "ram_recoup",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "ram_recoup",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "ram_recoup",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "ram_recoup",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "ram_recoup",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "scar_coalescer",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "scar_coalescer",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "scar_coalescer",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "scarab",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "scarab",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "scarab",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "scarab",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "spring_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "spring_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "spring_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "spring_joints",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "titanium_bones",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "titanium_bones",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "titanium_bones",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "titanium_bones",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "titanium_bones",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "universal_booster",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "universal_booster",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "tyger_claws_dermal_imprint",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "tyger_claws_dermal_imprint",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "tyger_claws_dermal_imprint",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "tyger_claws_dermal_imprint",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "tyger_claws_dermal_imprint",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "johnnys_special",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "johnnys_special",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "johnnys_special",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "johnnys_special",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "johnnys_special",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "together_forever",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "together_forever",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "together_forever",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "together_forever",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "together_forever",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "adreno_trigger",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "adreno_trigger",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "atomic_sensors",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "atomic_sensors",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "atomic_sensors",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "atomic_sensors",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "atomic_sensors",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "deep_field_visual_interface",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "deep_field_visual_interface",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "kerenzikov",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "kerenzikov",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "kerenzikov",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "kerenzikov",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "reflex_tuner",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "reflex_tuner",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "reflex_tuner",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "reflex_tuner",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "revulsor",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "revulsor",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "synaptic_accelerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "synaptic_accelerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "synaptic_accelerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "synaptic_accelerator",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "tyrosine_injector",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "tyrosine_injector",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "tyrosine_injector",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "tyrosine_injector",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "tyrosine_injector",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "adrenaline_booster",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "adrenaline_booster",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "adrenaline_booster",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "adrenaline_booster",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "adrenaline_booster",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "black_mamba",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "black_mamba",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "black_mamba",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "clutch_padding",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "clutch_padding",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "clutch_padding",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "clutch_padding",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "electromag_recycler",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "electromag_recycler",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "feedback_circuit",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "feedback_circuit",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "feedback_circuit",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "isometric_stabilizer",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "isometric_stabilizer",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "microrotors",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "microrotors",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "microrotors",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "microrotors",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "threatevac",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "threatevac",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "threatevac",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "threatevac",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "carapace",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "carapace",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "carapace",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "carapace",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "cellular_adapter",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "cellular_adapter",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "cellular_adapter",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "chitin",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "cogito_lattice",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "cogito_lattice",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "cogito_lattice",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "countershell",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "countershell",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "countershell",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "countershell",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "defenzikov",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "defenzikov",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "defenzikov",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "nano_plating",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "nano_plating",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "nano_plating",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "nano_plating",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "painducer",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "painducer",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "peripheral_inverse",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "peripheral_inverse",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "proxishield",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "proxishield",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "proxishield",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "proxishield",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "rangeguard",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "rangeguard",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "rangeguard",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "rangeguard",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "leeroy_ligament_system",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "leeroy_ligament_system",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "arasaka",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "arasaka",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "arasaka",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "arasaka",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "arasaka",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "biotech_sigma",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "biotech_sigma",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "biotech_sigma",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "biotech_sigma",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "netwatch_netdriver",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "tetratronic_rippler",
+    "installSaveDisableRemove": "passed",
+    "tier": 1
+  },
+  {
+    "family": "tetratronic_rippler",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "tetratronic_rippler",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "tetratronic_rippler",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "tetratronic_rippler",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "physical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "physical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "physical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "physical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "thermal_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "thermal_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "thermal_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "thermal_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "electrical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "electrical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "electrical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "electrical_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "toxic_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "toxic_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "toxic_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "toxic_monowire",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "thermal_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "thermal_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "thermal_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "thermal_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "electrical_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "electrical_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "electrical_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "electrical_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "toxic_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 2
+  },
+  {
+    "family": "toxic_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 3
+  },
+  {
+    "family": "toxic_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 4
+  },
+  {
+    "family": "toxic_gorilla_arms",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  },
+  {
+    "family": "creative_sandevistan",
+    "installSaveDisableRemove": "passed",
+    "tier": 5
+  }
+]

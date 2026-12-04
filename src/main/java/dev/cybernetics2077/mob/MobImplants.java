@@ -58,6 +58,7 @@ public final class MobImplants {
   public static void initialize(Mob m) {
     if (!supported(m) || m.level().isClientSide) return;
     dev.cybernetics2077.combat.MonowireRuntime.initialize(m);
+    dev.cybernetics2077.combat.GorillaRuntime.initialize(m);
     var x = state(m);
     // 0.27 stored Self-ICE in PsychoSystems; preserve its recharge during migration.
     if (x.contains("iceReady")) {
@@ -536,6 +537,7 @@ public final class MobImplants {
       t.putInt("wireVariant", wire.variant().ordinal());
       t.putInt("wireCombo", state(m).getInt("wireCombo"));
     }
+    dev.cybernetics2077.combat.GorillaRuntime.snapshot(m, t);
     t.putInt("lynxTier", tier(m, LYNX_PAWS));
     t.putBoolean("berserk", berserk(m));
     var neural = state(m).copy();

@@ -30,7 +30,9 @@ public final class CyberwareRuntime {
     public long changed = -1000, attack = -1000, charge = -1, lastAttack = -1000;
     public int combo, nextCombo, target = -1;
     public boolean pendingHit, lungeFinished;
-    public ItemStack wireSource = ItemStack.EMPTY;
+    public ItemStack wireSource = ItemStack.EMPTY, gorillaSource = ItemStack.EMPTY;
+    public long gorillaBlock = -1;
+    public float gorillaWindup;
     public long wirePayloadReady;
     public Lunge lunge;
     public final ArrayDeque<Upload> uploads = new ArrayDeque<>();
@@ -63,7 +65,7 @@ public final class CyberwareRuntime {
   }
 
   public static boolean armed(Player p) {
-    return claws(p) || MonowireRuntime.item(p) != null;
+    return claws(p) || MonowireRuntime.item(p) != null || GorillaRuntime.item(p) != null;
   }
 
   public static boolean claws(Player p) {
@@ -165,6 +167,7 @@ public final class CyberwareRuntime {
     t.putInt("wireTier", wire == null ? 0 : wire.tier().level);
     t.putInt("wireVariant", wire == null ? 0 : wire.variant().ordinal());
     t.putLong("wirePayloadReady", s.wirePayloadReady);
+    GorillaRuntime.snapshot(p, t);
     t.putBoolean("deployed", s.deployed);
     t.putFloat("ram", s.ram);
     t.putLong("time", p.serverLevel().getGameTime());
@@ -245,6 +248,10 @@ public final class CyberwareRuntime {
     }
     var s = state(p);
     long now = p.serverLevel().getGameTime();
+    if (GorillaRuntime.item(p) != null) {
+      if (usable(p)) GorillaRuntime.action(p, action);
+      return;
+    }
     if (action == 4) {
       if (s.lunge != null) s.lungeFinished = true;
       return;
@@ -391,6 +398,7 @@ public final class CyberwareRuntime {
       s.lunge = null;
       broadcast(p);
     }
+    if (GorillaRuntime.item(p) != null || !s.gorillaSource.isEmpty()) GorillaRuntime.tick(p);
     if (MonowireRuntime.item(p) != null) MonowireRuntime.tick(p);
     if (s.lunge != null) tickLunge(p);
     if (s.deployed

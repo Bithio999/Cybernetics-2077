@@ -175,7 +175,7 @@ public final class EnhancedMobGameTests {
     var seen = new HashSet<CyberwareItem>();
     var rng = net.minecraft.util.RandomSource.create(91514811);
     for (int tier = 1; tier <= 5; tier++) {
-      for (int iteration = 0; iteration < 600; iteration++) {
+      for (int iteration = 0; iteration < 2400; iteration++) {
         int count = iteration % 6 + 1;
         var roll = MobCyberwarePool.roll(tier, count, rng);
         h.assertTrue(roll.size() == count, "Roll failed to fill requested implant count");

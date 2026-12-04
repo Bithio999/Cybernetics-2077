@@ -720,5 +720,21 @@
   "cybernetics2077.psychosis.stage_1": "Stage 1 Cyberpsychosis: remove implants to return within capacity. Stage 2 is irreversible.",
   "cybernetics2077.psychosis.stage_2": "Stage 2 Cyberpsychosis: irreversible. Implants can only be added or upgraded within their family.",
   "cybernetics2077.psychosis.stage_3": "Stage 3 Cyberpsychosis: full neural deterioration.",
-  "cybernetics2077.psychosis.locked": "Implants locked. Add cyberware or upgrade to a higher tier of the same family."
+  "cybernetics2077.psychosis.locked": "Implants locked. Add cyberware or upgrade to a higher tier of the same family.",
+  "item.cybernetics2077.gorilla_arms_tier_2": "Gorilla Arms — Tier 2",
+  "item.cybernetics2077.gorilla_arms_tier_3": "Gorilla Arms — Tier 3",
+  "item.cybernetics2077.gorilla_arms_tier_4": "Gorilla Arms — Tier 4",
+  "item.cybernetics2077.gorilla_arms_tier_5": "Gorilla Arms — Tier 5",
+  "item.cybernetics2077.thermal_gorilla_arms_tier_2": "Thermal Gorilla Arms — Tier 2",
+  "item.cybernetics2077.thermal_gorilla_arms_tier_3": "Thermal Gorilla Arms — Tier 3",
+  "item.cybernetics2077.thermal_gorilla_arms_tier_4": "Thermal Gorilla Arms — Tier 4",
+  "item.cybernetics2077.thermal_gorilla_arms_tier_5": "Thermal Gorilla Arms — Tier 5",
+  "item.cybernetics2077.electrical_gorilla_arms_tier_2": "Electrifying Gorilla Arms — Tier 2",
+  "item.cybernetics2077.electrical_gorilla_arms_tier_3": "Electrifying Gorilla Arms — Tier 3",
+  "item.cybernetics2077.electrical_gorilla_arms_tier_4": "Electrifying Gorilla Arms — Tier 4",
+  "item.cybernetics2077.electrical_gorilla_arms_tier_5": "Electrifying Gorilla Arms — Tier 5",
+  "item.cybernetics2077.toxic_gorilla_arms_tier_2": "Toxic Gorilla Arms — Tier 2",
+  "item.cybernetics2077.toxic_gorilla_arms_tier_3": "Toxic Gorilla Arms — Tier 3",
+  "item.cybernetics2077.toxic_gorilla_arms_tier_4": "Toxic Gorilla Arms — Tier 4",
+  "item.cybernetics2077.toxic_gorilla_arms_tier_5": "Toxic Gorilla Arms — Tier 5"
 }

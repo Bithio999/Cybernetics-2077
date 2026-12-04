@@ -2,6 +2,17 @@
 
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
+
+## Gorilla Arms (0.33.0)
+
+[Watch the native gameplay preview](media/gorilla-arms-0.33.0.mp4) · [Player guide and tier stats](wiki/gorilla-arms.md) · [Reference review](research/gorilla-arms/README.md)
+
+Direct silent 854×480 recording: mechanical finger-flex deployment, alternating light punches, strong windup/release, blocking, third person, four variants, NPC fist contacts and Sandevistan. Minecraft's native player skin remains attached to rigid jointed arms.
+
+![Readied Gorilla Arms](images/gorilla-0.33.0/gorilla-ready.png)
+
+[Draw](images/gorilla-0.33.0/gorilla-deploy-open.png) · [Jab](images/gorilla-0.33.0/gorilla-jab.png) · [Strong punch](images/gorilla-0.33.0/gorilla-heavy-contact.png) · [Guard](images/gorilla-0.33.0/gorilla-block.png) · [Third person](images/gorilla-0.33.0/gorilla-third-person.png) · [Cyberware menu](images/gorilla-0.33.0/gorilla-cyberware-menu.png)
+
 ## Monowire arm proportions (0.32.2)
 
 The first-person arms now keep their original proportions throughout charging. Native captures include charge rise, held charge, release and follow-through.

@@ -38,7 +38,9 @@ public final class CyberwareClient {
           new MantisDeployment(
               from,
               active ? 1 : 0,
-              t.getBoolean("monowire") ? MonowireRules.DEPLOY : CombatRules.DEPLOY));
+              t.getBoolean("gorilla")
+                  ? GorillaRules.DEPLOY
+                  : t.getBoolean("monowire") ? MonowireRules.DEPLOY : CombatRules.DEPLOY));
     }
     STATES.put(id, t);
     var mc = Minecraft.getInstance();
@@ -159,10 +161,18 @@ public final class CyberwareClient {
   }
 
   public static void attack() {
+    if (own().getBoolean("gorilla")) {
+      dev.cybernetics2077.client.gorilla.GorillaClient.attack();
+      return;
+    }
     if (!ScannerClient.active()) PacketDistributor.sendToServer(new CyberwareNetwork.Action(1));
   }
 
   public static void charge() {
+    if (own().getBoolean("gorilla")) {
+      dev.cybernetics2077.client.gorilla.GorillaClient.guard();
+      return;
+    }
     if (!ScannerClient.active() && !chargeHeld) {
       chargeHeld = true;
       PacketDistributor.sendToServer(new CyberwareNetwork.Action(2));
@@ -188,7 +198,8 @@ public final class CyberwareClient {
                 p ->
                     p instanceof AbstractClientPlayer player
                         && (visible(player)
-                            || dev.cybernetics2077.client.monowire.MonowireClient.visible(player));
+                            || dev.cybernetics2077.client.monowire.MonowireClient.visible(player)
+                            || dev.cybernetics2077.client.gorilla.GorillaClient.visible(player));
             CyberwareNetwork.impact =
                 id -> {
                   var m = Minecraft.getInstance();

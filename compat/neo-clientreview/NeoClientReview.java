@@ -38,6 +38,15 @@ public final class NeoClientReview {
         return;
       }
       if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+      if (Boolean.getBoolean("cybernetics2077.gorillaReview")) {
+        if (!mc.player.isAlive()) {
+          mc.player.respawn();
+          return;
+        }
+        if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) return;
+        GorillaClientReview.tick(tick++, OUT);
+        return;
+      }
       if (tick == 0 && net.neoforged.fml.ModList.get().isLoaded("jei")) {
         var internal = Class.forName("mezz.jei.common.Internal");
         if (((java.util.Optional<?>) internal.getMethod("getOptionalJeiRuntime").invoke(null))
@@ -146,6 +155,10 @@ public final class NeoClientReview {
       }
       if (Boolean.getBoolean("cybernetics2077.psychosisReview") && tick >= 300) {
         PsychosisClientReview.tick(tick - 300, OUT);
+        return;
+      }
+      if (Boolean.getBoolean("cybernetics2077.gorillaReview") && tick >= 300) {
+        GorillaClientReview.tick(tick - 300, OUT);
         return;
       }
       if (Boolean.getBoolean("cybernetics2077.monowireReview") && tick >= 300) {

@@ -68,6 +68,7 @@ public final class CyberwareAuditGameTests {
   private static String family(CyberwareItem item) {
     if (item instanceof AugmentItem a) return a.augment().id;
     if (item instanceof CyberdeckItem d) return CyberdeckItem.id(d.model());
+    if (item instanceof GorillaArmsItem g) return GorillaArmsItem.family(g.variant());
     if (item instanceof MonowireItem w) return w.variant().id + "_monowire";
     if (item instanceof MantisBladesItem m) return m.variant().id + "_mantis_blades";
     return "kiroshi_optics";
@@ -110,7 +111,9 @@ public final class CyberwareAuditGameTests {
                 h.assertTrue(ScannerNetwork.installed(p), "Optics not available");
               if (item instanceof CyberdeckItem)
                 h.assertTrue(ExpansionRuntime.maxRam(p) > 0, "Deck has no RAM");
-              if (item instanceof MantisBladesItem || item instanceof MonowireItem)
+              if (item instanceof MantisBladesItem
+                  || item instanceof MonowireItem
+                  || item instanceof GorillaArmsItem)
                 h.assertTrue(CyberwareRuntime.armed(p), "Cyberarms not armed");
               var saved = inv.serializeNBT(p.registryAccess());
               var restored = new CyberwareInventory();

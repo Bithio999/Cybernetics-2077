@@ -1,0 +1,151 @@
+{
+  "version": "0.33.0",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21",
+  "jvmTests": {
+    "tests": 136,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "standaloneGameTests": {
+    "passed": 232,
+    "failures": 0
+  },
+  "taczTweaksGameTests": {
+    "passed": 257,
+    "failures": 0,
+    "tacz": "1.2.0-hotfix",
+    "tweaks": "3.0.0-alpha.12+1.21.1-neoforge"
+  },
+  "implantLifecycleMatrix": {
+    "families": 117,
+    "tieredItems": 414,
+    "steps": [
+      "Install",
+      "Save/restore",
+      "Disable",
+      "Remove"
+    ]
+  },
+  "nativeClient": {
+    "status": "passed",
+    "evidence": "PASS: real Gorilla deployment; articulated guard, three light strokes and heavy windup/contact/recovery; actual single-target damage; frontal-only blocking; third person; all variants; NPC real attacks; Sandevistan.",
+    "video": "docs/media/gorilla-arms-0.33.0.mp4",
+    "scope": "Integrated-client cloud software OpenGL; not a hardware benchmark or two-machine latency test"
+  },
+  "geometry": {
+    "groups": [
+      "brace",
+      "dorsal",
+      "electrical",
+      "f0_0",
+      "f0_1",
+      "f0_2",
+      "f1_0",
+      "f1_1",
+      "f1_2",
+      "f2_0",
+      "f2_1",
+      "f2_2",
+      "f3_0",
+      "f3_1",
+      "f3_2",
+      "palm",
+      "piston",
+      "thermal",
+      "thumb0",
+      "thumb1",
+      "toxic"
+    ],
+    "pivots": {
+      "f0_0": [
+        -0.08399999886751175,
+        0.49300000071525574,
+        0.0
+      ],
+      "f0_1": [
+        -0.08399999886751175,
+        0.5569999814033508,
+        0.0
+      ],
+      "f0_2": [
+        -0.08399999886751175,
+        0.6089999675750732,
+        0.0
+      ],
+      "f1_0": [
+        -0.02800000086426735,
+        0.49300000071525574,
+        0.0
+      ],
+      "f1_1": [
+        -0.02800000086426735,
+        0.5569999814033508,
+        0.0
+      ],
+      "f1_2": [
+        -0.02800000086426735,
+        0.6089999675750732,
+        0.0
+      ],
+      "f2_0": [
+        0.02800000086426735,
+        0.49300000071525574,
+        0.0
+      ],
+      "f2_1": [
+        0.02800000086426735,
+        0.5569999814033508,
+        0.0
+      ],
+      "f2_2": [
+        0.02800000086426735,
+        0.6089999675750732,
+        0.0
+      ],
+      "f3_0": [
+        0.08399999886751175,
+        0.49300000071525574,
+        0.0
+      ],
+      "f3_1": [
+        0.08399999886751175,
+        0.5569999814033508,
+        0.0
+      ],
+      "f3_2": [
+        0.08399999886751175,
+        0.6089999675750732,
+        0.0
+      ],
+      "thumb0": [
+        -0.133,
+        0.431,
+        0.045
+      ],
+      "thumb1": [
+        -0.15,
+        0.495,
+        0.055
+      ]
+    },
+    "near": {
+      "triangles": 4556,
+      "bytes": 492289
+    },
+    "far": {
+      "triangles": 1260,
+      "bytes": 136321
+    }
+  },
+  "wiki": {
+    "pages": 147,
+    "itemProgramFamilies": 126,
+    "strictBuild": "passed",
+    "iconGalleryEntries": 138
+  },
+  "package": "Clean production build; metadata, class coverage, resource parity, JSON, mesh headers and absence of review fixtures verified",
+  "forge": "0.20.0 unchanged",
+  "forgeSha256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a",
+  "sha256": "653f2f6b1f1b636f933ce6487b6f9cff7c79cce105a3680befc50bb1c589b9ff"
+}
