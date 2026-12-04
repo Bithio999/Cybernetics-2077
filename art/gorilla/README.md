@@ -16,3 +16,5 @@ Near: 4,556 triangles, including all variant components (only the selected varia
 Physical uses ceramic knuckle guards and a mechanical palm. Thermal adds copper dorsal radiator fins; Electrifying adds insulated capacitors; Toxic adds sealed ampoules and clamps. Elemental emissions stay local to the knuckles. Draw animation flexes separate fingers, seats the fist, and primes the short wrist pistons. Attack animation uses independent boxing strokes, a strong windup/recovery and directional guard.
 
 `export.json` records exact group names, pivots and budgets. `icons.json` records the sprite palette and safe transparent margins. Reference review and adaptation notes: [research](../../docs/research/gorilla-arms/README.md).
+
+The 0.33.1 punch revision uses `GorillaArmRig` for the native shoulder/elbow chain: elbow Y=0.19, knuckle target Y=0.493. This keeps the joint close to the existing forearm housing. Inverse kinematics rotates two fixed-length bones, including the skin, instead of translating the whole fist or stretching an arm. The Blender finger/hand geometry and LOD budgets are unchanged.

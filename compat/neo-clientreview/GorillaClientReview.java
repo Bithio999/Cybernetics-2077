@@ -161,6 +161,9 @@ public final class GorillaClientReview {
       action(1);
     }
     if (t == 61 || t == 81 || t == 101) action(3);
+    if (t >= 62 && t <= 74 && t % 2 == 0) shot(out, "gorilla-jab-frame-" + (t - 62));
+    if (t >= 82 && t <= 94 && t % 2 == 0) shot(out, "gorilla-cross-frame-" + (t - 82));
+    if (t >= 102 && t <= 114 && t % 2 == 0) shot(out, "gorilla-hook-frame-" + (t - 102));
     if (t == 65) shot(out, "gorilla-jab");
     if (t == 85) shot(out, "gorilla-cross");
     if (t == 105) shot(out, "gorilla-hook");

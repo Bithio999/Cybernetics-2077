@@ -62,6 +62,12 @@ for side in [-1,1]:
  cyl('Capacitor terminal',(side*.115,.347,-.135),.018,.015,'steel','electrical',axis='Y')
  cyl('Sealed toxin ampoule',(side*.115,.29,-.135),.017,.085,'green','toxic',axis='Y')
  for y in [.245,.33]:cyl('Ampoule clamp',(side*.115,y,-.135),.021,.012,'steel','toxic',axis='Y')
+# Finger roots sit on the palm's front edge. Curling around the old mid-palm plane
+# buried the fingertips inside the palm instead of closing them over its surface.
+for o in objects:
+ if o['group'].startswith('f') and len(o['group'])==4:o.location.z+=.06
+for group,pivot in pivots.items():
+ if group.startswith('f') and len(group)==4:pivot[2]=.06
 # Editable hierarchy and exact runtime pivots; geometry is never subdivided in game.
 parents={}
 for group,pivot in pivots.items():

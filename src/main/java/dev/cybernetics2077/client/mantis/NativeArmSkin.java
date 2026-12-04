@@ -31,6 +31,18 @@ public final class NativeArmSkin {
       boolean left,
       org.joml.Matrix4f elbow,
       float wristEnd) {
+    cyberarm(p, out, light, player, left, elbow, wristEnd, MantisRig.ELBOW_Y);
+  }
+
+  public static void cyberarm(
+      PoseStack p,
+      VertexConsumer out,
+      int light,
+      AbstractClientPlayer player,
+      boolean left,
+      org.joml.Matrix4f elbow,
+      float wristEnd,
+      float elbowY) {
     boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
     var flag =
         left
@@ -40,12 +52,12 @@ public final class NativeArmSkin {
       if (sleeve && !player.isModelPartShown(flag)) continue;
       p.pushPose();
       for (var face : mesh(player, left, sleeve, slim))
-        part(p, out, light, face, -1, 1, -1, MantisRig.ELBOW_Y + .006f);
+        part(p, out, light, face, -1, 1, -1, elbowY + .006f);
       p.popPose();
       p.pushPose();
       p.mulPose(elbow);
       for (var face : mesh(player, left, sleeve, slim))
-        part(p, out, light, face, -1, 1, MantisRig.ELBOW_Y - .006f, wristEnd);
+        part(p, out, light, face, -1, 1, elbowY - .006f, wristEnd);
       p.popPose();
     }
   }
@@ -69,11 +81,23 @@ public final class NativeArmSkin {
       boolean left,
       float wristEnd,
       org.joml.Matrix4f elbow) {
+    replacementArm(p, out, light, model, left, wristEnd, elbow, MantisRig.ELBOW_Y);
+  }
+
+  public static void replacementArm(
+      PoseStack p,
+      VertexConsumer out,
+      int light,
+      ModelPart model,
+      boolean left,
+      float wristEnd,
+      org.joml.Matrix4f elbow,
+      float elbowY) {
     var faces = MOB_MESH.computeIfAbsent(model, part -> capture(part, left, false));
-    for (var face : faces) part(p, out, light, face, -1, 1, -1, MantisRig.ELBOW_Y + .006f);
+    for (var face : faces) part(p, out, light, face, -1, 1, -1, elbowY + .006f);
     p.pushPose();
     p.mulPose(elbow);
-    for (var face : faces) part(p, out, light, face, -1, 1, MantisRig.ELBOW_Y - .006f, wristEnd);
+    for (var face : faces) part(p, out, light, face, -1, 1, elbowY - .006f, wristEnd);
     p.popPose();
   }
 

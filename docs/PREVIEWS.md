@@ -3,6 +3,16 @@
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
 
+## Gorilla Arms punch motion (0.33.1)
+
+[Watch the revised native punches](media/gorilla-arms-0.33.1.mp4) · [Player guide](wiki/gorilla-arms.md) · [Implementation and scope](development/GORILLA-PUNCHES-0.33.1.md)
+
+Silent native 854×480 recording. The hands turn into contact, elbows extend, the supporting fist stays in guard, and the striking arm follows a separate recovery arc. The finger roots also close the fingertips over the palm.
+
+![Revised punch contact](images/gorilla-0.33.1/gorilla-jab.png)
+
+[Ready](images/gorilla-0.33.1/gorilla-ready.png) · [Strong punch](images/gorilla-0.33.1/gorilla-heavy-contact.png) · [Guard](images/gorilla-0.33.1/gorilla-block.png) · [Third person](images/gorilla-0.33.1/gorilla-third-person.png)
+
 ## Gorilla Arms (0.33.0)
 
 [Watch the native gameplay preview](media/gorilla-arms-0.33.0.mp4) · [Player guide and tier stats](wiki/gorilla-arms.md) · [Reference review](research/gorilla-arms/README.md)

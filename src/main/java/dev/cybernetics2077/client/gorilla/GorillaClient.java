@@ -214,7 +214,7 @@ public final class GorillaClient {
                 ? new Matrix4f()
                     .translate(part.x / 16, part.y / 16, part.z / 16)
                     .rotateX((float) Math.toRadians(player.getXRot()))
-                    .mul(MantisRig.shoulder(left, slim, pose))
+                    .mul(GorillaArmRig.world(left, slim, pose))
                 : new Matrix4f()
                     .translate(part.x / 16, part.y / 16, part.z / 16)
                     .rotateZYX(part.zRot, part.yRot, part.xRot)

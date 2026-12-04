@@ -1,5 +1,9 @@
 # Validation
 
+## Gorilla Arms punch motion (NeoForge 0.33.1)
+
+**141 JVM tests and the native Gorilla Arms review pass.** Fixed-length hand-target kinematics replace the whole-fist sliding motion. Tests cover reachable hand/guard targets, elbow direction, forward strikes, pronation, continuous impact velocity, a separate recovery path, shoulder visibility, native handover, finger closure and both LOD budgets. Native captures cover intermediate jab/cross/third-stroke frames as well as charged release, guard, third person, variants, actual NPC contacts and Sandevistan. The clean package and strict wiki checks pass. [Implementation](development/GORILLA-PUNCHES-0.33.1.md) · [Results](review/results/gorilla-punches-0.33.1.json) · [Preview](PREVIEWS.md#gorilla-arms-punch-motion-0331). Client presentation only; gameplay values and the dedicated server suites are unchanged from 0.33.0. Forge remains 0.20.0.
+
 ## Gorilla Arms (NeoForge 0.33.0)
 
 **136 JVM tests, 232 standalone GameTests and 257 GameTests with TaCZ/Tweaks pass.** Eleven new server regressions cover all sixteen variants/tiers, input/contact authority, charge timing, single-target geometry, terrain, inventory preservation, physical implant replacement, directional guard, accelerated hurt windows, typed melee bonuses, allies/PvP, malfunction and NPC fist use. The expanded lifecycle matrix installs, saves/restores, disables and removes **414 tiered items across 117 families**. Native integrated-client review passes draw, three light strokes, strong windup/contact/recovery, frontal-only blocking, visible third-person player arms, all variants, NPC actual contacts and Sandevistan. Five new JVM regressions cover continuous poses, contact frames, rigid camera transforms, connected finger joints and mesh budgets.

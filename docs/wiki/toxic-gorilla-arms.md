@@ -4,7 +4,7 @@
 
 <img src="assets/icons/toxic_gorilla_arms.png" alt="Toxic Gorilla Arms" width="48" height="48" class="item-icon">
 
-![Toxic Gorilla Arms in game](../images/gorilla-0.33.0/gorilla-toxic.png)
+![Toxic Gorilla Arms in game](../images/gorilla-0.33.1/gorilla-toxic.png)
 
 **Arms · Tiers 2–5 · 8 capacity.** **Damage type:** Chemical. Successful punches have the listed chance to poison the target.
 
@@ -21,6 +21,6 @@ Punches reach **3.25 blocks**, hit one directly aimed target and respect walls, 
 
 Buy them from rotating [ripperdoc stock](ripperdocs.md). Chromed mobs and melee cyberpsychos can use installed Gorilla Arms. Dense Marrow, Berserk and relevant melee/critical implants work with the fists; Stabber's blade-only bonus does not.
 
-[Animation preview](../media/gorilla-arms-0.33.0.mp4) · [Strong attack](../images/gorilla-0.33.0/gorilla-heavy-contact.png) · [Blocking](../images/gorilla-0.33.0/gorilla-block.png)
+[Animation preview](../media/gorilla-arms-0.33.1.mp4) · [Strong attack](../images/gorilla-0.33.1/gorilla-heavy-contact.png) · [Blocking](../images/gorilla-0.33.1/gorilla-block.png)
 
 [Physical](gorilla-arms.md) · [Thermal](thermal-gorilla-arms.md) · [Electrifying](electrical-gorilla-arms.md) · [Toxic](toxic-gorilla-arms.md)

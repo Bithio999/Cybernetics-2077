@@ -1,0 +1,13 @@
+# Gorilla Arms punch motion — 0.33.1
+
+The previous punches moved a whole fist while barely opening the elbow. Their fixed wrist angle and reversed outbound/recovery path made the attacks look like raised hands sliding through space. Generic Mantis shoulder framing also moved the complete chain to keep shoulder caps hidden, interfering with a boxing posture.
+
+The replacement uses fixed-length shoulder/elbow bones and hand-target inverse kinematics. The elbow is at local Y=0.19; knuckles at Y=0.493. Hand targets are checked against the actual reachable chain. The down/out elbow pole keeps the bend anatomical; the straight punches extend and pronate, and the third stroke lifts its elbow into a wider arc. The supporting fist stays near guard with a smaller shoulder reaction. Third-person players and humanoid NPCs use the same joint solution, with their actual shoulders as roots.
+
+Anticipation, accelerated drive, server-aligned contact, slight follow-through, recovery and settling use shape-preserving cubic Hermite curves. Velocity remains continuous through impact. Recovery adds a different vertical arc rather than replaying the outgoing pose in reverse. Charged release begins at its held pose. Idle breathing stays small, and blocking remains a distinct reachable guard.
+
+First-person shoulders use dedicated roots below the lens and a small authored weight shift; the previous generic whole-arm height correction is removed. Both bones and native skin retain rigid transforms. No procedural arm stretching, new camera shake, gameplay values, damage timing, input changes or new runtime dependencies are introduced. The Blender finger roots move to the palm edge so the closed fingertips sit over the palm rather than disappearing inside it. Source and runtime finger pivots agree. Texture sources, hardware topology and mesh budgets remain unchanged.
+
+The [reference review](../research/gorilla-arms/README.md#punch-motion-revision-0331) documents the closer gameplay samples used for the revision. The opt-in native review now also captures the intermediate jab/cross/third-stroke frames, not just contact poses.
+
+Validation: JVM regressions cover reachable fixed-length chains, elbow direction, extension/pronation, support-hand guard, continuous contact velocity, recovery, hidden shoulder caps, stowed handover, fingers and mesh budgets. The native review verifies the real input, damage, guard, variants, NPCs, third person and Sandevistan while recording the revised motion. Dedicated gameplay suites are unchanged from 0.33.0 and are not rerun for this client animation change.

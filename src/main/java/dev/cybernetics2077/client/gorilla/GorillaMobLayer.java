@@ -63,7 +63,7 @@ public final class GorillaMobLayer<T extends LivingEntity, M extends EntityModel
       p.mulPose(
           new org.joml.Matrix4f()
               .rotateX((float) Math.toRadians(mob.getXRot()))
-              .mul(MantisRig.shoulder(left, false, motion)));
+              .mul(GorillaArmRig.world(left, false, motion)));
       NativeArmSkin.replacementArm(
           p,
           buffers.getBuffer(RenderType.entityCutoutNoCull(texture)),
@@ -71,8 +71,9 @@ public final class GorillaMobLayer<T extends LivingEntity, M extends EntityModel
           part,
           left,
           .395f,
-          MantisRig.elbow(motion));
-      p.mulPose(MantisRig.elbow(motion));
+          GorillaArmRig.elbow(motion),
+          GorillaArmRig.ELBOW);
+      p.mulPose(GorillaArmRig.elbow(motion));
       GorillaMesh.hardware(
           p,
           buffers,

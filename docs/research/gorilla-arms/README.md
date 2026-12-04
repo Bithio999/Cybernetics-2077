@@ -26,3 +26,9 @@ Use a close boxing guard, independent fists, committed strong attack, wrist pist
 Four variants start at Tier 2, cost 8 capacity, and use 7/10/15/20% effects at mod tiers 2/3/4/5. Vanilla damage, knockback, blocking, bleeding and existing elemental status systems provide the Minecraft equivalents. Distinct knuckle hardware and small local emissions identify elemental types.
 
 The mod has no Body dialogue checks or Cyberpunk perk tree. It does not silently grant Quake, Savage Sling, Jailbreak's radial blast or Limiter Removal as part of the base item. Minecraft damage values/timing are calibrated to the other cyberarms rather than copying Cyberpunk's incomparable hit-point totals. Standard weapons keep their original handling when the fists are stowed; TaCZ's own hand meshes are not replaced.
+
+## Punch-motion revision (0.33.1)
+
+Re-inspected the combat showcase at 5.50–6.55 seconds in 70-millisecond steps. These clearer close contacts show alternating forward punches, elbow extension, wrist pronation and quick recovery; the wide samples in the original review were less useful for the motion between contacts. The earlier implementation translated a fist while barely changing its elbow angle and used a reversible outbound/return path.
+
+The revision uses rigid shoulder/elbow bones with a fixed down/out elbow pole and hand-target inverse kinematics. Each fist turns into contact; the supporting hand remains in guard. Separate anticipation, accelerated drive, contact/follow-through and curved recovery have continuous velocities. The native shoulder remains attached in third person; first-person shoulders use dedicated roots below the lens instead of being pushed up/down by the previous generic shoulder guard. Native contact ticks, combat values and inputs are unchanged.

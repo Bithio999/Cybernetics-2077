@@ -83,7 +83,7 @@ with PortZip(jar) as z:
         for lod in ('near','far'):
             data=z.read(f'assets/cybernetics2077/meshes/gorilla/{lod}.gmesh')
             assert data[:12]==struct.pack('>III',0x474f5241,1,21)
-        for cls in ('combat/GorillaRuntime','combat/GorillaRules','cyberware/GorillaArmsItem','client/gorilla/GorillaClient','client/gorilla/GorillaMesh','client/gorilla/GorillaRig','client/gorilla/GorillaView','client/gorilla/GorillaMobLayer'):
+        for cls in ('combat/GorillaRuntime','combat/GorillaRules','cyberware/GorillaArmsItem','client/gorilla/GorillaClient','client/gorilla/GorillaMesh','client/gorilla/GorillaRig','client/gorilla/GorillaView','client/gorilla/GorillaMobLayer','client/gorilla/GorillaArmRig'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names
         for family in ('monowire','thermal_monowire','electrical_monowire','toxic_monowire'):
             for tier in range(2,6):

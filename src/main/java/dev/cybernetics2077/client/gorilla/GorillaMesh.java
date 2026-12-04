@@ -90,10 +90,11 @@ public final class GorillaMesh extends RenderStateShard {
         light,
         player,
         left,
-        MantisRig.elbow(pose),
-        .395f);
+        GorillaArmRig.elbow(pose),
+        .395f,
+        GorillaArmRig.ELBOW);
     p.pushPose();
-    p.mulPose(MantisRig.elbow(pose));
+    p.mulPose(GorillaArmRig.elbow(pose));
     hardware(
         p,
         buffers,
@@ -163,7 +164,8 @@ public final class GorillaMesh extends RenderStateShard {
         p.mulPose(GorillaRig.finger(i, 0, grip));
         float x = -.084f + i * .056f;
         float wobble = (float) Math.sin(clock * .13f + i * 2) * .003f;
-        float y = .51f + (variant == MantisVariant.THERMAL ? wobble : 0), z = -.051f;
+        float y = .51f + (variant == MantisVariant.THERMAL ? wobble : 0),
+            z = -.051f + GorillaRig.FINGER_Z;
         float width = variant == MantisVariant.ELECTRICAL ? .003f : .005f;
         quad(p, glow, x - .018f, y - width, z, x + .018f, y + width + wobble, z, rgb, .42f);
         p.popPose();

@@ -41,35 +41,117 @@ final class GorillaAnimationTest {
       assertEquals(held.elbow(), release.elbow(), 1e-6);
       for (int clock = 0; clock < 500; clock++) {
         var p = GorillaMotion.arm(left, !left, true, 1, 100, 0, 0, false, clock);
-        assertTrue(Math.abs(p.y() - .04) < .007 && Math.abs(p.z() - .045) < .005);
+        assertTrue(Math.abs(p.y() + .26) < .005 && Math.abs(p.z() + .75) < .004);
       }
     }
   }
 
   @Test
-  void cameraFramingUsesRigidArmsAndKeepsShoulderCapsBelowTheLens() {
-    float tangent = (float) Math.tan(Math.toRadians(70) / 2);
+  void handTargetsAreReachedByRigidBonesAndElbowsNeverHyperextend() {
+    for (boolean first : new boolean[] {true, false})
+      for (boolean left : new boolean[] {true, false})
+        for (boolean main : new boolean[] {true, false})
+          for (int c = 0; c < 4; c++)
+            for (int sample = 0; sample <= 96; sample++) {
+              float age = sample * .25f;
+              for (float charge : new float[] {0, .5f, 1}) {
+                var p = GorillaMotion.arm(left, main, first, 1, age, c, charge, false, 100);
+                var f = GorillaArmRig.solve(left, first, p);
+                float scale = first ? GorillaArmRig.VIEW_SCALE : 1;
+                for (var axis :
+                    new Vector3f[] {
+                      new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), new Vector3f(0, 0, 1)
+                    }) assertEquals(scale, f.transformDirection(new Vector3f(axis)).length(), 1e-5);
+                assertTrue(p.elbow() <= 0 && p.elbow() > -170, "Elbow hyperextension");
+                var hand =
+                    f.mul(GorillaArmRig.elbow(p), new org.joml.Matrix4f())
+                        .transformPosition(new Vector3f(0, GorillaArmRig.KNUCKLE, 0));
+                assertEquals(
+                    0,
+                    hand.distance(new Vector3f(p.x(), p.y(), p.z())),
+                    .0002,
+                    "Unreachable hand target first="
+                        + first
+                        + " left="
+                        + left
+                        + " main="
+                        + main
+                        + " combo="
+                        + c
+                        + " age="
+                        + age
+                        + " charge="
+                        + charge);
+              }
+            }
+  }
+
+  @Test
+  void blockRemainsReachableDuringBothHandsRecovery() {
+    for (boolean first : new boolean[] {true, false})
+      for (boolean left : new boolean[] {true, false})
+        for (boolean main : new boolean[] {true, false})
+          for (int c = 0; c < 4; c++)
+            for (float age = 0; age < 24; age += .25f) {
+              var p = GorillaMotion.arm(left, main, first, 1, age, c, 0, true, 100);
+              var f = GorillaArmRig.solve(left, first, p).mul(GorillaArmRig.elbow(p));
+              var hand = f.transformPosition(new Vector3f(0, GorillaArmRig.KNUCKLE, 0));
+              assertEquals(0, hand.distance(new Vector3f(p.x(), p.y(), p.z())), .0002);
+            }
+  }
+
+  @Test
+  void forearmExtendsAndPronatesThroughContactInsteadOfTranslatingAFixedFist() {
+    for (int c = 0; c < 4; c++) {
+      boolean main = c == 1 || c == 3;
+      var guard = GorillaMotion.arm(false, main, true, 1, 100, c, 0, false, 100);
+      var hit = GorillaMotion.arm(false, main, true, 1, GorillaRules.impact(c), c, 0, false, 100);
+      assertTrue(hit.elbow() - guard.elbow() > 40, "Elbow barely opens");
+      assertTrue(Math.abs(hit.twist() - guard.twist()) > 45, "No pronation");
+      var f = GorillaArmRig.solve(false, true, hit).mul(GorillaArmRig.elbow(hit));
+      var forward = f.transformDirection(new Vector3f(0, 1, 0)).normalize();
+      assertTrue(
+          forward.z < -.65 && Math.abs(forward.z) > Math.abs(forward.x),
+          "Fist is not directed into the strike");
+      var camera = new org.joml.Matrix4f(f).invert().transformPosition(new Vector3f());
+      assertTrue(camera.y < GorillaArmRig.KNUCKLE, "Punch points back toward the camera");
+    }
+  }
+
+  @Test
+  void punchVelocityIsContinuousThroughContactAndRecoveryIsNotTheOutboundPathReversed() {
+    for (int c = 0; c < 4; c++) {
+      float contact = GorillaRules.impact(c), eps = .0005f;
+      float before =
+          (GorillaMotion.strike(contact, c) - GorillaMotion.strike(contact - eps, c)) / eps;
+      float after =
+          (GorillaMotion.strike(contact + eps, c) - GorillaMotion.strike(contact, c)) / eps;
+      assertEquals(before, after, .005);
+      assertTrue(before > .01, "Impact stops the hand prematurely");
+      assertTrue(GorillaMotion.strike(contact + .4f, c) > 1, "No follow through");
+    }
+  }
+
+  @Test
+  void cameraShoulderCapsStayOutsideTheLensAndStowedHandoverIsNative() {
+    float tangent = (float) Math.tan(Math.toRadians(68) / 2) * 16 / 9;
     for (boolean left : new boolean[] {true, false})
       for (boolean slim : new boolean[] {true, false})
         for (int c = 0; c < 4; c++)
-          for (int sample = 0; sample <= 100; sample++) {
-            var p = GorillaMotion.arm(left, !left, true, 1, sample * .24f, c, 0, false, 100);
-            var original = MantisView.filamentFrame(left, !left, slim, 0, 0, p);
+          for (int sample = 0; sample <= 96; sample++) {
+            var p = GorillaMotion.arm(left, !left, true, 1, sample * .25f, c, 0, false, 100);
             var f = GorillaView.frame(left, !left, slim, 0, 0, p);
-            for (var axis :
-                new Vector3f[] {
-                  new Vector3f(1, 0, 0), new Vector3f(0, 1, 0), new Vector3f(0, 0, 1)
-                })
-              assertEquals(
-                  original.transformDirection(new Vector3f(axis)).length(),
-                  f.transformDirection(new Vector3f(axis)).length(),
-                  1e-6);
             for (float x : new float[] {-.145f, .145f})
               for (float z : new float[] {-.145f, .145f}) {
                 var cap = f.transformPosition(new Vector3f(x, -.14f, z));
-                assertTrue(cap.y - tangent * cap.z < -.04, "Shoulder cap entered view");
+                assertTrue(
+                    Math.abs(cap.x) > -cap.z * tangent || cap.y < cap.z * tangent * 9 / 16,
+                    "Exposed shoulder cap at combo " + c + " age " + sample * .25f);
               }
           }
+    var rest = GorillaMotion.arm(false, true, true, 0, 100, 0, 0, false, 0);
+    assertEquals(
+        MantisView.vanilla(false, false, 0, 0), GorillaView.frame(false, true, false, 0, 0, rest));
   }
 
   @Test
@@ -84,12 +166,24 @@ final class GorillaAnimationTest {
           var b = GorillaRig.finger(finger, joint + 1, grip);
           assertEquals(
               0,
-              a.transformPosition(new Vector3f(x, y, 0))
-                  .distance(b.transformPosition(new Vector3f(x, y, 0))),
+              a.transformPosition(new Vector3f(x, y, GorillaRig.FINGER_Z))
+                  .distance(b.transformPosition(new Vector3f(x, y, GorillaRig.FINGER_Z))),
               1e-6);
           assertEquals(1, a.determinant(), 1e-5);
           assertEquals(1, b.determinant(), 1e-5);
         }
+  }
+
+  @Test
+  void closedFingertipsReachThePalmSurfaceInsteadOfDisappearingInsideIt() {
+    for (int finger = 0; finger < 4; finger++) {
+      float x = -.084f + finger * .056f;
+      var tip =
+          GorillaRig.finger(finger, 2, 1)
+              .transformPosition(new Vector3f(x, .646f, GorillaRig.FINGER_Z));
+      assertTrue(tip.y < .493f && tip.y > .40f);
+      assertTrue(tip.z > .115f && tip.z < .15f, "Fingertip buried in the palm: " + tip);
+    }
   }
 
   @Test
