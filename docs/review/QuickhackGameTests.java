@@ -95,7 +95,13 @@ public final class QuickhackGameTests {
   @GameTest(template = "empty", timeoutTicks = 60)
   public static void mixedLoadoutAndWireKeepCorrectDeckIdentity(GameTestHelper h) {
     var p = ImplantGameTests.player(h);
-    var deck = loaded(true, 5, QuickhackKind.values());
+    var deck =
+        loaded(
+            true,
+            5,
+            java.util.Arrays.stream(QuickhackKind.values())
+                .filter(k -> !k.ultimate())
+                .toArray(QuickhackKind[]::new));
     install(p, deck);
     h.assertTrue(CyberdeckItem.programs(deck).size() == 8, "Mixed loadout lost programs");
     var menu = new CyberdeckMenu(1, p.getInventory(), ContainerLevelAccess.NULL, deck);
@@ -130,12 +136,16 @@ public final class QuickhackGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", timeoutTicks = 60)
+  @GameTest(template = "empty", batch = "quickhackQueue", timeoutTicks = 60)
   public static void queueSelectsOwnedProgramsAndRefundsOnlyRemovedKinds(GameTestHelper h) {
     var p = ImplantGameTests.player(h);
     var deck = loaded(true, 5, QuickhackKind.SHORT_CIRCUIT, QuickhackKind.OVERHEAT);
     install(p, deck);
     var target = target(h, p);
+    target.setPos(target.getX(), 180, target.getZ());
+    p.setPos(p.getX(), 180, p.getZ());
+    p.lookAt(
+        net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
     var state = CyberwareRuntime.state(p);
     h.assertTrue(
         !CyberwareRuntime.queue(p, target.getId(), -1)

@@ -11,6 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 public abstract class ScannerInputMixin {
   @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
   private void cybernetics$attack(CallbackInfoReturnable<Boolean> ci) {
+    if (Minecraft.getInstance().player != null
+        && dev.cybernetics2077.combat.UltimateHacks.incapacitated(Minecraft.getInstance().player)) {
+      ci.setReturnValue(false);
+      return;
+    }
     if (ScannerClient.active()) {
       ScannerClient.quickhack();
       ci.setReturnValue(false);
@@ -23,14 +28,20 @@ public abstract class ScannerInputMixin {
 
   @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
   private void cybernetics$mine(boolean held, CallbackInfo ci) {
-    if (ScannerClient.active()
+    if ((Minecraft.getInstance().player != null
+            && dev.cybernetics2077.combat.UltimateHacks.incapacitated(
+                Minecraft.getInstance().player))
+        || ScannerClient.active()
         || dev.cybernetics2077.combat.MantisHands.occupied(Minecraft.getInstance().player))
       ci.cancel();
   }
 
   @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
   private void cybernetics$use(CallbackInfo ci) {
-    if (ScannerClient.active()) ci.cancel();
+    if (Minecraft.getInstance().player != null
+        && dev.cybernetics2077.combat.UltimateHacks.incapacitated(Minecraft.getInstance().player))
+      ci.cancel();
+    else if (ScannerClient.active()) ci.cancel();
     else if (dev.cybernetics2077.combat.MantisHands.occupied(Minecraft.getInstance().player)) {
       if (dev.cybernetics2077.client.mantis.CyberwareClient.active())
         dev.cybernetics2077.client.mantis.CyberwareClient.charge();

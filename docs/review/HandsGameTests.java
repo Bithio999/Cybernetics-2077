@@ -329,10 +329,12 @@ public final class HandsGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", timeoutTicks = 60)
+  @GameTest(template = "empty", batch = "microgeneratorKillingHit", timeoutTicks = 60)
   public static void killingHitDischargesOntoAtMostFourHostilesNotBystanders(GameTestHelper h) {
     var p = AugmentGameTests.player(h);
     var main = CombatGameTests.target(h, p);
+    main.setPos(main.getX(), 180, main.getZ());
+    p.setPos(main.position().add(0, 0, -2));
     equip(p, MICROGENERATOR, 5, 0);
     var zombies = new java.util.ArrayList<net.minecraft.world.entity.monster.Zombie>();
     for (int i = 0; i < 5; i++) {
@@ -350,7 +352,10 @@ public final class HandsGameTests {
     h.assertTrue(!main.isAlive(), "Fixture kill did not kill");
     h.assertTrue(
         zombies.stream().filter(z -> z.getHealth() < z.getMaxHealth()).count() == 4,
-        "Killing-hit discharge was absent or exceeded four targets");
+        "Killing-hit discharge health="
+            + zombies.stream().map(z -> z.getHealth() + "/" + z.getMaxHealth()).toList()
+            + " at "
+            + main.position());
     h.assertTrue(cow.getHealth() == passiveHealth, "Burst hit an uninvolved passive animal");
     h.succeed();
   }

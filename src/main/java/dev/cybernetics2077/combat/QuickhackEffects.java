@@ -77,6 +77,7 @@ public final class QuickhackEffects {
     float duration =
         sourceDeck.getItem() instanceof CyberdeckItem d ? d.durationMultiplier(program) : 1;
     if (!apply(p, target, program, damage, duration)) return;
+    if (program.kind().ultimate()) return;
     var deck = sourceDeck.getItem() instanceof CyberdeckItem item ? item : null;
     boolean infection = program.kind() == QuickhackKind.CONTAGION;
     int count =
@@ -116,6 +117,7 @@ public final class QuickhackEffects {
     if (!NeuralActors.canAttack(p, t)) return false;
     if (dev.cybernetics2077.cyberware.AugmentExpansion.blockHack(p, t)) return false;
     long now = t.level().getGameTime();
+    if (q.kind().ultimate()) return UltimateHacks.apply(p, t, q, damage, durationScale);
     switch (q.kind()) {
       case SHORT_CIRCUIT, SYNAPSE_BURNOUT -> {
         if (!t.hurt(source(p, q.kind()), damage)) return false;

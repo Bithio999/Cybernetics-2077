@@ -47,6 +47,24 @@ public final class Cybernetics2077 {
                   BENCH.get(), new net.minecraft.world.item.Item.Properties()));
   public static final Supplier<dev.cybernetics2077.psychosis.ImmunoblockerItem> IMMUNOBLOCKER =
       ITEMS.register("immunoblocker", dev.cybernetics2077.psychosis.ImmunoblockerItem::new);
+  private static final DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTITIES =
+      DeferredRegister.create(Registries.ENTITY_TYPE, ID);
+  public static final Supplier<dev.cybernetics2077.combat.FragGrenadeItem> FRAG_GRENADE =
+      ITEMS.register("frag_grenade", dev.cybernetics2077.combat.FragGrenadeItem::new);
+  public static final Supplier<
+          net.minecraft.world.entity.EntityType<dev.cybernetics2077.combat.FragGrenade>>
+      FRAG_ENTITY =
+          ENTITIES.register(
+              "frag_grenade",
+              () ->
+                  net.minecraft.world.entity.EntityType.Builder
+                      .<dev.cybernetics2077.combat.FragGrenade>of(
+                          dev.cybernetics2077.combat.FragGrenade::new,
+                          net.minecraft.world.entity.MobCategory.MISC)
+                      .sized(.2f, .2f)
+                      .clientTrackingRange(8)
+                      .updateInterval(2)
+                      .build("frag_grenade"));
   // Keep the original tier-one registry IDs for existing saves and installed item components.
   public static final java.util.List<Supplier<OpticsItem>> OPTICS_TIERS =
       tiers("optical_scanner", "kiroshi_optics", OpticsItem::new);
@@ -361,6 +379,8 @@ public final class Cybernetics2077 {
     dev.cybernetics2077.city.CityContent.register(bus);
     BLOCKS.register(bus);
     ITEMS.register(bus);
+    ENTITIES.register(bus);
+    bus.addListener(dev.cybernetics2077.combat.UltimateNetwork::register);
     MENUS.register(bus);
     ATTACHMENTS.register(bus);
     container.registerConfig(ModConfig.Type.SERVER, SPEC);

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "suicide",
+    "bounds": [
+      3,
+      3,
+      29,
+      29
+    ],
+    "colors": 5
+  },
+  {
+    "name": "system_collapse",
+    "bounds": [
+      3,
+      3,
+      29,
+      29
+    ],
+    "colors": 5
+  },
+  {
+    "name": "cyberpsychosis",
+    "bounds": [
+      3,
+      3,
+      29,
+      29
+    ],
+    "colors": 5
+  },
+  {
+    "name": "detonate_grenade",
+    "bounds": [
+      3,
+      3,
+      29,
+      29
+    ],
+    "colors": 5
+  },
+  {
+    "name": "frag_grenade",
+    "bounds": [
+      7,
+      4,
+      26,
+      29
+    ],
+    "colors": 5
+  }
+]

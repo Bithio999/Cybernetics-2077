@@ -117,11 +117,15 @@ Number,Name,Category,Texture
 108,Reinforced Tendons,Legs,reinforced_tendons
 109,Contagion,Quickhacks,contagion
 110,Cripple Movement,Quickhacks,cripple_movement
+139,Cyberpsychosis — Tier 5,Quickhacks,cyberpsychosis
 111,Cyberware Malfunction,Quickhacks,cyberware_malfunction
+140,Detonate Grenade — Tier 5,Quickhacks,detonate_grenade
 112,Overheat,Quickhacks,overheat
 113,Reboot Optics,Quickhacks,reboot_optics
 114,Short Circuit,Quickhacks,short_circuit_tier_1
+141,Suicide — Tier 5,Quickhacks,suicide
 115,Synapse Burnout,Quickhacks,synapse_burnout
+142,System Collapse — Tier 5,Quickhacks,system_collapse
 116,Weapon Glitch,Quickhacks,weapon_glitch
 117,Bounty Dossier,Utility items,bounty_contract
 118,Damaged Cybernetic Part — Tier 1,Utility items,damaged_cybernetic_part_tier_1
@@ -131,6 +135,7 @@ Number,Name,Category,Texture
 122,Damaged Cybernetic Part — Tier 5,Utility items,damaged_cybernetic_part_tier_5
 123,Delivery Contract Shard,Utility items,delivery_contract
 124,Eurodollar Credit Chip,Utility items,eurodollar_chip
+143,F-GX Frag Grenade,Utility items,frag_grenade
 125,Iconic Requisition Chip — Tier 1,Utility items,iconic_requisition_tier_1
 126,Iconic Requisition Chip — Tier 2,Utility items,iconic_requisition_tier_2
 127,Iconic Requisition Chip — Tier 3,Utility items,iconic_requisition_tier_3

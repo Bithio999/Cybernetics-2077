@@ -86,6 +86,7 @@ public final class ExpansionRuntime {
 
   public static boolean operational(LivingEntity e) {
     return e.isAlive()
+        && !dev.cybernetics2077.combat.UltimateHacks.incapacitated(e)
         && !e.isSpectator()
         && !(e instanceof Mob m && (m.isNoAi() || m.isInvulnerable()));
   }
@@ -127,12 +128,14 @@ public final class ExpansionRuntime {
   public static boolean disabled(LivingEntity e) {
     return (e.level().isClientSide ? client.apply(e) : extra(e)).getLong("disabledUntil")
             > e.level().getGameTime()
+        || dev.cybernetics2077.combat.UltimateHacks.incapacitated(e)
         || QuickhackEffects.affected(e, QuickhackKind.CYBERWARE_MALFUNCTION);
   }
 
   public static boolean jammed(LivingEntity e) {
     return (e.level().isClientSide ? client.apply(e) : extra(e)).getLong("jammedUntil")
             > e.level().getGameTime()
+        || dev.cybernetics2077.combat.UltimateHacks.incapacitated(e)
         || QuickhackEffects.affected(e, QuickhackKind.WEAPON_GLITCH);
   }
 

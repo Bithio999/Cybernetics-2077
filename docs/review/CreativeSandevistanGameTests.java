@@ -25,7 +25,7 @@ public final class CreativeSandevistanGameTests {
         CyberwareCatalogue.offers().stream().noneMatch(o -> o.item() == item),
         "Creative-only implant leaked into ripperdoc stock");
     h.assertTrue(!MobCyberwarePool.pool().contains(item), "Creative implant leaked into mob pool");
-    h.assertTrue(CyberwareCatalogue.offers().size() == 447, "Saved shop indices changed");
+    h.assertTrue(CyberwareCatalogue.offers().size() == 455, "Saved shop indices changed");
     var p = player(h);
     equip(p, CREATIVE_SANDEVISTAN, 5, 0);
     h.assertTrue(

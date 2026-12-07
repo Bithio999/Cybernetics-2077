@@ -1025,4 +1025,89 @@ public final class TacZGameTests {
     h.assertTrue(TacZCompat.blocked(p), "Quickhack jam did not reach native firing permission");
     h.succeed();
   }
+
+  @GameTest(template = "empty", batch = "ultimateExplosiveCompat")
+  public static void ultimateConsumesLoadedExplosiveRoundWithoutNativeTerrainExplosion(
+      GameTestHelper h) throws Exception {
+    var p = player(h);
+    var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("tacz", "ak47");
+    var builder =
+        Class.forName("com.tacz.guns.api.item.builder.GunItemBuilder")
+            .getMethod("create")
+            .invoke(null);
+    call(builder, "setId", id);
+    var gun = (ItemStack) call(builder, "build");
+    var item = gun.getItem();
+    call(item, "setCurrentAmmoCount", gun, 3);
+    call(item, "setBulletInBarrel", gun, true);
+    h.assertTrue(TacZCompat.explosivePayload(gun) == null, "Ordinary AKM ammo became explosive");
+    var index =
+        (Optional<?>)
+            Class.forName("com.tacz.guns.api.TimelessAPI")
+                .getMethod("getCommonGunIndex", net.minecraft.resources.ResourceLocation.class)
+                .invoke(null, id);
+    var bullet = call(index.orElseThrow(), "getBulletData");
+    var field = bullet.getClass().getDeclaredField("explosionData");
+    field.setAccessible(true);
+    var old = field.get(bullet);
+    try {
+      var explosion =
+          Class.forName("com.tacz.guns.resource.pojo.data.gun.ExplosionData")
+              .getConstructor(
+                  boolean.class,
+                  float.class,
+                  float.class,
+                  boolean.class,
+                  float.class,
+                  boolean.class)
+              .newInstance(true, 5f, 36f, true, 0f, true);
+      field.set(bullet, explosion);
+      var target = h.spawn(EntityType.COW, new BlockPos(4, 90, 2));
+      target.setNoAi(true);
+      target.setNoGravity(true);
+      target
+          .getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH)
+          .setBaseValue(100);
+      target.setHealth(100);
+      target.setItemSlot(EquipmentSlot.MAINHAND, gun);
+      var at = target.blockPosition().offset(1, 0, 0);
+      h.getLevel().setBlock(at, Blocks.GLASS.defaultBlockState(), 3);
+      var tnt = at.above();
+      h.getLevel().setBlock(tnt, Blocks.TNT.defaultBlockState(), 3);
+      var payload = TacZCompat.explosivePayload(gun);
+      h.assertTrue(
+          payload != null && payload.damage() == 36 && payload.radius() == 5,
+          "Actual explosive metadata missing");
+      h.assertTrue(
+          UltimateHacks.apply(
+              p,
+              target,
+              Cybernetics2077.quickhack(dev.cybernetics2077.deck.QuickhackKind.DETONATE_GRENADE, 5),
+              0,
+              1),
+          "Explosive round not detonated");
+      h.assertTrue(
+          !((Boolean) call(item, "hasBulletInBarrel", gun))
+              && ((Number) call(item, "getCurrentAmmoCount", gun)).intValue() == 3,
+          "Wrong chamber consumption");
+      h.assertTrue(
+          target.getHealth() < 100
+              && h.getLevel().getBlockState(at).is(Blocks.GLASS)
+              && h.getLevel().getBlockState(tnt).is(Blocks.TNT),
+          "No damage or native terrain explosion occurred");
+      var next = TacZCompat.explosivePayload(gun);
+      h.assertTrue(next != null, "Magazine round absent");
+      next.consume().run();
+      h.assertTrue(
+          ((Number) call(item, "getCurrentAmmoCount", gun)).intValue() == 2,
+          "Wrong magazine consumption");
+      call(item, "setCurrentAmmoCount", gun, 0);
+      h.assertTrue(TacZCompat.explosivePayload(gun) == null, "Empty weapon offered a payload");
+      target.discard();
+    } finally {
+      field.set(bullet, old);
+      p.discard();
+    }
+    h.succeed();
+  }
 }

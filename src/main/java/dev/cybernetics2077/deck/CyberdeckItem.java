@@ -75,7 +75,7 @@ public final class CyberdeckItem extends CyberwareItem {
   }
 
   public float durationMultiplier(QuickhackItem program) {
-    return model == Model.BIOTECH && !program.kind().control()
+    return model == Model.BIOTECH && program.kind().category.equals("COMBAT")
         ? 1.6f
         : model == Model.ARASAKA && program.kind().control()
             ? 1.25f
@@ -94,7 +94,7 @@ public final class CyberdeckItem extends CyberwareItem {
 
   public float queuedMultiplier(QuickhackItem program, QuickhackItem next) {
     return model == Model.TETRATRONIC
-            && !program.kind().control()
+            && program.kind().category.equals("COMBAT")
             && next != null
             && next.kind().control()
         ? 1.4f
@@ -152,6 +152,10 @@ public final class CyberdeckItem extends CyberwareItem {
     return .5f;
   }
 
+  public static int ultimateSlots(int tier) {
+    return tier == 5 ? 2 : tier == 4 ? 1 : 0;
+  }
+
   public static int slots(ItemStack deck) {
     return deck.getItem() instanceof CyberdeckItem item ? item.tier().programSlots() : 0;
   }
@@ -179,7 +183,10 @@ public final class CyberdeckItem extends CyberwareItem {
     for (int i = 0; i < slots(deck); i++)
       if (chip(deck, i).getItem() instanceof QuickhackItem program
           && program.tier().level <= item.tier().level
-          && result.stream().noneMatch(p -> p.kind() == program.kind())) result.add(program);
+          && result.stream().noneMatch(p -> p.kind() == program.kind())
+          && (!program.kind().ultimate()
+              || result.stream().filter(p -> p.kind().ultimate()).count()
+                  < ultimateSlots(item.tier().level))) result.add(program);
     return java.util.List.copyOf(result);
   }
 }

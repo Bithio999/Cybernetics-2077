@@ -38,6 +38,47 @@ public final class TacZCompat {
     }
   }
 
+  /**
+   * A loaded explosive round only. Normal cartridges, empty magazines and dummy ammo do not
+   * qualify.
+   */
+  public static ExplosivePayloads.Payload explosivePayload(ItemStack stack) {
+    if (!gun(stack)) return null;
+    var gun = stack.getItem();
+    if (Boolean.TRUE.equals(call(gun, "useDummyAmmo", stack))) return null;
+    boolean chamber = Boolean.TRUE.equals(call(gun, "hasBulletInBarrel", stack));
+    Object amount = call(gun, "getCurrentAmmoCount", stack);
+    if (!chamber && (!(amount instanceof Number n) || n.intValue() <= 0)) return null;
+    try {
+      var api = Class.forName("com.tacz.guns.api.TimelessAPI");
+      var index =
+          (Optional<?>)
+              api.getMethod("getCommonGunIndex", net.minecraft.resources.ResourceLocation.class)
+                  .invoke(null, call(gun, "getGunId", stack));
+      if (index.isEmpty()) return null;
+      var explosion = call(call(index.get(), "getBulletData"), "getExplosionData");
+      if (!Boolean.TRUE.equals(call(explosion, "isExplode"))) return null;
+      var radius = call(explosion, "getRadius");
+      var damage = call(explosion, "getDamage");
+      if (!(radius instanceof Number r)
+          || !(damage instanceof Number d)
+          || !Float.isFinite(r.floatValue())
+          || !Float.isFinite(d.floatValue())
+          || r.floatValue() <= 0
+          || d.floatValue() <= 0) return null;
+      return new ExplosivePayloads.Payload(
+          Math.clamp(r.floatValue(), 1, 16),
+          Math.clamp(d.floatValue(), 1, 512),
+          "Loaded explosive round",
+          () -> {
+            if (chamber) call(gun, "setBulletInBarrel", stack, false);
+            else call(gun, "reduceCurrentAmmoCount", stack);
+          });
+    } catch (ReflectiveOperationException ignored) {
+      return null;
+    }
+  }
+
   public static java.util.function.Predicate<LivingEntity> clientBlocked = e -> false;
   public static java.util.function.ToDoubleFunction<LivingEntity> clientRecoil = e -> 1;
 

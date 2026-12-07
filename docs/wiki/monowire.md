@@ -34,3 +34,5 @@ With a cyberdeck installed, a charged lash uploads the chip to the nearest direc
 Buy it from daily ripperdoc stock at the usual tier requirements: **10 / 20 / 30 / 40 Street Cred**. Chromed mobs can carry Monowires; netrunner cyberpsychos may also use them.
 
 [Physical](monowire.md) · [Thermal](thermal-monowire.md) · [Electrifying](electrical-monowire.md) · [Toxic](toxic-monowire.md)
+
+A charged Monowire kill discounts your next [Suicide](suicide.md) upload by **6 RAM** for 10 seconds.

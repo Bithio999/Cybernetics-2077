@@ -57,6 +57,7 @@ public final class MobImplants {
 
   public static void initialize(Mob m) {
     if (!supported(m) || m.level().isClientSide) return;
+    dev.cybernetics2077.combat.UltimateHacks.initialize(m);
     dev.cybernetics2077.combat.MonowireRuntime.initialize(m);
     dev.cybernetics2077.combat.GorillaRuntime.initialize(m);
     var x = state(m);
@@ -475,10 +476,12 @@ public final class MobImplants {
       int index = x.getInt("programIndex");
       for (int k = 0; k < programs.size(); k++) {
         var p = programs.get(Math.floorMod(index + k, programs.size()));
-        if (QuickhackEffects.affected(target, p.kind())) continue;
-        int cost = deck.cost(p);
+        if (QuickhackEffects.affected(target, p.kind())
+            || !UltimateHacks.unavailable(m, target, p).isEmpty()) continue;
+        int cost = UltimateHacks.cost(m, target, p, deckStack);
         if (ExpansionRuntime.ram(m) < cost) continue;
         ExpansionRuntime.ram(m, ExpansionRuntime.ram(m) - cost);
+        UltimateHacks.committed(m, p);
         x.putInt("programIndex", index + k + 1);
         x.putLong("hackReady", n + 20);
         var job = new CompoundTag();
@@ -496,7 +499,12 @@ public final class MobImplants {
             "finish",
             start
                 + Math.max(
-                    20, (int) ((60 - 6 * deck.tier().level) / (1 + tier(m, EX_DISK) * .05))));
+                    20,
+                    (int)
+                        ((p.kind().ultimate()
+                                ? (p.tier().level == 4 ? 80 : 64)
+                                : (60 - 6 * deck.tier().level))
+                            / (1 + tier(m, EX_DISK) * .05))));
         float damage = p.damage() * deck.damageMultiplier(p);
         if (m.getRandom().nextFloat() < (tier(m, COX_2) > 0 ? 1 : tier(m, BIOCONDUCTOR) * .08f))
           damage *= 1.5f;

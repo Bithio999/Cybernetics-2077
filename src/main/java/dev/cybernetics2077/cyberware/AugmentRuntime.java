@@ -81,7 +81,8 @@ public final class AugmentRuntime {
   public static int uploadTicks(Player p, dev.cybernetics2077.deck.QuickhackItem program) {
     int base = CyberwareRuntime.deckTier(p).uploadTicks();
     if (program != null) {
-      if (program.kind().control()) base = Math.max(6, base / 2);
+      if (program.kind().ultimate()) base = program.tier().level == 4 ? 80 : 64;
+      else if (program.kind().control()) base = Math.max(6, base / 2);
       else if (program.kind() == dev.cybernetics2077.deck.QuickhackKind.SYNAPSE_BURNOUT) base += 12;
       else if (program.kind() != dev.cybernetics2077.deck.QuickhackKind.SHORT_CIRCUIT) base += 6;
     }

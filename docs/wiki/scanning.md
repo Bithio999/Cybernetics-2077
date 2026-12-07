@@ -17,3 +17,5 @@ Install a [cyberdeck](cyberdecks.md), load program chips, then **scroll to selec
 An active [delivery contract](contracts.md) provides navigation even before you own optics. Hold V for coordinates, compass direction, distance, left/right guidance and elevation. This navigation-only view does not grant target analysis or quickhacks.
 
 [Quickhacks](quickhacks.md) · [Controls](controls.md)
+
+[Ultimate programs](quickhacks.md#ultimate-programs) display their cooldown or blocking reason, such as **No Explosive**, beside the program. Keep line of sight throughout an Ultimate upload.

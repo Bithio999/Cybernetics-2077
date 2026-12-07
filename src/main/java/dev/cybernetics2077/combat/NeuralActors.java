@@ -7,6 +7,19 @@ import net.minecraft.world.entity.player.Player;
 /** Shared permission boundary for player and NPC neural actions. */
 public final class NeuralActors {
   public static boolean canAttack(LivingEntity actor, LivingEntity target) {
+    if (actor != null
+        && UltimateHacks.kind(actor) == dev.cybernetics2077.deck.QuickhackKind.CYBERPSYCHOSIS)
+      return target != null
+          && target != actor
+          && actor.isAlive()
+          && target.isAlive()
+          && !target.isInvulnerable()
+          && actor.level() == target.level()
+          && UltimateHacks.forcedAllowed(actor, target);
+    return baseCanAttack(actor, target) && UltimateHacks.forcedAllowed(actor, target);
+  }
+
+  public static boolean baseCanAttack(LivingEntity actor, LivingEntity target) {
     if (actor instanceof ServerPlayer p) return CyberwareRuntime.canAttack(p, target);
     return actor != null
         && target != null

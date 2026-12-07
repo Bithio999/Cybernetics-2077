@@ -63,6 +63,17 @@ public final class QuickhackItem extends Item {
     lines.add(
         Component.translatable("cybernetics2077.hack." + kind.id + ".description")
             .withStyle(ChatFormatting.AQUA));
+    if (kind.ultimate()) {
+      lines.add(
+          Component.literal(
+                  "Ultimate / " + cost() + " RAM / " + kind.cooldownTicks() / 20 + "s recovery")
+              .withStyle(ChatFormatting.GOLD));
+      if (kind == QuickhackKind.SUICIDE)
+        lines.add(
+            Component.literal((int) damage() + " base physical damage to bosses/players.")
+                .withStyle(ChatFormatting.GRAY));
+      return;
+    }
     if (kind.control())
       lines.add(
           Component.translatable("cybernetics2077.hack.control_cost", cost())

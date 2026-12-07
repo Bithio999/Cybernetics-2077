@@ -52,6 +52,9 @@ for path in [ROOT / 'README.md', ROOT / 'docs/README.md', ROOT / 'docs/developme
             errors.append(f'{path.relative_to(ROOT)}: missing anchor {raw}')
 
 families = {
+    'suicide':'suicide', 'system_collapse':'system-collapse',
+    'cyberpsychosis':'cyberpsychosis-quickhack', 'detonate_grenade':'detonate-grenade',
+    'frag_grenade':'frag-grenade',
     'gorilla_arms':'gorilla-arms',
     'thermal_gorilla_arms':'thermal-gorilla-arms',
     'electrical_gorilla_arms':'electrical-gorilla-arms',
@@ -117,7 +120,7 @@ for icon, page in families.items():
         errors.append(f'Missing item page: {page}')
     if not (WIKI / 'assets/icons' / (icon+'.png')).is_file():
         errors.append(f'Missing item icon: {icon}')
-for page in ['weapon-glitch','cyberware-malfunction','short-circuit','overheat','contagion','reboot-optics','cripple-movement','synapse-burnout','mantis-blades','thermal-mantis-blades','electrifying-mantis-blades','toxic-mantis-blades','ballistic-coprocessor','microgenerator']:
+for page in ['suicide','system-collapse','cyberpsychosis-quickhack','detonate-grenade','frag-grenade','weapon-glitch','cyberware-malfunction','short-circuit','overheat','contagion','reboot-optics','cripple-movement','synapse-burnout','mantis-blades','thermal-mantis-blades','electrifying-mantis-blades','toxic-mantis-blades','ballistic-coprocessor','microgenerator']:
     if '**Damage type:**' not in (WIKI / (page+'.md')).read_text():
         errors.append(f'Missing damage type: {page}')
 

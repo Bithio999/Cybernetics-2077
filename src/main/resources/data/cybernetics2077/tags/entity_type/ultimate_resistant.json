@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wither",
+    "minecraft:ender_dragon",
+    "minecraft:warden",
+    "cybernetics2077:cyberpsycho",
+    {
+      "id": "#c:bosses",
+      "required": false
+    }
+  ]
+}

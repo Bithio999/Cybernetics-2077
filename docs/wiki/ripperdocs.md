@@ -37,7 +37,8 @@ Stock rotates at **Overworld dawn**, every 24,000 ticks, including after sleepin
 | Ordinary implant / cyberdeck | 1,000 × tier² |
 | Mantis Blades / Monowire | 1,600 × tier² |
 | Immunoblocker | 750 |
-| Quickhack chip | 300 × tier² |
+| Ordinary quickhack chip | 300 × tier² |
+| Ultimate quickhack chip | 1,500 × tier²; T4/T5 require 40/50 Street Cred |
 | Immovable Force Iconic | 3,000 × tier² + one matching-tier requisition chip |
 | Apogee Iconic | €$75,000 + one Tier 5 requisition chip |
 | David’s Iconic | €$150,000 + one Tier 5 requisition chip + one unequipped Apogee |

@@ -1,5 +1,10 @@
 # Validation
 
+## Ultimate quickhacks (NeoForge 0.34.0)
+
+**141 JVM tests, 249 standalone GameTests, 275 with TaCZ/TaCZ Tweaks, and native-client review.** Covers tier limits and saved catalogue IDs, RAM reservation and refunds, line-of-sight interruption, cooldown persistence, Self-ICE, Second Heart, protected shutdown, wake/recovery, forced hostility and passive-animal attacks, PvP/team boundaries, grenade fuse persistence, finite payloads, cover and preserved terrain/containers. Optional tests include loaded explosive ammunition with native block-destruction metadata enabled. [Results](review/results/ultimate-quickhacks-0.34.0.json) · [Implementation and test caveats](development/ULTIMATE-QUICKHACKS-0.34.0.md) · [Native screenshots](PREVIEWS.md#ultimate-quickhacks-0340). Forge remains 0.20.0.
+
+
 ## Gorilla Arms punch motion (NeoForge 0.33.1)
 
 **141 JVM tests and the native Gorilla Arms review pass.** Fixed-length hand-target kinematics replace the whole-fist sliding motion. Tests cover reachable hand/guard targets, elbow direction, forward strikes, pronation, continuous impact velocity, a separate recovery path, shoulder visibility, native handover, finger closure and both LOD budgets. Native captures cover intermediate jab/cross/third-stroke frames as well as charged release, guard, third person, variants, actual NPC contacts and Sandevistan. The clean package and strict wiki checks pass. [Implementation](development/GORILLA-PUNCHES-0.33.1.md) · [Results](review/results/gorilla-punches-0.33.1.json) · [Preview](PREVIEWS.md#gorilla-arms-punch-motion-0331). Client presentation only; gameplay values and the dedicated server suites are unchanged from 0.33.0. Forge remains 0.20.0.

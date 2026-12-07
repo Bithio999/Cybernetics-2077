@@ -39,6 +39,15 @@ public final class CyberdeckMenu extends AbstractContainerMenu {
             return stack.getItem() instanceof QuickhackItem program
                 && program.tier().level <= tier.level
                 && (!(deck.getItem() instanceof MonowireItem) || program.kind().control())
+                && (!program.kind().ultimate()
+                    || java.util.stream.IntStream.range(0, programSlots)
+                            .filter(
+                                i ->
+                                    i != slot
+                                        && getStackInSlot(i).getItem() instanceof QuickhackItem q
+                                        && q.kind().ultimate())
+                            .count()
+                        < CyberdeckItem.ultimateSlots(tier.level))
                 && !java.util.stream.IntStream.range(0, programSlots)
                     .anyMatch(
                         i ->

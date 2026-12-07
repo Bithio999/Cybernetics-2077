@@ -89,3 +89,5 @@ Ripperdoc and Fixer spawn eggs are available in Creative. [Building design and a
 [0.33.0 Gorilla Arms implementation and validation](GORILLA-ARMS-0.33.0.md) · [Blender art source](../../art/gorilla/README.md).
 
 [0.33.1 Gorilla Arms punch-motion revision](GORILLA-PUNCHES-0.33.1.md).
+
+[0.34.0 Ultimate quickhack implementation and validation](ULTIMATE-QUICKHACKS-0.34.0.md).

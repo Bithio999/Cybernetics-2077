@@ -157,6 +157,24 @@ public final class ScannerNetwork {
     t.putFloat("maxHp", target.getMaxHealth());
     t.putFloat("absorption", target.getAbsorptionAmount());
     t.putInt("armor", target.getArmorValue());
+    var ultimatePrograms = new ListTag();
+    for (var q :
+        dev.cybernetics2077.deck.CyberdeckItem.programs(
+            dev.cybernetics2077.combat.CyberwareRuntime.deck(player)))
+      if (q.kind().ultimate()) {
+        var status = new CompoundTag();
+        status.putInt("kind", q.kind().ordinal());
+        status.putInt(
+            "cost",
+            dev.cybernetics2077.combat.UltimateHacks.cost(
+                player, target, q, dev.cybernetics2077.combat.CyberwareRuntime.deck(player)));
+        status.putString(
+            "blocked", dev.cybernetics2077.combat.UltimateHacks.unavailable(player, target, q));
+        ultimatePrograms.add(status);
+      }
+    t.put("ultimatePrograms", ultimatePrograms);
+    var payload = dev.cybernetics2077.combat.ExplosivePayloads.find(target);
+    if (payload != null) t.putString("explosive", payload.name());
     t.putDouble(
         "attack",
         target.getAttribute(Attributes.ATTACK_DAMAGE) == null

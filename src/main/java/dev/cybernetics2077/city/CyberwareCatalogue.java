@@ -20,6 +20,7 @@ public final class CyberwareCatalogue {
     }
 
     public int requiredStreetCred() {
+      if (item instanceof QuickhackItem q && q.kind().ultimate()) return tier == 4 ? 40 : 50;
       return item instanceof AugmentItem a && a.augment() == Augment.DAVIDS_SANDEVISTAN
           ? 50
           : (tier - 1) * 10;
@@ -65,12 +66,16 @@ public final class CyberwareCatalogue {
       for (var family : Cybernetics2077.EXTRA_DECKS.values())
         for (var entry : family) add(list, entry.get());
       for (var kind : dev.cybernetics2077.deck.QuickhackKind.values())
-        if (kind.ordinal() > dev.cybernetics2077.deck.QuickhackKind.SYNAPSE_BURNOUT.ordinal())
+        if (!kind.ultimate()
+            && kind.ordinal() > dev.cybernetics2077.deck.QuickhackKind.SYNAPSE_BURNOUT.ordinal())
           for (var entry : Cybernetics2077.QUICKHACKS.get(kind)) add(list, entry.get());
       for (var family : Cybernetics2077.MONOWIRES.values())
         for (var entry : family) add(list, entry.get());
       for (var family : Cybernetics2077.GORILLA_ARMS.values())
         for (var entry : family) add(list, entry.get());
+      for (var kind : dev.cybernetics2077.deck.QuickhackKind.values())
+        if (kind.ultimate())
+          for (var entry : Cybernetics2077.QUICKHACKS.get(kind)) add(list, entry.get());
       offers = List.copyOf(list);
     }
     return offers;
@@ -82,8 +87,8 @@ public final class CyberwareCatalogue {
     int base =
         item instanceof CyberwareItem i && i.iconic()
             ? 3000
-            : item instanceof QuickhackItem
-                ? 300
+            : item instanceof QuickhackItem q
+                ? (q.kind().ultimate() ? 1500 : 300)
                 : item instanceof MantisBladesItem
                         || item instanceof MonowireItem
                         || item instanceof GorillaArmsItem

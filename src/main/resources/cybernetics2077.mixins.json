@@ -32,7 +32,9 @@
     "TacZBulletVisualMixin",
     "TacZTracerMixin",
     "TacZAnimationTimeMixin",
-    "TacZClientRecoveryMixin"
+    "TacZClientRecoveryMixin",
+    "UltimateHumanoidMixin",
+    "UltimateCollapseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

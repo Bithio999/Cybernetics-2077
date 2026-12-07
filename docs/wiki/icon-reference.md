@@ -29,3 +29,5 @@ Monowire icons are **#130–#133** on sheet 2. Existing icon numbers are retaine
 **#134** is the Immunoblocker on sheet 5.
 
 Gorilla Arms variants are **#135–#138** on sheet 2.
+
+Ultimate quickhacks and the F-GX grenade are **#139–#143** on sheet 5.

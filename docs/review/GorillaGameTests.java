@@ -48,7 +48,7 @@ public final class GorillaGameTests {
             "Missing creative item or changed saved offer prefix");
         count++;
       }
-    h.assertTrue(offers.size() == 447, "Offer count");
+    h.assertTrue(offers.size() == 455, "Offer count");
     h.succeed();
   }
 

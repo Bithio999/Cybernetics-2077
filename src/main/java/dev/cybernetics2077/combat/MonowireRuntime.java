@@ -129,6 +129,7 @@ public final class MonowireRuntime {
       if (p instanceof ServerPlayer sp) amount = AugmentRuntime.bladeDamage(sp, t, amount);
       if (t.hurt(wire.variant().source(p), amount)) {
         hit.add(t);
+        if (combo == 3 && !t.isAlive()) UltimateHacks.finisherCredit(p);
         MantisEffects.hit(p, t, wire.variant(), wire.tier().level, false);
         t.knockback(combo == 3 ? .35 : .12, p.getX() - t.getX(), p.getZ() - t.getZ());
         if (hit.size() >= MonowireRules.MAX_TARGETS) break;

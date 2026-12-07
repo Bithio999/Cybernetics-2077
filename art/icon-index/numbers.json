@@ -136,5 +136,10 @@
   "electrical_gorilla_arms": 135,
   "gorilla_arms": 136,
   "thermal_gorilla_arms": 137,
-  "toxic_gorilla_arms": 138
+  "toxic_gorilla_arms": 138,
+  "cyberpsychosis": 139,
+  "detonate_grenade": 140,
+  "suicide": 141,
+  "system_collapse": 142,
+  "frag_grenade": 143
 }

@@ -62,6 +62,18 @@ with PortZip(jar) as z:
                 assert f"assets/cybernetics2077/models/item/{d['id']}_tier_{t}.json" in names
                 assert f"item.cybernetics2077.{d['id']}_tier_{t}" in language
             assert f"assets/cybernetics2077/textures/item/{d['id']}.png" in names
+        for cls in ('combat/UltimateHacks','combat/UltimateNetwork','combat/ExplosivePayloads','combat/FragGrenade','combat/FragGrenadeItem','client/ultimate/UltimateVisuals','mixin/UltimateTravelMixin','mixin/client/UltimateCollapseMixin','mixin/client/UltimateHumanoidMixin'):
+            assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing ultimate implementation: '+cls
+        for family in ('suicide','system_collapse','cyberpsychosis','detonate_grenade'):
+            for tier in (4,5):
+                assert f'assets/cybernetics2077/models/item/{family}_tier_{tier}.json' in names
+                assert f'item.cybernetics2077.{family}_tier_{tier}' in language
+            sprite=z.read(f'assets/cybernetics2077/textures/item/{family}.png')
+            assert struct.unpack('>II',sprite[16:24])==(32,32)
+            assert not any('/recipe/' in n and family in n for n in names)
+        assert 'assets/cybernetics2077/models/item/frag_grenade.json' in names
+        assert 'data/cybernetics2077/damage_type/detonate_grenade.json' in names
+        assert 'data/cybernetics2077/tags/entity_type/ultimate_resistant.json' in names
         assert 'assets/cybernetics2077/models/item/creative_sandevistan_tier_5.json' in names
         assert language['item.cybernetics2077.creative_sandevistan_tier_5'] == 'Creative Sandevistan — Tier 5'
         for n in names:

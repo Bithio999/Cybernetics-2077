@@ -14,6 +14,7 @@ A cyberdeck occupies the single **Operating System** socket, shared with [Berser
 Open **Operating System → Manage Quickhacks** in the inventory cyberware menu, or use the bench's **Cyberdeck** button. Shift-click a chip to install it, or place it in a socket.
 
 - The chip must be the **same tier as the deck or lower**.
+- Tier 4 decks hold **one Ultimate program**, tier 5 decks **two**. Lower-tier decks cannot load Ultimates.
 - Different programs can share a deck; only one copy of each program is allowed.
 - Programs stay on the physical deck when you remove it.
 - Removing a program or switching decks cancels affected uploads and refunds reserved RAM, up to your current capacity.

@@ -80,6 +80,9 @@ public final class ClientHooks {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
       e.registerEntityRenderer(
+          Cybernetics2077.FRAG_ENTITY.get(),
+          net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+      e.registerEntityRenderer(
           dev.cybernetics2077.city.CityContent.CYBERPSYCHO.get(), CyberpsychoRenderer::new);
       e.registerEntityRenderer(
           dev.cybernetics2077.city.CityContent.RIPPERDOC.get(), CityResidentRenderer::new);

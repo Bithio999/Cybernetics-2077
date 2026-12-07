@@ -85,6 +85,20 @@ public final class CyberdeckScreen extends AbstractContainerScreen<CyberdeckMenu
         c.text("" + menu.cyberdeck().ram(), 138, 60, 20, ServiceStyle.CYAN);
         c.body("Queue " + menu.tier().queueLimit(), 138, 85, 8, ServiceStyle.MUTED);
         c.body("Tier " + menu.tier().level + " chips or lower", 12, 100, 8, ServiceStyle.MUTED);
+        int ultimates = 0;
+        for (int i = 0; i < menu.programSlots(); i++)
+          if (menu.getSlot(i).getItem().getItem()
+                  instanceof dev.cybernetics2077.deck.QuickhackItem q
+              && q.kind().ultimate()) ultimates++;
+        c.right(
+            "ULTIMATE "
+                + ultimates
+                + "/"
+                + dev.cybernetics2077.deck.CyberdeckItem.ultimateSlots(menu.tier().level),
+            208,
+            100,
+            8,
+            ServiceStyle.CYAN);
       }
       c.line(12, 111, 208, 111, .5f, ServiceStyle.LINE);
       for (int row = 0; row < 3; row++)

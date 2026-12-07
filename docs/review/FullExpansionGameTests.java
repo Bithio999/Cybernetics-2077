@@ -89,7 +89,7 @@ public final class FullExpansionGameTests {
                 tiers));
       }
     h.assertTrue(
-        rows.size() == 60 && variants == 193 && CyberwareCatalogue.offers().size() == 447,
+        rows.size() == 60 && variants == 193 && CyberwareCatalogue.offers().size() == 455,
         "Catalogue coverage incomplete");
     h.assertTrue(
         CyberwareCatalogue.offers().get(74).item() == Cybernetics2077.RAVEN_TIERS.getFirst().get()

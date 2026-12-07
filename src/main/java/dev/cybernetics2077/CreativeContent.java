@@ -52,6 +52,7 @@ public final class CreativeContent {
     for (var entry : Cybernetics2077.ICONIC_REQUISITIONS) items.add(entry.get());
     items.add(Cybernetics2077.BENCH_ITEM.get());
     items.add(Cybernetics2077.IMMUNOBLOCKER.get());
+    items.add(Cybernetics2077.FRAG_GRENADE.get());
     CityContent.BLOCK_ITEMS.values().forEach(i -> items.add(i.get()));
     items.add(CityContent.EDDIES.get());
     items.add(CityContent.CONTRACT.get());

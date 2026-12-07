@@ -50,6 +50,7 @@ public final class AugmentExpansion {
     var state = AugmentRuntime.state(defender);
     long now = defender.level().getGameTime();
     if (t == 0 || now < state.iceReady) return false;
+    dev.cybernetics2077.combat.UltimateHacks.defensiveCredit(defender);
     state.iceReady =
         ExpansionRuntime.finished(
             defender, ExpansionRuntime.cooldown(defender, now + (50 - 6 * t) * 20L));

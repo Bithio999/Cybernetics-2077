@@ -1,5 +1,14 @@
 # Development preview archive
 
+## Ultimate quickhacks (0.34.0)
+
+[Player guide](wiki/quickhacks.md) · [Implementation](development/ULTIMATE-QUICKHACKS-0.34.0.md)
+
+![Ultimate scanner programs](images/ultimate-scanner.png)
+
+[Shutdown](images/system-collapse.png) · [Self-attack override](images/suicide-windup.png) · [Hostility override](images/cyberpsychosis-override.png) · [Detonation with intact glass/TNT](images/detonate-grenade.png) · [Player shutdown](images/player-shutdown.png)
+
+
 Older captures and implementation history are kept here for contributors. **[Current player wiki](wiki/index.md)** pages include the relevant screenshots and videos beside the item they describe.
 
 

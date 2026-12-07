@@ -64,3 +64,5 @@ Chromed mobs can also drop a rare, tiered [Iconic Requisition Chip](iconics.md).
 Server owners can adjust `enhancedMobSpawnChance` in the mod's server configuration. The default is `0.02`; `0` disables new variants without removing existing ones.
 
 [Ripperdoc stock and prices](ripperdocs.md) · [Scanning](scanning.md) · [Item IDs](item-ids.md)
+
+Some enhanced mobs and cyberpsychos carry a finite [F-GX Frag Grenade](frag-grenade.md) supply. Unused grenades drop on death and can be targeted with [Detonate Grenade](detonate-grenade.md).

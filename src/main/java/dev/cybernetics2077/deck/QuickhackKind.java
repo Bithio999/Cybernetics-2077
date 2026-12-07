@@ -9,7 +9,11 @@ public enum QuickhackKind {
   CRIPPLE_MOVEMENT("cripple_movement", 2, "CONTROL", "None"),
   SYNAPSE_BURNOUT("synapse_burnout", 3, "COMBAT", "Physical"),
   WEAPON_GLITCH("weapon_glitch", 2, "CONTROL", "None"),
-  CYBERWARE_MALFUNCTION("cyberware_malfunction", 2, "CONTROL", "Electrical");
+  CYBERWARE_MALFUNCTION("cyberware_malfunction", 2, "CONTROL", "Electrical"),
+  SUICIDE("suicide", 4, "ULTIMATE", "Physical"),
+  SYSTEM_COLLAPSE("system_collapse", 4, "ULTIMATE", "None"),
+  CYBERPSYCHOSIS("cyberpsychosis", 4, "ULTIMATE", "None"),
+  DETONATE_GRENADE("detonate_grenade", 4, "ULTIMATE", "Explosive");
   public final String id, category, damageType;
   public final int firstTier;
 
@@ -18,6 +22,10 @@ public enum QuickhackKind {
     this.firstTier = firstTier;
     this.category = category;
     this.damageType = damageType;
+  }
+
+  public boolean ultimate() {
+    return category.equals("ULTIMATE");
   }
 
   public boolean control() {
@@ -32,6 +40,10 @@ public enum QuickhackKind {
       case CRIPPLE_MOVEMENT, WEAPON_GLITCH -> tier;
       case CYBERWARE_MALFUNCTION -> tier + 1;
       case SYNAPSE_BURNOUT -> tier + 3;
+      case SUICIDE -> tier == 4 ? 14 : 16;
+      case SYSTEM_COLLAPSE -> tier == 4 ? 12 : 14;
+      case CYBERPSYCHOSIS -> tier == 4 ? 12 : 14;
+      case DETONATE_GRENADE -> tier == 4 ? 10 : 8;
     };
   }
 
@@ -48,6 +60,7 @@ public enum QuickhackKind {
       case OVERHEAT -> 8 + 4 * tier;
       case CONTAGION -> 6 * tier;
       case SYNAPSE_BURNOUT -> 6 + 6 * tier;
+      case SUICIDE -> tier == 4 ? 56 : 80;
       case CYBERWARE_MALFUNCTION -> tier >= 3 ? 2 * tier : 0;
       default -> 0;
     };
@@ -60,6 +73,19 @@ public enum QuickhackKind {
       case REBOOT_OPTICS -> 60 + 20 * tier;
       case CRIPPLE_MOVEMENT, WEAPON_GLITCH -> 40 + 20 * tier;
       case CYBERWARE_MALFUNCTION -> 60 + 20 * tier;
+      case SYSTEM_COLLAPSE -> tier == 4 ? 400 : 600;
+      case CYBERPSYCHOSIS -> tier == 4 ? 360 : 480;
+      case SUICIDE -> 20;
+      default -> 0;
+    };
+  }
+
+  public int cooldownTicks() {
+    return switch (this) {
+      case SUICIDE -> 1200;
+      case SYSTEM_COLLAPSE -> 1200;
+      case CYBERPSYCHOSIS -> 900;
+      case DETONATE_GRENADE -> 600;
       default -> 0;
     };
   }

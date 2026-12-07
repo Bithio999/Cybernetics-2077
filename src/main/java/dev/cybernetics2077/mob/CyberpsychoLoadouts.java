@@ -68,10 +68,14 @@ public final class CyberpsychoLoadouts {
       // Always include an offensive program; a low-tier deck must not roll only controls.
       pool.remove(QuickhackKind.SHORT_CIRCUIT);
       pool.addFirst(QuickhackKind.SHORT_CIRCUIT);
-      for (int i = 0; i < amount; i++) {
+      int usedUltimates = 0;
+      for (int i = 0, slot = 0; i < pool.size() && slot < amount; i++) {
         var kind = pool.get(i);
+        if (kind.ultimate() && usedUltimates >= CyberdeckItem.ultimateSlots(item.tier().level))
+          continue;
+        if (kind.ultimate()) usedUltimates++;
         int t = Math.max(kind.firstTier, item.tier().level - rng.nextInt(2));
-        chips.set(i, new ItemStack(Cybernetics2077.quickhack(kind, t)));
+        chips.set(slot++, new ItemStack(Cybernetics2077.quickhack(kind, t)));
       }
       stack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(chips));
     }

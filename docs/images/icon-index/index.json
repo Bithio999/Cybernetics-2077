@@ -1,5 +1,5 @@
 {
-  "version": "0.33.0",
+  "version": "0.34.0",
   "entries": [
     {
       "icon": "axolotl",
@@ -710,10 +710,22 @@
       "number": 110
     },
     {
+      "icon": "cyberpsychosis",
+      "category": "quickhacks",
+      "name": "Cyberpsychosis — Tier 5",
+      "number": 139
+    },
+    {
       "icon": "cyberware_malfunction",
       "category": "quickhacks",
       "name": "Cyberware Malfunction",
       "number": 111
+    },
+    {
+      "icon": "detonate_grenade",
+      "category": "quickhacks",
+      "name": "Detonate Grenade — Tier 5",
+      "number": 140
     },
     {
       "icon": "overheat",
@@ -734,10 +746,22 @@
       "number": 114
     },
     {
+      "icon": "suicide",
+      "category": "quickhacks",
+      "name": "Suicide — Tier 5",
+      "number": 141
+    },
+    {
       "icon": "synapse_burnout",
       "category": "quickhacks",
       "name": "Synapse Burnout",
       "number": 115
+    },
+    {
+      "icon": "system_collapse",
+      "category": "quickhacks",
+      "name": "System Collapse — Tier 5",
+      "number": 142
     },
     {
       "icon": "weapon_glitch",
@@ -792,6 +816,12 @@
       "category": "utility",
       "name": "Eurodollar Credit Chip",
       "number": 124
+    },
+    {
+      "icon": "frag_grenade",
+      "category": "utility",
+      "name": "F-GX Frag Grenade",
+      "number": 143
     },
     {
       "icon": "iconic_requisition_tier_1",
@@ -880,8 +910,8 @@
       "sheet": 5,
       "file": "sheet-05.png",
       "first": 104,
-      "last": 134,
-      "count": 27,
+      "last": 143,
+      "count": 32,
       "categories": [
         "legs",
         "quickhacks",

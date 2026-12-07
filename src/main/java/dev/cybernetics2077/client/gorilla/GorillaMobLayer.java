@@ -59,11 +59,16 @@ public final class GorillaMobLayer<T extends LivingEntity, M extends EntityModel
               0,
               false,
               mob.tickCount + partial);
-      p.translate(part.x / 16, part.y / 16, part.z / 16);
-      p.mulPose(
-          new org.joml.Matrix4f()
-              .rotateX((float) Math.toRadians(mob.getXRot()))
-              .mul(GorillaArmRig.world(left, false, motion)));
+      boolean intrusion =
+          dev.cybernetics2077.client.ultimate.UltimateVisuals.visualKind(mob) != null;
+      if (intrusion) part.translateAndRotate(p);
+      else {
+        p.translate(part.x / 16, part.y / 16, part.z / 16);
+        p.mulPose(
+            new org.joml.Matrix4f()
+                .rotateX((float) Math.toRadians(mob.getXRot()))
+                .mul(GorillaArmRig.world(left, false, motion)));
+      }
       NativeArmSkin.replacementArm(
           p,
           buffers.getBuffer(RenderType.entityCutoutNoCull(texture)),

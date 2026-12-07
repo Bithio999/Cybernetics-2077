@@ -110,7 +110,7 @@ public final class CyberwareRuntime {
   }
 
   public static int quickhackCost(Player p, QuickhackItem program) {
-    return deck(p).getItem() instanceof CyberdeckItem d ? d.cost(program) : program.cost();
+    return UltimateHacks.cost(p, null, program, deck(p));
   }
 
   /** Equipment changes cancel only affected reservations; swapping decks cannot amplify uploads. */
@@ -121,7 +121,14 @@ public final class CyberwareRuntime {
     var it = s.uploads.iterator();
     while (it.hasNext()) {
       var upload = it.next();
-      if (!p.isAlive() || upload.sourceDeck != deck || !programs.contains(upload.program)) {
+      if (!p.isAlive()
+          || upload.sourceDeck != deck
+          || !programs.contains(upload.program)
+          || upload.program.kind().ultimate()
+              && (UltimateHacks.incapacitated(p)
+                  || !(p.serverLevel().getEntity(upload.target) instanceof LivingEntity t)
+                  || !p.hasLineOfSight(t)
+                  || p.distanceToSqr(t) > Math.pow(ScannerNetwork.range(p) + 16, 2))) {
         s.ram += upload.cost;
         it.remove();
       }
@@ -134,7 +141,10 @@ public final class CyberwareRuntime {
   }
 
   public static boolean usable(Player p) {
-    return p.isAlive() && !p.isSpectator() && p.containerMenu == p.inventoryMenu;
+    return p.isAlive()
+        && !p.isSpectator()
+        && !UltimateHacks.incapacitated(p)
+        && p.containerMenu == p.inventoryMenu;
   }
 
   public static CompoundTag snapshot(ServerPlayer p) {
@@ -216,6 +226,18 @@ public final class CyberwareRuntime {
     t.putFloat("damage", quickhackDamage(p, program));
     t.putInt("duration", program.duration());
     t.putInt("uploadTicks", AugmentRuntime.uploadTicks(p, program));
+    t.putLong("readyAt", UltimateHacks.readyAt(p, program.kind()));
+    t.putString(
+        "summary",
+        program.kind().ultimate()
+            ? switch (program.kind()) {
+              case SUICIDE -> "Self-attack / heavy physical damage";
+              case SYSTEM_COLLAPSE -> "Nonlethal shutdown / damage wakes";
+              case CYBERPSYCHOSIS -> "Temporary hostile neural override";
+              case DETONATE_GRENADE -> "Carried explosive / entity damage only";
+              default -> "";
+            }
+            : "");
     return t;
   }
 
@@ -242,6 +264,7 @@ public final class CyberwareRuntime {
   }
 
   public static void action(ServerPlayer p, int action) {
+    if (UltimateHacks.incapacitated(p)) return;
     if (action >= 5) {
       AugmentRuntime.action(p, action);
       return;
@@ -349,16 +372,20 @@ public final class CyberwareRuntime {
         || !(deck(p).getItem() instanceof CyberdeckItem)
         || program == null
         || s.uploads.size() >= deckTier(p).queueLimit()
-        || s.ram + .0001f < quickhackCost(p, program)
         || !ScannerNetwork.inspect(p, id).contains("id")) return false;
     var target = p.serverLevel().getEntity(id);
     if (!(target instanceof LivingEntity living) || !canAttack(p, living)) return false;
+    if (!UltimateHacks.unavailable(p, living, program).isEmpty()
+        || program.kind().ultimate()
+            && s.uploads.stream().anyMatch(j -> j.program.kind() == program.kind())) return false;
     long now = p.serverLevel().getGameTime();
     long start = s.uploads.isEmpty() ? now : Math.max(now, s.uploads.getLast().finish);
-    int cost = quickhackCost(p, program);
+    int cost = UltimateHacks.cost(p, living, program, deck(p));
+    if (s.ram + .0001f < cost) return false;
     float damage = quickhackDamage(p, program);
     ExpansionRuntime.attacked(p);
     s.ram -= cost;
+    UltimateHacks.committed(p, program);
     s.uploads.add(
         new Upload(
             target.getUUID(),
@@ -417,7 +444,8 @@ public final class CyberwareRuntime {
       var target = p.serverLevel().getEntity(upload.target);
       if (target instanceof LivingEntity living
           && canAttack(p, living)
-          && p.distanceToSqr(living) <= Math.pow(ScannerNetwork.range(p) + 16, 2)) {
+          && p.distanceToSqr(living) <= Math.pow(ScannerNetwork.range(p) + 16, 2)
+          && (!upload.program.kind().ultimate() || p.hasLineOfSight(living))) {
         var next = s.uploads.isEmpty() ? null : s.uploads.getFirst();
         float queued =
             upload.sourceDeck.getItem() instanceof CyberdeckItem d

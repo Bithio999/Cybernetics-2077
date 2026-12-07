@@ -1,0 +1,6 @@
+{
+  "message_id": "detonate_grenade",
+  "exhaustion": 0.1,
+  "scaling": "never",
+  "effects": "hurt"
+}

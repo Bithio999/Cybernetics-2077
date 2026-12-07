@@ -48,9 +48,32 @@ public final class ScannerClient {
     }
   }
 
+  private static net.minecraft.nbt.ListTag displayedPrograms() {
+    var programs =
+        dev.cybernetics2077.client.mantis.CyberwareClient.own().getList("programs", 10).copy();
+    var mc = Minecraft.getInstance();
+    long now = mc.level == null ? 0 : mc.level.getGameTime();
+    for (var n : programs) {
+      var q = (CompoundTag) n;
+      if (q.getLong("readyAt") > now)
+        q.putString(
+            "blocked", "COOLDOWN " + (int) Math.ceil((q.getLong("readyAt") - now) / 20.) + "s");
+      if (target.getInt("id") == focus)
+        for (var status : target.getList("ultimatePrograms", 10)) {
+          var v = (CompoundTag) status;
+          if (v.getInt("kind") == q.getInt("kind")) {
+            q.putInt("cost", v.getInt("cost"));
+            if (!v.getString("blocked").isEmpty() && !v.getString("blocked").equals("COOLDOWN"))
+              q.putString("blocked", v.getString("blocked"));
+          }
+        }
+    }
+    return programs;
+  }
+
   public static void quickhack() {
     var own = dev.cybernetics2077.client.mantis.CyberwareClient.own();
-    var programs = own.getList("programs", 10);
+    var programs = displayedPrograms();
     if (programs.isEmpty()) return;
     selectedProgram = Math.clamp(selectedProgram, 0, programs.size() - 1);
     var program = programs.getCompound(selectedProgram);
@@ -59,6 +82,7 @@ public final class ScannerClient {
         && frame.data() > .95
         && focus >= 0
         && own.getFloat("ram") >= program.getInt("cost")
+        && program.getString("blocked").isEmpty()
         && now - lastHack > 180_000_000L) {
       lastHack = now;
       PacketDistributor.sendToServer(
@@ -354,14 +378,15 @@ public final class ScannerClient {
           MUTED);
       return;
     }
-    var programs = equipment.getList("programs", 10);
+    var programs = displayedPrograms();
     selectedProgram = Math.clamp(selectedProgram, 0, Math.max(0, programs.size() - 1));
     for (int i = 0; i < programs.size(); i++) {
       var q = programs.getCompound(i);
       boolean selected = i == selectedProgram;
       var c = root.fade(f.row(i));
       float x = 210, y = 379 + i * 65, w = 410;
-      boolean poor = equipment.getFloat("ram") < q.getInt("cost");
+      boolean poor =
+          equipment.getFloat("ram") < q.getInt("cost") || !q.getString("blocked").isEmpty();
       int tint = poor ? 0xffff565c : selected ? CYAN : 0xff91bfc6;
       var path = Geometry.chip(x, y, w, 57);
       if (selected) c.halo(path, poor ? RED : CYAN);
@@ -369,7 +394,10 @@ public final class ScannerClient {
       if (selected) c.rect(x + 5, y + 8, 3, 39, tint);
       String name = q.getString("name").toUpperCase(Locale.ROOT) + " / T" + q.getInt("tier");
       c.text(c.fit(name, 255, 20, true), x + 23, y + 8, 20, tint);
-      String status = poor ? "LOW RAM" : selected ? "SELECTED" : "READY";
+      String status =
+          !q.getString("blocked").isEmpty()
+              ? q.getString("blocked")
+              : poor ? "LOW RAM" : selected ? "SELECTED" : "READY";
       c.text(status + " / " + q.getString("category"), x + 23, y + 37, 12, tint);
       float iconX = x + w - 49;
       c.stroke(Geometry.panel(iconX, y + 5, 44, 47, 4), .75f, tint);
@@ -388,14 +416,16 @@ public final class ScannerClient {
     var help = root.fade(f.layer(570, 180));
     help.tracked("SCROLL TO SELECT / CLICK TO UPLOAD", 230, helpY, 13, 0xffd35a60, .5f);
     String effect =
-        q.getFloat("damage") > 0
-            ? String.format(
-                Locale.ROOT,
-                "%.1f %s DAMAGE",
-                q.getFloat("damage"),
-                q.getString("type").toUpperCase(Locale.ROOT))
-            : (q.getInt("duration") / 20) + " s CONTROL";
-    if (q.getInt("duration") > 0 && q.getFloat("damage") > 0)
+        !q.getString("summary").isEmpty()
+            ? q.getString("summary").toUpperCase(Locale.ROOT)
+            : q.getFloat("damage") > 0
+                ? String.format(
+                    Locale.ROOT,
+                    "%.1f %s DAMAGE",
+                    q.getFloat("damage"),
+                    q.getString("type").toUpperCase(Locale.ROOT))
+                : (q.getInt("duration") / 20) + " s CONTROL";
+    if (q.getString("summary").isEmpty() && q.getInt("duration") > 0 && q.getFloat("damage") > 0)
       effect += " OVER " + (q.getInt("duration") / 20) + " s";
     help.body(
         help.fit(

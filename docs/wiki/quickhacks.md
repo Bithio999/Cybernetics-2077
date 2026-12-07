@@ -15,6 +15,19 @@ Programs are chips loaded into an installed [cyberdeck](cyberdecks.md). You also
 | [Cyberware Malfunction](cyberware-malfunction.md) | 2–5 | Electrical at T3+ | Disables cyberware |
 | [Synapse Burnout](synapse-burnout.md) | 3–5 | Physical | Heavy burst scaling with spent RAM |
 
+## Ultimate programs
+
+| Program | Tiers | Damage type | Main use |
+| --- | --- | --- | --- |
+| [Suicide](suicide.md) | 4–5 | Physical | Lethal ordinary-mob self-attack; protected boss/player damage |
+| [System Collapse](system-collapse.md) | 4–5 | None | Nonlethal shutdown; wakes on damage |
+| [Cyberpsychosis](cyberpsychosis-quickhack.md) | 4–5 | None | Temporary hostility override |
+| [Detonate Grenade](detonate-grenade.md) | 4–5 | Explosive | Consume a carried explosive; no block damage |
+
+Tier 4 decks allow **one Ultimate**, tier 5 decks **two**. Ultimate stock unlocks at **40 / 50 Street Cred**, costing **24,000 / 37,500 eddies**. These programs have individual cooldowns and longer uploads, shown in the scanner. They do not relay through Raven. Ordinary-program pricing below is unchanged.
+
+![Ultimate programs in the scanner](../images/ultimate-scanner.png)
+
 ## Upload and queue
 
 1. Load a chip using **Operating System → Manage Quickhacks**.
@@ -23,7 +36,7 @@ Programs are chips loaded into an installed [cyberdeck](cyberdecks.md). You also
 
 RAM is reserved immediately. Different programs can share the queue, up to the deck's limit. Upload progress appears above the target's head. Removing a program or changing decks cancels affected uploads and refunds their reserved RAM, capped to current capacity.
 
-![All six quickhacks in the scanner](../images/scanner-six-quickhacks.png)
+![Combat and Control programs in the scanner](../images/scanner-six-quickhacks.png)
 
 ## Damage and timing
 
@@ -40,12 +53,12 @@ The scanner displays the selected program's actual cost, damage, duration and up
 
 Ex-Disk then reduces the time; no upload can be shorter than 6 ticks. Twenty ticks equal one second at normal game speed.
 
-Buy chips from [daily ripperdoc stock](ripperdocs.md#daily-stock) for **300 × tier² eddies**. All quickhack chips are purchased; none have crafting or smithing upgrade recipes.
+Buy chips from [daily ripperdoc stock](ripperdocs.md#daily-stock) for **300 × tier² eddies** for ordinary programs. All quickhack chips are purchased; none have crafting or smithing upgrade recipes.
 
 ## Defending against player quickhacks
 
 - Server **PvP off** and team friendly-fire protection prevent hostile player targeting.
-- Walls, invisibility and distance can prevent the initial scanner lock. After upload starts, cover alone does not cancel it; moving beyond the attacker’s scan range **plus 16 blocks** prevents delivery.
+- Walls, invisibility and distance can prevent the initial scanner lock. For ordinary programs, cover alone does not cancel an upload; Ultimate uploads are interrupted by lost line of sight. moving beyond the attacker’s scan range **plus 16 blocks** prevents delivery.
 - **[Self-ICE](self-ice.md)** automatically blocks one incoming program, including control effects, then recharges for **20–32 seconds** depending on tier. It does not remove an already active hack.
 - **[Pain Editor](pain-editor.md)** reduces damaging hacks by **8–10%**. Applicable Resistance, enchantments, shields and invulnerability also use Minecraft’s normal damage handling.
 - Armor and toughness help against **Synapse Burnout**; **Short Circuit, Overheat and Contagion bypass both**. Control hacks are not damage and cannot be reduced by armor.
