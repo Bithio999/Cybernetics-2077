@@ -2,15 +2,20 @@
 
 [Wiki home](index.md) · [Cyberware](cyberware.md) · [Quickhacks](quickhacks.md) · [Village services](ripperdocs.md)
 
-Useful for server setup and Creative testing. Commands require cheats or operator permissions. The normal way to obtain cyberware is [ripperdoc stock](ripperdocs.md).
+Useful for server setup and Creative testing. Editing commands require cheats or operator permissions; checking your own Street Cred does not. The normal way to obtain cyberware is [ripperdoc stock](ripperdocs.md).
 
 ## Commands
 
 ```mcfunction
 /cybernetics eddies add @s 50000
+/cybernetics streetcred get
+/cybernetics streetcred set @s 50
+/cybernetics streetcred add @s 10
 /give @s cybernetics2077:raven_microcyber_tier_3
 /give @s cybernetics2077:overheat_tier_1
 ```
+
+Negative `streetcred add` amounts remove Street Cred; the result stays between 0 and 50. [Street Cred command details](street-cred.md#commands).
 
 ## Cyberware IDs
 

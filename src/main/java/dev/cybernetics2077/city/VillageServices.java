@@ -46,9 +46,10 @@ public final class VillageServices {
     e.getDispatcher()
         .register(
             Commands.literal("cybernetics")
-                .requires(s -> s.hasPermission(2))
+                .then(StreetCredCommands.tree())
                 .then(
                     Commands.literal("eddies")
+                        .requires(s -> s.hasPermission(2))
                         .then(
                             Commands.literal("add")
                                 .then(

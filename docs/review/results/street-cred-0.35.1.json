@@ -1,0 +1,32 @@
+{
+  "version": "0.35.1",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21",
+  "jvmTests": {
+    "tests": 145,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "standaloneGameTests": {
+    "passed": 266,
+    "failures": 0
+  },
+  "newCoverage": [
+    "Real registered command dispatcher, set/get/add and bare self query",
+    "Permission level 0 can query self but cannot edit, target queries or use the existing eddies command",
+    "Permission level 2 retains existing eddies functionality",
+    "Positive/negative additions and both integer extremes clamp safely to 0\u201350",
+    "Invalid set amounts, fractional inputs, ambiguous selectors, integer overflow inputs and trailing arguments cannot mutate the account",
+    "Console self queries require an explicit online player target",
+    "Actual capacity updates, account serialization and unchanged wallet/contract progress"
+  ],
+  "wiki": {
+    "pages": 155,
+    "itemProgramFamilies": 133,
+    "strictBuild": "passed"
+  },
+  "package": "Clean production build and release verifier passed; StreetCredCommands class and translations checked; no review fixtures",
+  "forge": "0.20.0 unchanged",
+  "forgeSha256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a",
+  "sha256": "ceb41b34fce1c3107471d652b5d245af2adde18130b73a3f1400348d9263799f"
+}

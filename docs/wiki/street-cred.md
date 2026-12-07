@@ -36,3 +36,18 @@ Higher reputation increases the frequency of higher-tier offers. Tier 1 Kiroshi 
 The introductory delivery awards **5 Street Cred once**. Bounties award **2–7 base Street Cred**, plus one for meeting the fixer’s specialty. Higher Street Cred unlocks higher-tier bounty targets. Street Cred gates purchases, not installation of equipment you already own.
 
 [Contracts](contracts.md) · [Ripperdocs](ripperdocs.md)
+
+## Commands
+
+`/cybernetics streetcred get` shows your own Street Cred without cheats.
+
+Operators (permission level 2) can use:
+
+```mcfunction
+/cybernetics streetcred get @s
+/cybernetics streetcred set @s 50
+/cybernetics streetcred add @s 10
+/cybernetics streetcred add @s -10
+```
+
+Replace `@s` with an online player's name to target them; the server console must specify a player. `set` accepts **0–50**. `add` accepts positive or negative amounts and caps the result at **0–50**. Changes are saved normally and update capacity and shop eligibility.

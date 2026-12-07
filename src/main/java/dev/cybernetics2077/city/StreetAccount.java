@@ -6,6 +6,7 @@ import net.neoforged.neoforge.common.util.INBTSerializable;
 
 /** Server-owned wallet and one-time contract ledger. Both copy on death. */
 public final class StreetAccount implements INBTSerializable<CompoundTag> {
+  public static final int MAX_STREET_CRED = 50;
   private long eddies;
   private int streetCred;
   private CompoundTag delivery = new CompoundTag();
@@ -58,7 +59,13 @@ public final class StreetAccount implements INBTSerializable<CompoundTag> {
 
   public void reputation(int amount) {
     if (amount < 0) throw new IllegalArgumentException("Negative reputation");
-    streetCred = (int) Math.min(50L, (long) streetCred + amount);
+    streetCred = (int) Math.min(MAX_STREET_CRED, (long) streetCred + amount);
+  }
+
+  public void setStreetCred(int value) {
+    if (value < 0 || value > MAX_STREET_CRED)
+      throw new IllegalArgumentException("Street Cred must be between 0 and " + MAX_STREET_CRED);
+    streetCred = value;
   }
 
   /** A snapshot: callers cannot edit the authoritative ledger through a tooltip or payload. */
@@ -106,7 +113,7 @@ public final class StreetAccount implements INBTSerializable<CompoundTag> {
   @Override
   public void deserializeNBT(HolderLookup.Provider p, CompoundTag t) {
     eddies = Math.clamp(t.getLong("eddies"), 0, 1_000_000_000L);
-    streetCred = Math.clamp(t.getInt("streetCred"), 0, 50);
+    streetCred = Math.clamp(t.getInt("streetCred"), 0, MAX_STREET_CRED);
     delivery = t.getCompound("delivery").copy();
     bountyProgress = t.getCompound("bountyProgress").copy();
   }

@@ -764,5 +764,7 @@
   "entity.cybernetics2077.palinode": "PALINODE",
   "key.cybernetics2077.net_uplink": "Neural Uplink",
   "subtitles.cybernetics2077.blackwall_ambience": "Blackwall resonates",
-  "subtitles.cybernetics2077.blackwall_breach": "Blackwall handshake builds"
+  "subtitles.cybernetics2077.blackwall_breach": "Blackwall handshake builds",
+  "cybernetics2077.command.streetcred.query": "%s: Street Cred %s / 50",
+  "cybernetics2077.command.streetcred.changed": "Set %s's Street Cred to %s / 50."
 }

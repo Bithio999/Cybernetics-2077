@@ -85,6 +85,9 @@ with PortZip(jar) as z:
             assert z.read('assets/cybernetics2077/sounds/'+name+'.ogg').startswith(b'OggS')
         for name in ('neural_body','palinode'):
             assert json.loads(z.read('data/cybernetics2077/loot_table/entities/'+name+'.json'))['pools']==[]
+        assert 'dev/cybernetics2077/city/StreetCredCommands.class' in names
+        for key in ('query', 'changed'):
+            assert 'cybernetics2077.command.streetcred.'+key in language
         assert 'assets/cybernetics2077/models/item/frag_grenade.json' in names
         assert 'data/cybernetics2077/damage_type/detonate_grenade.json' in names
         assert 'data/cybernetics2077/tags/entity_type/ultimate_resistant.json' in names
