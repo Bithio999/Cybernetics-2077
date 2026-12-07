@@ -141,5 +141,7 @@
   "detonate_grenade": 140,
   "suicide": 141,
   "system_collapse": 142,
-  "frag_grenade": 143
+  "frag_grenade": 143,
+  "neural_access_terminal": 144,
+  "rogue_ai_fragment": 145
 }

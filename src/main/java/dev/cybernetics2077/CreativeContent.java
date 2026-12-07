@@ -53,6 +53,8 @@ public final class CreativeContent {
     items.add(Cybernetics2077.BENCH_ITEM.get());
     items.add(Cybernetics2077.IMMUNOBLOCKER.get());
     items.add(Cybernetics2077.FRAG_GRENADE.get());
+    items.add(dev.cybernetics2077.net.NetContent.TERMINAL_ITEM.get());
+    items.add(dev.cybernetics2077.net.NetContent.AI_FRAGMENT.get());
     CityContent.BLOCK_ITEMS.values().forEach(i -> items.add(i.get()));
     items.add(CityContent.EDDIES.get());
     items.add(CityContent.CONTRACT.get());

@@ -21,3 +21,7 @@ Right-click to install/remove implants. Breaking the bench leaves installed cybe
 The bench recipe unlocks after obtaining redstone. It installs/removes cyberware; it does not craft implants or raise their tier.
 
 [Installing cyberware](installation.md) · [Daily stock](ripperdocs.md#daily-stock)
+
+## Neural Access Terminal
+
+Craft with **3 copper ingots, 2 redstone, 1 observer and 3 iron ingots**. [Recipe and use](neural-access-terminal.md). Requires optics and a cyberdeck to enter [the Net](the-net.md).

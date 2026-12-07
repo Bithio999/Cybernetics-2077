@@ -24,7 +24,8 @@
     "TacZRecoveryMixin",
     "TacZBurstRecoveryMixin",
     "MobCyberarmDamageMixin",
-    "UltimateTravelMixin"
+    "UltimateTravelMixin",
+    "NetMovementMixin"
   ],
   "injectors": {
     "defaultRequire": 1

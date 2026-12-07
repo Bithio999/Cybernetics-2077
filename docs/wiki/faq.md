@@ -47,3 +47,7 @@ Yes. PvP/team rules can prevent targeting. [Self-ICE](self-ice.md) blocks one in
 Start at [Getting started](getting-started.md). Use the same mod version on server and clients.
 
 [Wiki home](index.md) · [Controls](controls.md)
+
+## How do I leave the Net?
+
+Use **Neural Uplink** (default K, Alt+K with TaCZ) and choose Disconnect, or use an exit terminal. Your physical body remains vulnerable while linked. [Net and Blackwall guide](the-net.md).

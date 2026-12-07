@@ -10,6 +10,8 @@ Default bindings can be changed under **Options → Controls → Cybernetics 207
 | Change viewed body system | A / D or category arrows |
 | Return to overview / inventory | Esc |
 | Navigate and select sockets | Tab / Enter |
+| Neural uplink / emergency disconnect in the Net | K (Alt+K with TaCZ) |
+| Touch an authenticated Blackwall | Use while facing the central touch zone |
 | Open scanner | Hold V |
 | Select a loaded quickhack | Mouse wheel while scanning |
 | Queue the selected quickhack | Left-click while scanning a valid target |

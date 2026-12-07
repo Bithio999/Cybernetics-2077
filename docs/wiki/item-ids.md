@@ -168,3 +168,10 @@ Accept a [contract](contracts.md) from a fixer to receive an authorized contract
 | [Cyberware Malfunction](cyberware-malfunction.md) | `cybernetics2077:cyberware_malfunction_tier_<tier>` | 2–5 |
 
 The [Immunoblocker](immunoblocker.md) uses `cybernetics2077:immunoblocker`.
+
+## Net access and rewards
+
+- `/give @s cybernetics2077:neural_access_terminal` — crafted Net access point.
+- `/give @s cybernetics2077:rogue_ai_fragment` — PALINODE Cipher, normally an archive reward.
+
+[Net guide](the-net.md)

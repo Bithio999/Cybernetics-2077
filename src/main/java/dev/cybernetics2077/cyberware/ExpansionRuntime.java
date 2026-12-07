@@ -129,6 +129,7 @@ public final class ExpansionRuntime {
     return (e.level().isClientSide ? client.apply(e) : extra(e)).getLong("disabledUntil")
             > e.level().getGameTime()
         || dev.cybernetics2077.combat.UltimateHacks.incapacitated(e)
+        || dev.cybernetics2077.net.NetRuntime.jammed(e)
         || QuickhackEffects.affected(e, QuickhackKind.CYBERWARE_MALFUNCTION);
   }
 
@@ -136,6 +137,7 @@ public final class ExpansionRuntime {
     return (e.level().isClientSide ? client.apply(e) : extra(e)).getLong("jammedUntil")
             > e.level().getGameTime()
         || dev.cybernetics2077.combat.UltimateHacks.incapacitated(e)
+        || dev.cybernetics2077.net.NetRuntime.jammed(e)
         || QuickhackEffects.affected(e, QuickhackKind.WEAPON_GLITCH);
   }
 

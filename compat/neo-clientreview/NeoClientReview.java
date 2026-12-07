@@ -38,6 +38,11 @@ public final class NeoClientReview {
         return;
       }
       if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+      if (Boolean.getBoolean("cybernetics2077.blackwallReview")) {
+        if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) return;
+        BlackwallClientReview.tick(tick++, OUT);
+        return;
+      }
       if (Boolean.getBoolean("cybernetics2077.ultimateReview")) {
         if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) return;
         UltimateClientReview.tick(tick++, OUT);

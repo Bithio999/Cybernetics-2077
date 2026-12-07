@@ -52,6 +52,7 @@ for path in [ROOT / 'README.md', ROOT / 'docs/README.md', ROOT / 'docs/developme
             errors.append(f'{path.relative_to(ROOT)}: missing anchor {raw}')
 
 families = {
+    'neural_access_terminal':'neural-access-terminal', 'rogue_ai_fragment':'palinode-cipher',
     'suicide':'suicide', 'system_collapse':'system-collapse',
     'cyberpsychosis':'cyberpsychosis-quickhack', 'detonate_grenade':'detonate-grenade',
     'frag_grenade':'frag-grenade',

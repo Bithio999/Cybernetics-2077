@@ -144,6 +144,7 @@ public final class CyberwareRuntime {
     return p.isAlive()
         && !p.isSpectator()
         && !UltimateHacks.incapacitated(p)
+        && !dev.cybernetics2077.net.NetRuntime.breaching(p)
         && p.containerMenu == p.inventoryMenu;
   }
 
@@ -264,7 +265,7 @@ public final class CyberwareRuntime {
   }
 
   public static void action(ServerPlayer p, int action) {
-    if (UltimateHacks.incapacitated(p)) return;
+    if (UltimateHacks.incapacitated(p) || dev.cybernetics2077.net.NetRuntime.breaching(p)) return;
     if (action >= 5) {
       AugmentRuntime.action(p, action);
       return;

@@ -194,6 +194,10 @@ nav:
       - "Cyberpsychosis": cyberpsychosis-quickhack.md
       - "Detonate Grenade": detonate-grenade.md
       - F-GX Frag Grenade: frag-grenade.md
+  - The Net:
+      - Blackwall and PALINODE: the-net.md
+      - Neural Access Terminal: neural-access-terminal.md
+      - PALINODE Cipher: palinode-cipher.md
   - Village services:
       - Enhanced mobs and salvage: enhanced-mobs.md
       - Ripperdocs and daily stock: ripperdocs.md

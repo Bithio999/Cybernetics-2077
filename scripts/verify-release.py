@@ -71,6 +71,20 @@ with PortZip(jar) as z:
             sprite=z.read(f'assets/cybernetics2077/textures/item/{family}.png')
             assert struct.unpack('>II',sprite[16:24])==(32,32)
             assert not any('/recipe/' in n and family in n for n in names)
+        for cls in ('net/NetRules','net/NetSession','net/NetRuntime','net/NetChunkGenerator','net/NetContent','net/NetBody','net/RogueAI','net/PalinodeCipher','net/NetNetwork','client/net/NetScene','client/net/NetReach','client/net/NetHum','client/ui/NetAccessScreen','mixin/NetMovementMixin'):
+            assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing Net implementation: '+cls
+        for name in ('neural_access_terminal','rogue_ai_fragment'):
+            assert struct.unpack('>II',z.read('assets/cybernetics2077/textures/item/'+name+'.png')[16:24])==(32,32)
+            assert 'assets/cybernetics2077/models/item/'+name+'.json' in names
+        assert json.loads(z.read('data/cybernetics2077/dimension/net.json'))['generator']['type']=='cybernetics2077:net'
+        assert json.loads(z.read('data/cybernetics2077/dimension_type/net.json'))['effects']=='cybernetics2077:net'
+        assert 'data/minecraft/worldgen/world_preset/flat.json' not in names, 'Test world preset leaked into release'
+        for ext in ('fsh','vsh','json'):
+            assert 'assets/cybernetics2077/shaders/core/blackwall.'+ext in names
+        for name in ('blackwall_ambience','blackwall_breach'):
+            assert z.read('assets/cybernetics2077/sounds/'+name+'.ogg').startswith(b'OggS')
+        for name in ('neural_body','palinode'):
+            assert json.loads(z.read('data/cybernetics2077/loot_table/entities/'+name+'.json'))['pools']==[]
         assert 'assets/cybernetics2077/models/item/frag_grenade.json' in names
         assert 'data/cybernetics2077/damage_type/detonate_grenade.json' in names
         assert 'data/cybernetics2077/tags/entity_type/ultimate_resistant.json' in names
@@ -226,10 +240,16 @@ with PortZip(jar) as z:
     assert struct.unpack('>II', z.read('assets/cybernetics2077/textures/entity/mantis_elemental.png')[16:24]) == (64, 32)
     recipes = {n for n in names if n.startswith(versioned('data/cybernetics2077/recipe/')) and n.endswith('.json')}
     unlocks = {n for n in names if n.startswith(versioned('data/cybernetics2077/advancement/recipes/')) and n.endswith('.json')}
-    assert recipes == {versioned('data/cybernetics2077/recipe/cybernetics_bench.json')}, 'Cyberware crafting/upgrade recipes shipped'
+    utility_recipes = {versioned('data/cybernetics2077/recipe/cybernetics_bench.json')}
+    if not forge:
+        utility_recipes.add('data/cybernetics2077/recipe/neural_access_terminal.json')
+    assert recipes == utility_recipes, 'Cyberware crafting/upgrade recipes shipped'
     assert unlocks == {versioned('data/cybernetics2077/advancement/recipes/cybernetics_bench.json')}, 'Removed recipe unlocks shipped'
-    bench = json.loads(z.read(next(iter(recipes))))
+    bench = json.loads(z.read('data/cybernetics2077/recipe/cybernetics_bench.json'))
     assert bench['type'] == 'minecraft:crafting_shaped' and bench['result']['item' if forge else 'id'] == 'cybernetics2077:cybernetics_bench'
+    if not forge:
+        terminal = json.loads(z.read('data/cybernetics2077/recipe/neural_access_terminal.json'))
+        assert terminal['type']=='minecraft:crafting_shaped' and terminal['result']['id']=='cybernetics2077:neural_access_terminal'
     advancement = json.loads(z.read(next(iter(unlocks))))
     assert advancement['rewards']['recipes'] == ['cybernetics2077:cybernetics_bench']
     lang = json.loads(z.read('assets/cybernetics2077/lang/en_us.json'))

@@ -1,0 +1,13 @@
+{
+  "type": "cybernetics2077:net",
+  "generator": {
+    "type": "cybernetics2077:net",
+    "settings": {
+      "biome": "cybernetics2077:net",
+      "lakes": false,
+      "features": false,
+      "layers": [{"height": 1,"block": "minecraft:air"}],
+      "structure_overrides": []
+    }
+  }
+}

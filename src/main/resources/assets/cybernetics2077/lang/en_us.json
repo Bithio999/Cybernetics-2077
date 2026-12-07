@@ -754,5 +754,15 @@
   "death.attack.detonate_grenade": "%1$s was overcome by a neural intrusion",
   "death.attack.detonate_grenade.player": "%1$s was overcome by %2$s’s neural intrusion",
   "item.cybernetics2077.frag_grenade": "F-GX Frag Grenade",
-  "entity.cybernetics2077.frag_grenade": "F-GX Frag Grenade"
+  "entity.cybernetics2077.frag_grenade": "F-GX Frag Grenade",
+  "block.cybernetics2077.neural_access_terminal": "Neural Access Terminal",
+  "item.cybernetics2077.neural_access_terminal": "Neural Access Terminal",
+  "block.cybernetics2077.net_relay": "Authentication Relay",
+  "block.cybernetics2077.archive_core": "PALINODE Archive",
+  "item.cybernetics2077.rogue_ai_fragment": "PALINODE Cipher",
+  "entity.cybernetics2077.neural_body": "Linked Body",
+  "entity.cybernetics2077.palinode": "PALINODE",
+  "key.cybernetics2077.net_uplink": "Neural Uplink",
+  "subtitles.cybernetics2077.blackwall_ambience": "Blackwall resonates",
+  "subtitles.cybernetics2077.blackwall_breach": "Blackwall handshake builds"
 }

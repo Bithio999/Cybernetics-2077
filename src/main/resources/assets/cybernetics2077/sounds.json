@@ -25,5 +25,23 @@
         "stream": false
       }
     ]
+  },
+  "blackwall_ambience": {
+    "subtitle": "subtitles.cybernetics2077.blackwall_ambience",
+    "sounds": [
+      {
+        "name": "cybernetics2077:blackwall_ambience",
+        "stream": false
+      }
+    ]
+  },
+  "blackwall_breach": {
+    "subtitle": "subtitles.cybernetics2077.blackwall_breach",
+    "sounds": [
+      {
+        "name": "cybernetics2077:blackwall_breach",
+        "stream": false
+      }
+    ]
   }
 }

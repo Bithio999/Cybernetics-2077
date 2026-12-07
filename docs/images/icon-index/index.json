@@ -1,5 +1,5 @@
 {
-  "version": "0.34.0",
+  "version": "0.35.0",
   "entries": [
     {
       "icon": "axolotl",
@@ -858,6 +858,18 @@
       "category": "utility",
       "name": "Immunoblocker",
       "number": 134
+    },
+    {
+      "icon": "neural_access_terminal",
+      "category": "utility",
+      "name": "Neural Access Terminal",
+      "number": 144
+    },
+    {
+      "icon": "rogue_ai_fragment",
+      "category": "utility",
+      "name": "PALINODE Cipher",
+      "number": 145
     }
   ],
   "sheets": [
@@ -910,8 +922,8 @@
       "sheet": 5,
       "file": "sheet-05.png",
       "first": 104,
-      "last": 143,
-      "count": 32,
+      "last": 145,
+      "count": 34,
       "categories": [
         "legs",
         "quickhacks",

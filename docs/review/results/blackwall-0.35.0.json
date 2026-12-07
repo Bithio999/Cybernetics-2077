@@ -1,0 +1,62 @@
+{
+  "version": "0.35.0",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21",
+  "jvmTests": {
+    "tests": 145,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "standaloneGameTests": {
+    "passed": 263,
+    "failures": 0
+  },
+  "taczTweaksGameTests": {
+    "passed": 289,
+    "failures": 0,
+    "tacz": "1.2.0-hotfix",
+    "tweaks": "3.0.0-alpha.12+1.21.1-neoforge"
+  },
+  "nativeClient": {
+    "status": "passed",
+    "evidence": "PASS: real terminal, generated Net dimension, shader compilation, static GPU lattice/wall, handshake/touch/crossing, rogue-AI spawn/attack, physical anchor and restored origin dimension; ambience before/after resource reload and bounded GPU meshes.",
+    "scope": "Real integrated client/server, software OpenGL, null OpenAL sink; not a hardware benchmark or two-machine latency/shader-pack test",
+    "screenshots": [
+      "blackwall-approach",
+      "blackwall-contact",
+      "blackwall-crossing",
+      "blackwall-handshake",
+      "blackwall-return-view",
+      "net-hub",
+      "neural-terminal-menu",
+      "old-net-palinode",
+      "palinode-attack"
+    ]
+  },
+  "newCoverage": [
+    "Deterministic dimension/platform/relay generation and no natural spawns",
+    "Entry prerequisites, distance validation, single physical body and unchanged inventory",
+    "Breach and relay request idempotency",
+    "Expired/off-center/unfinished crossing denial and explicit touch requirement",
+    "Physical damage extraction with one normal damage application",
+    "Serialized recovery and obstructed-origin collision handling",
+    "Fatal avatar damage and exposure overload preserve inventory",
+    "Sentinel spawn limit, ownership, cleanup and separate completion state",
+    "PALINODE captured-aim evasion and actual damage/exposure",
+    "First-clear negotiation/combat reward de-duplication across reconnects",
+    "Permanent, single-use cipher integration",
+    "Native wall shader, own-skin reach, crossing, AI and return",
+    "Camera-anchored ground warnings, two-sided membrane and resource reload GPU/audio recovery"
+  ],
+  "wiki": {
+    "pages": 155,
+    "itemProgramFamilies": 133,
+    "strictBuild": "passed",
+    "iconGalleryEntries": 145
+  },
+  "package": "Clean production build without review init scripts; verifier passed, including rejection of the review-only world preset",
+  "testNotes": "FakePlayer teleport handling restored in the Net fixture with a private in-memory connection; entity visibility awaited. One earlier full suite hit the known native projectile pacing assertion (12/7 ticks); final full standalone and optional suites passed without changing temporal gameplay code or weakening that assertion.",
+  "forge": "0.20.0 unchanged",
+  "forgeSha256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a",
+  "sha256": "bb41cecdcb4e798759cc85ff02874b7b29150ce6c0316f9d7098fe507261d2ac"
+}
