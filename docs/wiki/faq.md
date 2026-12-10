@@ -8,7 +8,7 @@ Yes. Existing equipment and player data remain compatible. New village buildings
 
 ## Why does the scanner not open?
 
-Install optics in **Face** at a ripperdoc or bench. Carrying the item is not enough. Hold **V**, rather than tapping it (**Alt+V** by default with TaCZ). An active contract grants navigation only.
+Install optics in **Face** at a ripperdoc or bench. Carrying the item is not enough. Hold **V**, rather than tapping it. An active contract grants navigation only.
 
 ## Why are there no quickhacks in the scanner?
 
@@ -50,4 +50,4 @@ Start at [Getting started](getting-started.md). Use the same mod version on serv
 
 ## How do I leave the Net?
 
-Use **Neural Uplink** (default K, Alt+K with TaCZ) and choose Disconnect, or use an exit terminal. Your physical body remains vulnerable while linked. [Net and Blackwall guide](the-net.md).
+Use **Neural Uplink** (default K) and choose Disconnect, or use an exit terminal. Your physical body remains vulnerable while linked. [Net and Blackwall guide](the-net.md).

@@ -19,10 +19,6 @@ public final class NetScene {
   private static VertexBuffer wall, floor, architecture;
   public static int lastVertices;
 
-  public record ProcessLabel(float x, float y, String text, int color) {}
-
-  public static final java.util.List<ProcessLabel> labels = new java.util.ArrayList<>();
-
   private static VertexBuffer upload(boolean membrane) {
     try (var memory = new ByteBufferBuilder(4 * 1024 * 1024)) {
       var b =
@@ -30,14 +26,19 @@ public final class NetScene {
               memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
       int count = 0;
       if (membrane) {
-        for (int x = -512; x < 512; x += 4)
-          for (int y = 96; y < 352; y += 8) {
+        for (int x = -512; x < 512; ) {
+          int dx = Math.abs(x) < 24 ? 1 : Math.abs(x) < 96 ? 2 : 8;
+          for (int y = 96; y < 352; ) {
+            int dy = y < 128 ? 1 : y < 160 ? 2 : 8;
             vertex(b, x, y, 128, x, y);
-            vertex(b, x + 4, y, 128, x + 4, y);
-            vertex(b, x + 4, y + 8, 128, x + 4, y + 8);
-            vertex(b, x, y + 8, 128, x, y + 8);
+            vertex(b, x + dx, y, 128, x + dx, y);
+            vertex(b, x + dx, y + dy, 128, x + dx, y + dy);
+            vertex(b, x, y + dy, 128, x, y + dy);
             count += 4;
+            y += dy;
           }
+          x += dx;
+        }
       } else {
         vertex(b, -130, 97.012f, -64, -130, -64);
         vertex(b, -130, 97.012f, 320, -130, 320);
@@ -81,7 +82,6 @@ public final class NetScene {
     s.safeGetUniform("Signal")
         .set((float) (NetClient.state.getBoolean("arena") ? NetClient.state.getInt("kind") : -1));
     s.safeGetUniform("Mode").set((float) mode);
-    s.safeGetUniform("Nearness").set((float) Math.exp(-Math.abs(eye.z - 128) / 24));
     s.safeGetUniform("Contact").set(contact);
     s.safeGetUniform("Eye").set((float) eye.x, (float) eye.y, (float) eye.z);
     mesh.bind();
@@ -109,12 +109,12 @@ public final class NetScene {
         new Matrix4f(e.getModelViewMatrix())
             .translate((float) -eye.x, (float) -eye.y, (float) -eye.z);
     var state = NetClient.state;
-    labels.clear();
     float contact = state.getLong("crossEnd") > mc.level.getGameTime() ? 1 : 0;
     if (!state.getBoolean("arena")) {
       draw(wall, NetMaterial.WALL, view, e.getProjectionMatrix(), 0, time, contact, eye);
       draw(wall, NetMaterial.GLOW, view, e.getProjectionMatrix(), 1, time, contact, eye);
       draw(floor, NetMaterial.GRID, view, e.getProjectionMatrix(), 2, time, 0, eye);
+      draw(architecture, NetMaterial.GRID, view, e.getProjectionMatrix(), 3, time, 0, eye);
     } else {
       float origin = state.getInt("arenaX");
       var shifted = new Matrix4f(view).translate(origin, 0, 0);
@@ -122,26 +122,6 @@ public final class NetScene {
       draw(floor, NetMaterial.GRID, shifted, e.getProjectionMatrix(), 4, time, 0, local);
       draw(architecture, NetMaterial.GRID, shifted, e.getProjectionMatrix(), 3, time, 0, local);
       processes(e);
-      var projection = new Matrix4f(e.getProjectionMatrix()).mul(view);
-      int kind = state.getInt("kind");
-      for (int i = 0; i < 4; i++) {
-        String label = NetEncounter.letter(i);
-        if (kind == 1) label += " / " + (i == 0 ? "INTAKE" : i == 3 ? "LEDGER" : "ENDPOINT");
-        else if (kind == 2 && i == state.getInt("predictionNode"))
-          label +=
-              " / "
-                  + (state.getLong("exposedUntil") > mc.level.getGameTime()
-                      ? "EXPOSED"
-                      : "PREDICTION");
-        project(
-            projection,
-            origin + NetEncounter.NODE_X[i] + .5f,
-            100.4f,
-            NetEncounter.NODE_Z[i] + .5f,
-            label,
-            dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(kind).color);
-      }
-      project(projection, origin + .5f, 99, 268.5f, "RETURN", 0xff88cad5);
     }
     RenderSystem.setShaderColor(1, 1, 1, 1);
   }
@@ -397,14 +377,6 @@ public final class NetScene {
     b.addVertex(m, a, y, z).setColor(color);
     b.addVertex(m, a, y, c).setColor(color);
     b.addVertex(m, x, y, c).setColor(color);
-  }
-
-  private static void project(Matrix4f matrix, float x, float y, float z, String text, int color) {
-    var clip = new org.joml.Vector4f(x, y, z, 1).mul(matrix);
-    if (clip.w <= 0) return;
-    float sx = clip.x / clip.w * .5f + .5f, sy = .5f - clip.y / clip.w * .5f;
-    if (sx > .02f && sx < .98f && sy > .12f && sy < .68f)
-      labels.add(new ProcessLabel(sx, sy, text, color));
   }
 
   @SubscribeEvent

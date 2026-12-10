@@ -1,0 +1,128 @@
+package dev.cybernetics2077.net;
+
+import net.minecraft.nbt.*;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Chair-supplied virtual deck. It never installs items or enables physical cyberware in the Net.
+ */
+public final class NetDeck {
+  public static final int RAM = 8, QUEUE = 3;
+  private static final int[] COST = {0, 1, 2}, UPLOAD = {6, 8, 12};
+  private static final String[] NAME = {"Inspect", "Link / Sever", "Anchor"},
+      ICON = {"inspect", "link", "anchor"},
+      SUMMARY =
+          {
+            "Read the process's signed data",
+            "Connect a route or sever an exposed thread",
+            "Preserve a process for 8 seconds"
+          };
+
+  public static void reset(ServerPlayer p) {
+    var s = NetRuntime.data(p);
+    s.putFloat("netRam", RAM);
+    s.putLong("netRamClock", p.level().getGameTime());
+    s.remove("netUploads");
+    s.putLong("netUploadReady", 0);
+  }
+
+  public static boolean available(ServerPlayer p) {
+    return NetRuntime.active(p)
+        && NetRuntime.inNet(p)
+        && NetEncounter.inside(p)
+        && !NetRuntime.data(p).getBoolean("done")
+        && !NetRuntime.breaching(p)
+        && p.isAlive()
+        && p.containerMenu == p.inventoryMenu;
+  }
+
+  public static boolean enqueue(ServerPlayer p, int tool) {
+    if (tool < 0 || tool > 2 || !available(p)) return false;
+    var s = NetRuntime.data(p);
+    long now = p.level().getGameTime();
+    if (now < s.getLong("netUploadReady")) return false;
+    int target = NetEncounter.targeted(p);
+    if (target < 0 || !NetEncounter.reachable(p, target)) return false;
+    var queue = s.getList("netUploads", Tag.TAG_COMPOUND);
+    if (queue.size() >= QUEUE
+        || s.getFloat("netRam") < COST[tool]
+        || tool == 2 && now < s.getLong("anchorReady")) return false;
+    for (var raw : queue) {
+      var q = (CompoundTag) raw;
+      if (q.getInt("kind") == tool && q.getInt("target") == target) return false;
+      if (tool == 2 && q.getInt("kind") == 2) return false;
+    }
+    long start =
+        queue.isEmpty()
+            ? now
+            : Math.max(now, queue.getCompound(queue.size() - 1).getLong("finish"));
+    var q = new CompoundTag();
+    q.putInt("kind", tool);
+    q.putInt("target", target);
+    q.putLong("start", start);
+    q.putLong("finish", start + UPLOAD[tool]);
+    q.putInt("cost", COST[tool]);
+    q.putString("icon", ICON[tool]);
+    q.putString("texture", "textures/gui/net/" + ICON[tool] + ".png");
+    queue.add(q);
+    s.put("netUploads", queue);
+    s.putFloat("netRam", s.getFloat("netRam") - COST[tool]);
+    s.putLong("netUploadReady", now + 4);
+    NetNetwork.send(p);
+    return true;
+  }
+
+  public static void tick(ServerPlayer p) {
+    var s = NetRuntime.data(p);
+    long now = p.level().getGameTime();
+    long delta = Math.clamp(now - s.getLong("netRamClock"), 0, 20);
+    s.putLong("netRamClock", now);
+    s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + delta * .1f));
+    var queue = s.getList("netUploads", Tag.TAG_COMPOUND);
+    if (queue.isEmpty()) return;
+    if (!available(p)) {
+      s.remove("netUploads");
+      return;
+    }
+    var q = queue.getCompound(0);
+    if (now < q.getLong("finish")) return;
+    queue.remove(0);
+    s.put("netUploads", queue);
+    int target = q.getInt("target"), tool = q.getInt("kind");
+    if (NetEncounter.reachable(p, target)) NetEncounter.interact(p, tool, target);
+    else {
+      s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
+      s.putString("info", "UPLOAD INTERRUPTED // Process out of range.");
+    }
+    NetNetwork.send(p);
+  }
+
+  public static CompoundTag snapshot(ServerPlayer p) {
+    var s = NetRuntime.data(p);
+    var t = new CompoundTag();
+    t.putBoolean("deck", true);
+    t.putFloat("ram", s.contains("netRam") ? s.getFloat("netRam") : RAM);
+    t.putInt("ramMax", RAM);
+    t.putInt("queueLimit", QUEUE);
+    var programs = new ListTag();
+    for (int i = 0; i < 3; i++) {
+      var q = new CompoundTag();
+      q.putInt("kind", i);
+      q.putBoolean("net", true);
+      q.putString("name", NAME[i]);
+      q.putInt("cost", COST[i]);
+      q.putInt("uploadTicks", UPLOAD[i]);
+      q.putString("category", "NET TOOL");
+      q.putString("texture", "textures/gui/net/" + ICON[i] + ".png");
+      q.putString("summary", SUMMARY[i]);
+      q.putLong("readyAt", i == 2 ? s.getLong("anchorReady") : 0);
+      if (s.getBoolean("done")) q.putString("blocked", "ARCHITECTURE SECURED");
+      programs.add(q);
+    }
+    t.put("programs", programs);
+    t.put("uploads", s.getList("netUploads", Tag.TAG_COMPOUND).copy());
+    return t;
+  }
+
+  private NetDeck() {}
+}

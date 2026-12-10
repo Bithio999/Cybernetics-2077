@@ -13,30 +13,34 @@ The avatar enters with **no physical items and no functioning cyberware**. Your 
 ## Cross the Blackwall
 
 1. Connect at the chair and use the ingress terminal in front of the wall.
-2. With **Street Cred 30**, start the **6-second authentication**. There are no relay or cyberdeck requirements.
+2. With **Street Cred 50**, start the **6-second authentication**. There are no relay or cyberdeck requirements.
 3. During the following **30 seconds**, face the middle of the wall and press **Use**.
 4. Your avatar touches the membrane and crosses during a **4-second transition**.
 
-![Approaching the Blackwall](../images/blackwall-approach.png)
+![The Blackwall under pressure](../images/net-0.37.0/blackwall-pressure-2.png)
 
-![Touching the membrane](../images/blackwall-contact.png)
+![Scanning a process](../images/net-0.37.0/net-scanner-inspect.png)
 
 ## Beyond the wall
 
 Each connection reaches a private encounter with **PALINODE, MERCATOR or VORAX**. Uncharted Signal favors personalities you have not discovered; discovered signals can be selected at the chair.
 
-Everyone receives the same tools:
+The chair supplies **scanning and a virtual cyberdeck**. Hold **V** to scan a process, scroll to a quickhack and left-click to upload. This interface is separate from your physical implants.
 
-| Select | Tool | Purpose |
-| --- | --- | --- |
-| 1 | Inspect | Read a process's verified data |
-| 2 | Link / Sever | Connect records or cut an exposed prediction |
-| 3 | Anchor | Preserve a process for 8 seconds; 12-second recharge |
+| Quickhack | RAM | Upload | Effect |
+| --- | --- | --- | --- |
+| Inspect | 0 | 0.3 s | Read a process's verified data |
+| Link / Sever | 1 | 0.4 s | Connect records or cut an exposed prediction |
+| Anchor | 2 | 0.6 s | Preserve a process for 8 seconds; 12-second recharge |
 
-Aim at a floating process node within **28 blocks** and click to use the selected tool. The mouse wheel also cycles between the three tools. The encounter HUD separates AI speech from verified inspection data.
+The deck holds **8 RAM**, regenerates **2 RAM per second**, and queues up to **three uploads**. Aim within **28 blocks**. Pending uploads appear above their process; leaving range interrupts the upload and refunds its RAM. The scanner separates AI transmissions from verified process records. Inspect does not automatically trust a broker's spoken claims.
+
+The normal HUD shows integrity and your objective. Detailed records, RAM and tools appear while you hold the scanner.
 
 Your avatar has **100 integrity**. Mistakes, hostile predictions and falling cost integrity. At zero integrity, you disconnect with 10 seconds of Weakness and Slowness; your saved physical health and inventory return. Encounters have a **6-minute link limit**.
 
 Complete the encounter to secure its component, then return through the exit or uplink. The component appears in your physical inventory after returning. [Encounter guide](rogue-ai-encounters.md).
 
-Use **K** to open the uplink; the default is **Alt+K with TaCZ**. Disconnect is always available. You cannot mine, build or use physical weapons in the Net.
+Use **K** to open the uplink, including with TaCZ installed. Disconnect is always available. You cannot mine, build or use physical weapons in the Net.
+
+[Watch the native wall motion](../media/blackwall-motion-0.37.0.mp4).

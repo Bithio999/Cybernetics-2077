@@ -54,13 +54,7 @@ public final class NetClient {
     if (!inside() || mc.player == null) return false;
     var p = mc.player;
     if (locked(p)) return true;
-    if (state.getBoolean("arena")) {
-      if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
-          && mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof NetNodeBlock)
-        return false;
-      send(40 + Math.clamp(p.getInventory().selected, 0, 2));
-      return true;
-    }
+    if (state.getBoolean("arena")) return false;
     if (Math.abs(p.getZ() - 128) > 3
         || Math.abs(p.getX()) > 5
         || Math.abs(p.getY() - 97) > 2
@@ -73,22 +67,6 @@ public final class NetClient {
 
   public static void send(int action) {
     PacketDistributor.sendToServer(new NetNetwork.Command(action));
-  }
-
-  @SubscribeEvent
-  public static void scroll(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) {
-    var mc = Minecraft.getInstance();
-    if (!inside()
-        || mc.player == null
-        || mc.screen != null
-        || !state.getBoolean("arena")
-        || e.getScrollDeltaY() == 0) return;
-    mc.player.getInventory().selected =
-        Math.floorMod(
-            Math.clamp(mc.player.getInventory().selected, 0, 2)
-                + (e.getScrollDeltaY() < 0 ? 1 : -1),
-            3);
-    e.setCanceled(true);
   }
 
   @SubscribeEvent
@@ -132,16 +110,17 @@ public final class NetClient {
     dev.cybernetics2077.client.ui.NetHud.render(g, state);
     if (state.getLong("breachEnd") > t) {
       float p = Math.clamp((t + partial - state.getLong("breachStart")) / 120f, 0, 1);
-      String text = "BLACKWALL // HANDSHAKE  " + (int) (100 * p) + "%";
-      g.fill(w / 2 - 102, h / 2 + 36, w / 2 + 102, h / 2 + 59, 0xdd08080f);
-      g.drawString(mc.font, text, (w - mc.font.width(text)) / 2, h / 2 + 42, 0xfff4a3c3, false);
-      g.fill(w / 2 - 96, h / 2 + 55, w / 2 - 96 + (int) (192 * p), h / 2 + 57, 0xffdd567f);
+      dev.cybernetics2077.client.ui.NetHud.prompt(
+          g, "NEURAL AUTHENTICATION // " + (int) (100 * p) + "%", p);
     }
     if (state.getLong("window") > t
         && Math.abs(mc.player.getZ() - 128) < 4
         && state.getLong("crossEnd") <= t) {
-      String text = "[USE] TOUCH THE BLACKWALL";
-      g.drawString(mc.font, text, (w - mc.font.width(text)) / 2, h / 2 + 29, 0xffe0b5ca, false);
+      dev.cybernetics2077.client.ui.NetHud.prompt(
+          g,
+          mc.options.keyUse.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT)
+              + " // TOUCH THE MEMBRANE",
+          -1);
     }
     if (state.getLong("crossEnd") > t) {
       float q = Math.clamp((t + partial - state.getLong("crossStart")) / 80f, 0, 1);

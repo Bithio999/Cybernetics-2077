@@ -60,6 +60,19 @@ public final class BlackwallClientReview {
     NetEncounter.interact(p, tool, node);
   }
 
+  private static void aim(ServerPlayer p, int i) {
+    var v = NetEncounter.node(p, i);
+    p.teleportTo(p.serverLevel(), v.x, 97, v.z - 5, Set.of(), 0, 0);
+    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v);
+    NetNetwork.send(p);
+  }
+
+  private static void select(int i) throws Exception {
+    var f = dev.cybernetics2077.client.ui.ScannerClient.class.getDeclaredField("selectedProgram");
+    f.setAccessible(true);
+    f.setInt(null, i);
+  }
+
   private static void stage(ServerPlayer p, ForbiddenKind kind) {
     var s = NetRuntime.data(p);
     s.putInt("kind", kind.ordinal());
@@ -106,9 +119,16 @@ public final class BlackwallClientReview {
           });
     if (time == 1) {
       Files.createDirectories(out);
+      Files.createDirectories(out.resolve("wall-frames"));
       mc.options.setCameraType(CameraType.FIRST_PERSON);
       mc.options.fov().set(70);
       mc.options.hideGui = false;
+      check(
+          dev.cybernetics2077.client.ui.CyberKeys.create(
+                      "review_default", org.lwjgl.glfw.GLFW.GLFW_KEY_V)
+                  .getKeyModifier()
+              == net.neoforged.neoforge.client.settings.KeyModifier.NONE,
+          "TaCZ changed default modifier");
       mc.setScreen(null);
       server(
           p -> {
@@ -167,12 +187,27 @@ public final class BlackwallClientReview {
             NetRuntime.data(p).putInt("kind", 0);
           });
     }
+    if (time >= 115 && time < 215)
+      shot(out.resolve("wall-frames"), String.format(java.util.Locale.ROOT, "%04d", time - 115));
+    if (time == 90) server(p -> p.teleportTo(p.serverLevel(), .5, 97, 70.5, Set.of(), 0, -10));
     if (time == 100) {
       check(dev.cybernetics2077.client.net.NetClient.inside(), "Client dimension missing");
       check(dev.cybernetics2077.client.net.NetClient.ambiencePlaying(), "Net ambience absent");
       shot(out, "blackwall-ingress");
-      server(p -> NetRuntime.command(p, 3));
+      server(
+          p -> {
+            p.teleportTo(p.serverLevel(), .5, 97, 113.5, Set.of(), 0, 0);
+            NetRuntime.command(p, 3);
+          });
     }
+    if (time == 110)
+      server(
+          p -> {
+            p.teleportTo(p.serverLevel(), .5, 97, 112, Set.of(), 0, -20);
+          });
+    if (time == 130) shot(out, "blackwall-pressure-1");
+    if (time == 170) shot(out, "blackwall-pressure-2");
+    if (time == 210) shot(out, "blackwall-pressure-3");
     if (time == 145) shot(out, "blackwall-authentication");
     if (time == 235)
       server(
@@ -195,18 +230,64 @@ public final class BlackwallClientReview {
             view(p);
           });
     }
+    if (time == 335)
+      server(
+          p ->
+              p.teleportTo(
+                  p.serverLevel(),
+                  NetRuntime.data(p).getInt("arenaX") + .5,
+                  97,
+                  237,
+                  Set.of(),
+                  0,
+                  -22));
     if (time == 350) shot(out, "palinode-archive");
     if (time == 355)
       server(
           p -> {
-            var s = NetRuntime.data(p);
-            int[] order = s.getIntArray("order");
-            tool(p, 0, order[0]);
-            tool(p, 2, order[0]);
-            view(p);
+            int source = NetRuntime.data(p).getIntArray("order")[0];
+            aim(p, source);
           });
-    if (time == 375) shot(out, "palinode-source-anchored");
-    if (time == 380)
+    if (time == 360) dev.cybernetics2077.client.ui.ScannerClient.KEY.setDown(true);
+    if (time == 382) dev.cybernetics2077.client.ui.ScannerClient.quickhack();
+    if (time == 396)
+      server(
+          p ->
+              check(
+                  NetRuntime.data(p).getInt("inspected")
+                      == NetRuntime.data(p).getIntArray("order")[0],
+                  "Scanner Inspect upload failed"));
+    if (time == 400) shot(out, "net-scanner-inspect");
+    if (time == 404) {
+      select(2);
+      dev.cybernetics2077.client.ui.ScannerClient.quickhack();
+    }
+    if (time == 409) shot(out, "net-anchor-upload");
+    if (time == 420)
+      server(
+          p ->
+              check(
+                  NetRuntime.data(p).getLong("anchorUntil") > p.level().getGameTime(),
+                  "Scanner Anchor upload failed"));
+    if (time == 425)
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            p.teleportTo(p.serverLevel(), s.getInt("arenaX") + .5, 97, 241, Set.of(), 0, 0);
+            p.lookAt(
+                net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                NetEncounter.node(p, s.getIntArray("order")[1]));
+          });
+    if (time == 438) {
+      select(1);
+      dev.cybernetics2077.client.ui.ScannerClient.quickhack();
+    }
+    if (time == 452) {
+      shot(out, "net-linked-process");
+      server(p -> check(NetRuntime.data(p).getInt("route") == 2, "Scanner Link upload failed"));
+    }
+    if (time == 455) dev.cybernetics2077.client.ui.ScannerClient.KEY.setDown(false);
+    if (time == 460)
       server(
           p -> {
             var s = NetRuntime.data(p);
@@ -222,7 +303,7 @@ public final class BlackwallClientReview {
                 "PALINODE route/reward failed");
             view(p);
           });
-    if (time == 405) {
+    if (time == 485) {
       shot(out, "palinode-component-secured");
       mc.reloadResourcePacks()
           .whenComplete(
@@ -230,11 +311,11 @@ public final class BlackwallClientReview {
                 if (error != null) failure = error;
               });
     }
-    if (time == 413)
+    if (time == 493)
       check(
           dev.cybernetics2077.client.net.NetClient.ambiencePlaying(),
           "Ambience did not resume after reload");
-    if (time == 415)
+    if (time == 495)
       server(
           p -> {
             stage(p, ForbiddenKind.MERCATOR);
@@ -243,8 +324,19 @@ public final class BlackwallClientReview {
             tool(p, 0, NetRuntime.data(p).getInt("goodNode"));
             view(p);
           });
-    if (time == 445) shot(out, "mercator-signed-ledger");
-    if (time == 450)
+    if (time == 510)
+      server(
+          p ->
+              p.teleportTo(
+                  p.serverLevel(),
+                  NetRuntime.data(p).getInt("arenaX") + .5,
+                  97,
+                  237,
+                  Set.of(),
+                  0,
+                  -22));
+    if (time == 525) shot(out, "mercator-signed-ledger");
+    if (time == 530)
       server(
           p -> {
             stage(p, ForbiddenKind.VORAX);
@@ -255,14 +347,14 @@ public final class BlackwallClientReview {
             NetEncounter.interact(p, 2, 0);
             s.putLong("attackAt", p.level().getGameTime() + 1);
           });
-    if (time == 459)
+    if (time == 539)
       server(
           p -> {
             var s = NetRuntime.data(p);
             p.teleportTo(p.serverLevel(), s.getInt("arenaX") + 8, 97, 219, Set.of(), 0, 16);
           });
-    if (time == 475) shot(out, "vorax-prediction");
-    if (time == 510)
+    if (time == 555) shot(out, "vorax-prediction");
+    if (time == 590)
       server(
           p -> {
             check(
@@ -270,8 +362,19 @@ public final class BlackwallClientReview {
                 "Frozen prediction did not expose");
             view(p);
           });
-    if (time == 520) shot(out, "vorax-exposed-thread");
-    if (time == 530)
+    if (time == 590)
+      server(
+          p ->
+              p.teleportTo(
+                  p.serverLevel(),
+                  NetRuntime.data(p).getInt("arenaX") + .5,
+                  97,
+                  237,
+                  Set.of(),
+                  0,
+                  -22));
+    if (time == 600) shot(out, "vorax-exposed-thread");
+    if (time == 610)
       server(
           p -> {
             NetRuntime.finish(p, "REVIEW RETURN");
@@ -298,24 +401,24 @@ public final class BlackwallClientReview {
                 b -> b.writeVarInt(doc));
             ((RipperdocMenu) p.containerMenu).clickMenuButton(p, 12);
           });
-    if (time == 565) shot(out, "forbidden-fabrication");
-    if (time == 575)
+    if (time == 645) shot(out, "forbidden-fabrication");
+    if (time == 655)
       server(
           p -> {
             check(
                 ((RipperdocMenu) p.containerMenu).clickMenuButton(p, 4000),
                 "Native fabrication failed");
           });
-    if (time == 595) shot(out, "forbidden-fabricated");
-    if (time == 610) {
+    if (time == 675) shot(out, "forbidden-fabricated");
+    if (time == 690) {
       mc.setScreen(null);
       server(p -> p.closeContainer());
     }
-    if (time == 625) {
+    if (time == 705) {
       check(!dev.cybernetics2077.client.net.NetClient.inside(), "Client failed return");
       check(
           dev.cybernetics2077.client.net.NetScene.lastVertices > 32000
-              && dev.cybernetics2077.client.net.NetScene.lastVertices < 55000,
+              && dev.cybernetics2077.client.net.NetScene.lastVertices < 100000,
           "Static mesh budget leaked across reload");
       Files.writeString(
           out.resolve("passed.txt"),

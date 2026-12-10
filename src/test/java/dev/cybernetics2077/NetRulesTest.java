@@ -8,13 +8,14 @@ import org.junit.jupiter.api.Test;
 class NetRulesTest {
   @Test
   void routeConnectsEveryObjectiveAndHasVoidOutsideItsFootprint() {
-    for (int z = -12; z <= 280; z++) assertTrue(NetRules.platform(0, z));
-    for (int i = 0; i < 3; i++)
-      for (int x = Math.min(0, NetRules.RELAY_X[i]); x <= Math.max(0, NetRules.RELAY_X[i]); x++)
-        assertTrue(NetRules.platform(x, NetRules.RELAY_Z[i]));
-    assertTrue(NetRules.platform(-32, 240));
-    assertTrue(NetRules.platform(32, 240));
-    assertTrue(NetRules.platform(0, 268));
+    for (int z = 64; z <= 144; z++) assertTrue(NetRules.platform(0, z));
+    assertTrue(NetRules.platform(-44, 110));
+    assertTrue(NetRules.platform(44, 110));
+    assertFalse(NetRules.platform(0, 0));
+    assertFalse(NetRules.platform(-24, 24));
+    assertFalse(NetRules.platform(0, 268));
+    assertTrue(NetRules.platform(704, 240));
+    assertFalse(NetRules.platform(764, 240));
     assertFalse(NetRules.platform(500, 500));
     assertFalse(NetRules.platform(30000000, 30000000));
     assertFalse(NetRules.platform(0, -100));

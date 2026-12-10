@@ -103,12 +103,12 @@ public final class NetAccessScreen extends net.minecraft.client.gui.screens.Scre
                     ? "Built-in netrunning hardware online"
                     : "Craft this terminal into a Netrunning Chair",
                 "Inventory secured; protect your body",
-                "Shared tools. All cyberware inactive."
+                "Virtual scanner/deck. Physical implants offline."
               }
               : breach
                   ? new String[] {
                     "Chair interface / no personal cyberdeck needed",
-                    "Street Cred " + s.getInt("cred") + " / 30 required",
+                    "Street Cred " + s.getInt("cred") + " / 50 required",
                     "6-second handshake / 30 seconds to touch"
                   }
                   : new String[] {
@@ -139,7 +139,7 @@ public final class NetAccessScreen extends net.minecraft.client.gui.screens.Scre
       connect.active =
           terminal
               ? s.getBoolean("chair")
-              : !breach || s.getInt("cred") >= 30 && s.getLong("breachEnd") <= s.getLong("time");
+              : !breach || s.getInt("cred") >= 50 && s.getLong("breachEnd") <= s.getLong("time");
     } finally {
       CyberBatch.flush(g);
       g.pose().popPose();

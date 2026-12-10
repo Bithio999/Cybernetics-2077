@@ -124,6 +124,7 @@ public final class NetRuntime {
         }) t.putLong(key, s.getLong(key));
     for (String key : new String[] {"speech", "info", "verified", "screen"})
       t.putString(key, s.getString(key));
+    t.put("deck", NetDeck.snapshot(p));
     t.putIntArray("order", s.getIntArray("order"));
     t.putDouble("aimX", s.getDouble("aimX"));
     t.putDouble("aimZ", s.getDouble("aimZ"));
@@ -184,6 +185,7 @@ public final class NetRuntime {
     s.putBoolean("recovered", false);
     s.putFloat("integrity", 100);
     s.putInt("pendingComponents", 0);
+    NetDeck.reset(p);
     s.putLong("connected", netLevel.getGameTime());
     for (String key :
         new String[] {"crossStart", "crossEnd", "breachStart", "breachEnd", "window", "toolReady"})
@@ -238,6 +240,7 @@ public final class NetRuntime {
     combat.pendingHit = false;
     combat.charge = -1;
     combat.lunge = null;
+    NetScenery.prepare(netLevel);
     NetProjection.detach(p);
     p.teleportTo(netLevel, .5, 97, 113.5, Set.of(), 0, 0);
     p.setDeltaMovement(Vec3.ZERO);
@@ -432,7 +435,7 @@ public final class NetRuntime {
       return;
     }
     if (action >= 40 && action <= 42) {
-      NetEncounter.tool(p, action - 40);
+      NetDeck.enqueue(p, action - 40);
       return;
     }
     if (action == 20) {
@@ -443,9 +446,9 @@ public final class NetRuntime {
       long n = p.level().getGameTime();
       if (NetEncounter.inside(p)
           || p.distanceToSqr(.5, 97, 116.5) > 36
-          || cred(p) < 30
+          || cred(p) < 50
           || s.getLong("breachEnd") > n) {
-        message(p, "Authenticate at the ingress terminal. Street Cred 30 required.");
+        message(p, "Authenticate at the ingress terminal. Street Cred 50 required.");
         return;
       }
       s.putLong("breachStart", n);
@@ -552,7 +555,10 @@ public final class NetRuntime {
           damage(p, 10);
         }
       }
-      if (active(p)) NetEncounter.tick(p);
+      if (active(p)) {
+        NetDeck.tick(p);
+        NetEncounter.tick(p);
+      }
     } else {
       if (p.getY() < 80 || Math.abs(p.getX()) > 150 || p.getZ() < -65 || p.getZ() > 315) {
         p.teleportTo(p.serverLevel(), .5, 97, 113.5, Set.of(), 0, 0);

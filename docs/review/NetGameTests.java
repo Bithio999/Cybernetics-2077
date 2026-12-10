@@ -206,10 +206,10 @@ public final class NetGameTests {
       p.setPos(.5, 97, 100);
       NetRuntime.command(p, 3);
       p.setPos(.5, 97, 113.5);
-      p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT).setStreetCred(29);
+      p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT).setStreetCred(49);
       NetRuntime.command(p, 3);
       h.assertTrue(s.getLong("breachEnd") == 0, "Low cred accepted");
-      p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT).setStreetCred(30);
+      p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT).setStreetCred(50);
       NetRuntime.command(p, 3);
       long end = s.getLong("breachEnd");
       NetRuntime.command(p, 3);
@@ -542,6 +542,151 @@ public final class NetGameTests {
               && s.getLong("exposedUntil") == 0
               && !s.getBoolean("pinnedAttack"),
           "Old encounter state leaked into fresh link");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  static void aim(ServerPlayer p, int node) {
+    var v = NetEncounter.node(p, node);
+    p.setPos(v.x, 97, v.z - 5);
+    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v);
+  }
+
+  @GameTest(template = "empty", batch = "netVirtualDeck", timeoutTicks = 100)
+  public static void virtualDeckUploadsInspectAndAnchorWithoutEnablingPhysicalEquipment(
+      GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.PALINODE);
+    var s = NetRuntime.data(p);
+    int source = s.getIntArray("order")[0];
+    aim(p, source);
+    h.assertTrue(NetDeck.enqueue(p, 0), "Inspect could not queue");
+    h.assertTrue(s.getInt("inspected") == -1, "Upload executed before its duration");
+    h.runAfterDelay(
+        7,
+        () -> {
+          NetDeck.tick(p);
+          h.assertTrue(
+              s.getInt("inspected") == source && !s.getString("verified").isEmpty(),
+              "Inspect upload did not resolve");
+          s.putLong("netUploadReady", 0);
+          h.assertTrue(
+              NetDeck.enqueue(p, 2) && s.getFloat("netRam") == 6, "Anchor did not reserve two RAM");
+          h.runAfterDelay(
+              13,
+              () -> {
+                try {
+                  NetDeck.tick(p);
+                  h.assertTrue(
+                      s.getInt("anchorNode") == source
+                          && s.getLong("anchorUntil") > p.level().getGameTime(),
+                      "Anchor upload did not resolve");
+                  h.assertTrue(
+                      CyberwareRuntime.deck(p).isEmpty()
+                          && p.getInventory().isEmpty()
+                          && NetDeck.snapshot(p).getList("programs", 10).size() == 3,
+                      "Virtual deck enabled physical items");
+                } finally {
+                  cleanup(p);
+                }
+                h.succeed();
+              });
+        });
+  }
+
+  @GameTest(template = "empty", batch = "netVirtualQueue")
+  public static void virtualDeckEnforcesRangeRamDebounceAndThreeQueuedUploads(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    try {
+      var s = NetRuntime.data(p);
+      h.assertTrue(!NetDeck.enqueue(p, 99), "Invalid program accepted");
+      aim(p, 0);
+      s.putFloat("netRam", 0);
+      h.assertTrue(!NetDeck.enqueue(p, 1) && NetDeck.enqueue(p, 0), "RAM gate/free Inspect wrong");
+      h.assertTrue(!NetDeck.enqueue(p, 1), "Upload debounce bypassed");
+      for (int i = 1; i < 3; i++) {
+        s.putLong("netUploadReady", 0);
+        aim(p, i);
+        h.assertTrue(NetDeck.enqueue(p, 0), "Queue slot rejected");
+      }
+      s.putLong("netUploadReady", 0);
+      aim(p, 3);
+      h.assertTrue(
+          !NetDeck.enqueue(p, 0) && s.getList("netUploads", 10).size() == 3, "Queue cap bypassed");
+      s.remove("netUploads");
+      p.setPos(s.getInt("arenaX") + 70, 97, 240);
+      h.assertTrue(!NetDeck.enqueue(p, 0), "Remote upload accepted");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netVirtualInterrupt", timeoutTicks = 60)
+  public static void interruptedUploadRefundsReservedRamAndCannotAffectRemoteProcesses(
+      GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    var s = NetRuntime.data(p);
+    aim(p, 0);
+    NetDeck.enqueue(p, 1);
+    p.setPos(s.getInt("arenaX") + 40, 97, 240);
+    h.runAfterDelay(
+        9,
+        () -> {
+          try {
+            NetDeck.tick(p);
+            h.assertTrue(
+                s.getInt("sourceNode") == -1
+                    && s.getFloat("netRam") == 8
+                    && s.getList("netUploads", 10).isEmpty(),
+                "Interrupted upload affected process/lost reservation");
+          } finally {
+            cleanup(p);
+          }
+          h.succeed();
+        });
+  }
+
+  @GameTest(template = "empty", batch = "netScenery")
+  public static void obsoleteRelaysAreRemovedFromExistingChunksAndUnrelatedBlocksArePreserved(
+      GameTestHelper h) {
+    var l = h.getLevel().getServer().getLevel(NetContent.NET);
+    var relay = new BlockPos(-24, 97, 24);
+    l.setBlock(relay, NetContent.RELAY.get().defaultBlockState(), 3);
+    l.setBlock(relay.below(), Blocks.BLACK_CONCRETE.defaultBlockState(), 3);
+    var chest = relay.offset(1, 0, 0);
+    l.setBlock(chest, Blocks.CHEST.defaultBlockState(), 3);
+    NetScenery.migrate(l, new net.minecraft.world.level.ChunkPos(relay));
+    h.assertTrue(
+        l.getBlockState(relay).isAir()
+            && l.getBlockState(relay.below()).isAir()
+            && l.getBlockState(chest).is(Blocks.CHEST),
+        "Scenery migration left obsolete apparatus or removed unrelated data");
+    h.assertTrue(
+        NetChunkGenerator.at(0, 97, 116).is(NetContent.TERMINAL.get())
+            && NetChunkGenerator.at(-24, 97, 24).isAir()
+            && NetChunkGenerator.at(0, 97, 268).isAir(),
+        "Generator still emits obsolete nodes");
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netVirtualCover")
+  public static void virtualUploadsCannotSelectAProcessThroughSolidCover(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    try {
+      aim(p, 0);
+      var node = NetEncounter.node(p, 0);
+      var cover = BlockPos.containing(node.x, 98, node.z - 2);
+      p.serverLevel().setBlock(cover, Blocks.STONE.defaultBlockState(), 3);
+      h.assertTrue(
+          !NetDeck.enqueue(p, 0) && NetRuntime.data(p).getList("netUploads", 10).isEmpty(),
+          "Upload passed through solid cover");
+      p.serverLevel().setBlock(cover, Blocks.AIR.defaultBlockState(), 3);
     } finally {
       cleanup(p);
     }

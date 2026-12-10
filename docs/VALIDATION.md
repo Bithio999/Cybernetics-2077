@@ -1,5 +1,11 @@
 # Validation
 
+## Net scanner and Blackwall motion (NeoForge 0.37.0)
+
+**145 JVM tests, 283 standalone GameTests, 309 GameTests with TaCZ/Tweaks, and native client review pass.** Covers the Street Cred 50 gate, loaded-world scenery cleanup, virtual RAM and uploads, queue/range/cover guards, refunds and continued physical-equipment isolation. Native review exercises all three programs through the existing scanner network path, distinct AI models, the quiet exploration HUD, pillar detail, membrane pressure motion, resource reload, original inventory return and fabrication. TaCZ is loaded during the final native review and default key modifiers are checked.
+
+[Implementation](development/NET-SCANNER-0.37.0.md) · [Results](review/results/net-scanner-0.37.0.json) · [Native captures and motion clip](PREVIEWS.md#net-scanner-and-blackwall-motion-0370). The silent clip contains 100 native 854×480 frames at 20 fps; it is not a hardware performance benchmark. Strict wiki and production package checks pass. Forge remains **0.20.0**, unchanged.
+
 ## The Net and Forbidden Cyberware (NeoForge 0.36.0)
 
 **145 JVM tests, 278 standalone GameTests and 304 GameTests with TaCZ/TaCZ Tweaks pass.** New regressions cover physical inventory/stat escrow and recovery, private arenas, all three tool-based AI encounters, fabrication, single-implant installation, damage conservation, echo recursion/armor/bonus handling and prediction cooldown recovery. Native integrated-client review passes gearless entry, authentication/crossing with full integrity, process interfaces and completion, original inventory plus component return, fabrication, ambience and bounded GPU resource rebuild after reload. Strict wiki checks cover **164 pages and 152 icon designs**. Production packaging excludes review fixtures.

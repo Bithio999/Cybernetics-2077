@@ -18,16 +18,7 @@ public final class NetRules {
       return (long) x * x + (long) (z - ARENA) * (z - ARENA) <= 42 * 42;
     }
 
-    if ((long) x * x + (long) z * z <= 34 * 34) return true;
-    if (Math.abs(x) <= 8 && z >= -40 && z <= ARENA + 40) return true;
-    if (Math.abs(x) <= 44 && z >= 104 && z <= 144) return true;
-    int az = z - ARENA;
-    if ((long) x * x + (long) az * az <= 42 * 42) return true;
-    for (int i = 0; i < 3; i++)
-      if (Math.abs(x - RELAY_X[i]) <= 9 && Math.abs(z - RELAY_Z[i]) <= 9
-          || Math.abs(x) <= Math.abs(RELAY_X[i]) && Math.abs(z - RELAY_Z[i]) <= 3) return true;
-    return Math.abs(z - ARENA) <= 3 && Math.abs(x) <= 58
-        || Math.abs(Math.abs(x) - 54) <= 10 && Math.abs(z - ARENA) <= 12;
+    return Math.abs(x) <= 44 && z >= 64 && z <= 144;
   }
 
   public static boolean allowedCrossing(boolean active, long window, long now, double x) {

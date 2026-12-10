@@ -12,7 +12,7 @@ public abstract class ScannerInputMixin {
   @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
   private void cybernetics$attack(CallbackInfoReturnable<Boolean> ci) {
     if (dev.cybernetics2077.client.net.NetClient.inside()) {
-      dev.cybernetics2077.client.net.NetClient.touch();
+      if (ScannerClient.active()) ScannerClient.quickhack();
       ci.setReturnValue(false);
       return;
     }

@@ -32,9 +32,9 @@ public final class NetChunkGenerator extends FlatLevelSource {
     return CODEC;
   }
 
-  public static final int[] SPIRE_X = {-64, 64, -92, 92, -64, 64, -92, 92, -40, 40, -28, 28},
-      SPIRE_Z = {-24, -24, 64, 64, 152, 152, 240, 240, 286, 286, 304, 304},
-      SPIRE_TOP = {112, 112, 123, 123, 134, 134, 116, 116, 118, 118, 138, 138};
+  public static final int[] SPIRE_X = {-38, 38, -38, 38, -32, 32, -32, 32},
+      SPIRE_Z = {78, 78, 110, 110, 220, 220, 266, 266},
+      SPIRE_TOP = {118, 118, 134, 134, 120, 120, 130, 130};
 
   public static BlockState at(int x, int y, int z) {
     int origin = NetRules.arenaOrigin(x);
@@ -55,16 +55,11 @@ public final class NetChunkGenerator extends FlatLevelSource {
 
       return Blocks.BLACK_CONCRETE.defaultBlockState();
     }
-    if (y == 97) {
-      if (x == 0 && (z == -12 || z == 116 || z == 186))
-        return NetContent.TERMINAL.get().defaultBlockState();
-      for (int i = 0; i < 3; i++)
-        if (x == NetRules.RELAY_X[i] && z == NetRules.RELAY_Z[i])
-          return NetContent.RELAY.get().defaultBlockState();
-      if (x == 0 && z == 268) return NetContent.CORE.get().defaultBlockState();
-    }
+    if (origin == 0 && z > 144) return Blocks.AIR.defaultBlockState();
+    if (y == 97 && x == 0 && z == 116) return NetContent.TERMINAL.get().defaultBlockState();
     // Repeated server spires have a solid base and a recessed luminous cap.
     for (int i = 0; i < SPIRE_X.length; i++) {
+      if ((origin == 0) != (SPIRE_Z[i] < 196)) continue;
       int dx = Math.abs(x - SPIRE_X[i]), dz = Math.abs(z - SPIRE_Z[i]), top = SPIRE_TOP[i];
       if (dx <= 5 && dz <= 5 && y <= top) {
         if (y == top && dx <= 3 && dz <= 3) return Blocks.SEA_LANTERN.defaultBlockState();

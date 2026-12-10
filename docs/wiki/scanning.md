@@ -19,3 +19,7 @@ An active [delivery contract](contracts.md) provides navigation even before you 
 [Quickhacks](quickhacks.md) · [Controls](controls.md)
 
 [Ultimate programs](quickhacks.md#ultimate-programs) display their cooldown or blocking reason, such as **No Explosive**, beside the program. Keep line of sight throughout an Ultimate upload.
+
+## Scanning in the Net
+
+The Netrunning Chair supplies a virtual interface, even without installed optics or a cyberdeck. Hold **V** to scan the rogue AI and its processes. Inspect, Link / Sever and Anchor appear as quickhacks; physical combat programs and implants stay disabled. [Net tools and RAM](the-net.md#beyond-the-wall).

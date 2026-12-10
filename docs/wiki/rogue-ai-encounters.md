@@ -2,6 +2,8 @@
 
 [The Net](the-net.md) · [Forbidden Cyberware](forbidden-cyberware.md)
 
+Hold **V** to select and upload the Net quickhacks.
+
 Complete three objectives to secure a typed component. Components stay secured until you disconnect, then arrive in your physical inventory. Physical combat cannot complete these encounters.
 
 ## PALINODE — the helpful archive
@@ -12,7 +14,7 @@ Restore three fragments. A wrong connection costs **8 integrity**; unanchored me
 
 **Reward:** [PALINODE Component](palinode-component.md), used for the Temporal Echo Regulator.
 
-![PALINODE source preservation](../images/forbidden-0.36.0/palinode-source-anchored.png)
+![PALINODE source preservation](../images/net-0.37.0/palinode-archive.png)
 
 ## MERCATOR — the deceptive broker
 
@@ -24,7 +26,7 @@ Complete three transactions. A siphon costs **15 integrity**; a valid transactio
 
 **Reward:** [MERCATOR Component](mercator-component.md), used for the Distributed Pain Matrix.
 
-![MERCATOR signed ledger](../images/forbidden-0.36.0/mercator-signed-ledger.png)
+![MERCATOR signed ledger](../images/net-0.37.0/mercator-signed-ledger.png)
 
 ## VORAX — the hostile predictor
 
@@ -36,4 +38,4 @@ Standing in a cross or circular prediction costs **18 integrity**. Evading witho
 
 **Reward:** [VORAX Component](vorax-component.md), used for the Predatory Motor Lattice.
 
-![VORAX prediction network](../images/forbidden-0.36.0/vorax-prediction.png)
+![VORAX prediction network](../images/net-0.37.0/vorax-exposed-thread.png)

@@ -24,7 +24,7 @@ With one Sandevistan active, TaCZ firing rate and bullet simulation run at **62.
 
 Basic Kiroshi Optics retain Smart Link locks normally. While aiming a TaCZ gun, Smart Link shows its normal lock indicator. Opening the scanner fades the gun’s ammunition/heat display, interaction hints, crosshair and hit markers with the native HUD; releasing it restores them.
 
-Deployed Mantis Blades and Berserk prevent firing and reloading guns. Scanner controls retain priority while scanning. TaCZ defaults use **Alt** for conflicting cyberware keys; see [controls](controls.md). Existing saved bindings are not reset.
+Deployed Mantis Blades and Berserk prevent firing and reloading guns. Scanner controls retain priority while scanning. Default keys stay the same with TaCZ installed; see [controls](controls.md). Existing saved bindings are not reset.
 
 The full-screen cyberware viewer reports its complete footprint so JEI does not cover the hologram or sockets. Normal inventory, bench and shop overlays remain available.
 

@@ -43,3 +43,9 @@ A mono analysis of the 61-second ambience found approximately 97.6% of measured 
 The finite platform layout, prerequisites, exposure balance, authentication and PALINODE encounter are original Minecraft gameplay. PALINODE is not represented as an existing Cyberpunk character. Its cross/disk attacks capture an aim point before striking, with forty ticks of warning. A separate sentinel responds to repeated breach attempts and cannot unlock PALINODE's archive.
 
 Projection uses the actual player and inventory, with a damage-forwarding physical anchor. It does not clone inventories. Recovery is serialized before dimension travel; interrupted links return to their saved origin, using a collision-free nearby position if the origin is obstructed. An avatar defeat extracts instead of causing ordinary inventory loss. Physical-body damage first extracts, then runs the real player's damage pipeline once.
+
+## Full ambience re-review for 0.37.0
+
+The original 60.98-second uploaded ambience clip was re-extracted at two-second intervals across the full duration and inspected as two contact sheets. Large asymmetric protrusions repeatedly push toward the observer, with a faster pressure rise and slower recoil. Fine red/purple threads stretch around the lobes; smaller ripples and sparse pale highlights move across the same surface. The shape change is spatial, not merely a scrolling texture. Camera motion in parts of the clip is distinguished from the independently changing wall outline.
+
+The revised original shader adds three staggered, localized pressure fronts, uneven secondary lobes, moving folds, filament advection and tension-dependent highlights. A denser central mesh carries the deformation; the distant perimeter stays coarser. A narrow contact response preserves the hand crossing. The clip itself and extracted official-game frames are not bundled. The original generated sound bed remains in use.

@@ -302,15 +302,21 @@ public final class AugmentGameTests {
   @GameTest(template = "empty", timeoutTicks = 60)
   public static void clairvoyantMarksVisibleEnemiesAndRetainsThem(GameTestHelper h) {
     var p = player(h);
+    // Scanner visibility is isolated from other tests' generated walls and combat targets.
+    p.setPos(p.getX(), 280, p.getZ());
     equip(p, CLAIRVOYANT, 5, 0);
-    h.getLevel().getChunk(h.absolutePos(new BlockPos(2, 90, 8)));
-    var zombie = h.spawn(EntityType.ZOMBIE, new BlockPos(2, 90, 8));
+    h.getLevel().getChunk(p.blockPosition().offset(0, 0, 6));
+    var zombie = EntityType.ZOMBIE.create(h.getLevel());
+    zombie.setPos(p.position().add(0, 0, 6));
     zombie.setNoAi(true);
     zombie.setNoGravity(true);
     zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-    var cow = h.spawn(EntityType.COW, new BlockPos(5, 90, 8));
+    h.getLevel().addFreshEntity(zombie);
+    var cow = EntityType.COW.create(h.getLevel());
+    cow.setPos(p.position().add(3, 0, 6));
     cow.setNoAi(true);
     cow.setNoGravity(true);
+    h.getLevel().addFreshEntity(cow);
     h.assertTrue(
         ScannerNetwork.installed(p) && ScannerNetwork.range(p) == 64,
         "Clairvoyant did not enable scanner");

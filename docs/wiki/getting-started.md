@@ -21,7 +21,7 @@ Existing worlds on the **same Minecraft version** are supported. The Forge port 
 2. Visit the **[Afterlife](afterlife.md)** and accept **[First Impressions](contracts.md#first-impressions)** from a fixer’s **Delivery** tab. If no route is available, visit a clinic and return.
 3. Deliver the contract shard to a ripperdoc for **€$1,000 and 5 Street Cred**.
 4. Buy **tier 1 [Basic Kiroshi Optics](kiroshi-optics.md)** for €$1,000. They are guaranteed in stock at Street Cred 0–10.
-5. Use the ripperdoc's **Install** tab to equip them in **Face**. Hold **V** to scan (**Alt+V** by default when TaCZ is installed).
+5. Use the ripperdoc's **Install** tab to equip them in **Face**. Hold **V** to scan.
 
 Supply barrels also contain [Eurodollar Credit Chips](street-cred.md#eddies), worth 100 eddies each.
 

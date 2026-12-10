@@ -48,9 +48,25 @@ public final class ScannerClient {
     }
   }
 
+  private static boolean net() {
+    return dev.cybernetics2077.client.net.NetClient.inside();
+  }
+
+  private static CompoundTag equipment() {
+    return net()
+        ? dev.cybernetics2077.client.net.NetClient.state.getCompound("deck")
+        : dev.cybernetics2077.client.mantis.CyberwareClient.own();
+  }
+
+  private static net.minecraft.resources.ResourceLocation texture(CompoundTag q) {
+    return Cybernetics2077.id(
+        q.contains("texture")
+            ? q.getString("texture")
+            : "textures/item/" + q.getString("icon") + ".png");
+  }
+
   private static net.minecraft.nbt.ListTag displayedPrograms() {
-    var programs =
-        dev.cybernetics2077.client.mantis.CyberwareClient.own().getList("programs", 10).copy();
+    var programs = equipment().getList("programs", 10).copy();
     var mc = Minecraft.getInstance();
     long now = mc.level == null ? 0 : mc.level.getGameTime();
     for (var n : programs) {
@@ -72,7 +88,7 @@ public final class ScannerClient {
   }
 
   public static void quickhack() {
-    var own = dev.cybernetics2077.client.mantis.CyberwareClient.own();
+    var own = equipment();
     var programs = displayedPrograms();
     if (programs.isEmpty()) return;
     selectedProgram = Math.clamp(selectedProgram, 0, programs.size() - 1);
@@ -80,13 +96,15 @@ public final class ScannerClient {
     long now = System.nanoTime();
     if (active()
         && frame.data() > .95
-        && focus >= 0
+        && (net() ? focus <= -100 : focus >= 0)
         && own.getFloat("ram") >= program.getInt("cost")
         && program.getString("blocked").isEmpty()
         && now - lastHack > 180_000_000L) {
       lastHack = now;
-      PacketDistributor.sendToServer(
-          new dev.cybernetics2077.combat.CyberwareNetwork.Hack(focus, program.getInt("kind")));
+      if (net()) dev.cybernetics2077.client.net.NetClient.send(40 + program.getInt("kind"));
+      else
+        PacketDistributor.sendToServer(
+            new dev.cybernetics2077.combat.CyberwareNetwork.Hack(focus, program.getInt("kind")));
     }
   }
 
@@ -117,7 +135,7 @@ public final class ScannerClient {
   }
 
   public static boolean available() {
-    return installed || contract.getInt("stage") == 1;
+    return net() || installed || contract.getInt("stage") == 1;
   }
 
   public static boolean active() {
@@ -148,7 +166,8 @@ public final class ScannerClient {
             && !m.options.hideGui;
     if (down != value) {
       down = value;
-      if (m.player != null) dev.cybernetics2077.client.ui.AugmentClient.action(down ? 10 : 11);
+      if (m.player != null && !net())
+        dev.cybernetics2077.client.ui.AugmentClient.action(down ? 10 : 11);
       motion.setHeld(value, System.nanoTime());
       if (!down) {
         while (m.options.keyAttack.consumeClick()) {}
@@ -176,6 +195,10 @@ public final class ScannerClient {
     }
     held();
     if (!active() || m.level == null) return;
+    if (net()) {
+      netTarget();
+      return;
+    }
     if (m.player.tickCount % 8 == 0) dev.cybernetics2077.client.ui.AugmentClient.action(10);
     if (!installed) {
       focus = -1;
@@ -213,8 +236,7 @@ public final class ScannerClient {
   @SubscribeEvent
   public static void scroll(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) {
     if (active()) {
-      var programs =
-          dev.cybernetics2077.client.mantis.CyberwareClient.own().getList("programs", 10);
+      var programs = equipment().getList("programs", 10);
       if (!programs.isEmpty())
         selectedProgram =
             Math.floorMod(selectedProgram + (e.getScrollDeltaY() < 0 ? 1 : -1), programs.size());
@@ -309,17 +331,18 @@ public final class ScannerClient {
         17,
         RED);
     edge(chrome, f);
-    var equipment = dev.cybernetics2077.client.mantis.CyberwareClient.own();
+    var equipment = equipment();
     boolean deck = equipment.getBoolean("deck"),
         chip = !equipment.getList("programs", 10).isEmpty();
     // Contract shards provide navigation, never optical/deck functions.
-    deck &= installed;
-    chip &= installed;
+    deck &= installed || net();
+    chip &= installed || net();
     resource(root.fade(f.resource()), f, equipment, deck);
     hacks(root, f, equipment, deck, chip);
-    if (installed) data(root.fade(f.data()), f, entity);
+    if (net()) netData(root.fade(f.data()), f);
+    else if (installed) data(root.fade(f.data()), f, entity);
     else navigationOnly(root.fade(f.data()));
-    navigation(root.fade(f.data()));
+    if (!net()) navigation(root.fade(f.data()));
     var controls = root.fade(f.layer(550, 180));
     controls.right(
         "RELEASE "
@@ -340,7 +363,16 @@ public final class ScannerClient {
     }
     float ram = equipment.getFloat("ram");
     int max = Math.max(1, equipment.getInt("ramMax"));
-    c.glowText(String.format(Locale.ROOT, "CYBERDECK RAM: %.1f / %d", ram, max), 719, 108, 23, RED);
+    c.glowText(
+        String.format(
+            Locale.ROOT,
+            net() ? "NET INTERFACE RAM: %.1f / %d" : "CYBERDECK RAM: %.1f / %d",
+            ram,
+            max),
+        719,
+        108,
+        23,
+        RED);
     c.glowLine(693, 151, 1257, 151, 1, 0xcfe72c38);
     c.tracked("NEURAL RESERVE", 696, 146, 7, 0x99a52a30, 1);
     for (int k = 0; k < max; k++) {
@@ -392,7 +424,9 @@ public final class ScannerClient {
       if (selected) c.halo(path, poor ? RED : CYAN);
       c.shape(path, selected ? 0xf2123c4f : 0xe30b1723, tint);
       if (selected) c.rect(x + 5, y + 8, 3, 39, tint);
-      String name = q.getString("name").toUpperCase(Locale.ROOT) + " / T" + q.getInt("tier");
+      String name =
+          q.getString("name").toUpperCase(Locale.ROOT)
+              + (q.getBoolean("net") ? "" : " / T" + q.getInt("tier"));
       c.text(c.fit(name, 255, 20, true), x + 23, y + 8, 20, tint);
       String status =
           !q.getString("blocked").isEmpty()
@@ -401,13 +435,7 @@ public final class ScannerClient {
       c.text(status + " / " + q.getString("category"), x + 23, y + 37, 12, tint);
       float iconX = x + w - 49;
       c.stroke(Geometry.panel(iconX, y + 5, 44, 47, 4), .75f, tint);
-      c.image(
-          Cybernetics2077.id("textures/item/" + q.getString("icon") + ".png"),
-          iconX + 5,
-          y + 11,
-          34,
-          34,
-          0xffffffff);
+      c.image(texture(q), iconX + 5, y + 11, 34, 34, 0xffffffff);
       c.right("" + q.getInt("cost"), iconX - 18, y + 10, 28, tint);
       c.text("RAM", iconX - 39, y + 38, 9, tint);
     }
@@ -442,6 +470,10 @@ public final class ScannerClient {
   private static void overhead(net.minecraft.client.gui.GuiGraphics g, float w, float h) {
     var m = Minecraft.getInstance();
     if (!matrices || m.level == null) return;
+    if (net()) {
+      netOverhead(g, w, h);
+      return;
+    }
     Map<Integer, List<CompoundTag>> groups = new LinkedHashMap<>();
     for (var n : dev.cybernetics2077.client.mantis.CyberwareClient.own().getList("uploads", 10)) {
       var q = (CompoundTag) n;
@@ -489,14 +521,196 @@ public final class ScannerClient {
         c.shape(tile, 0xde3d131a, 0xfffa3b46);
         if (now >= q.getLong("start"))
           c.rect(x + 1, y + 41 - 40 * progress, 40, 40 * progress, 0x807c323d);
-        c.image(
-            Cybernetics2077.id("textures/item/" + q.getString("icon") + ".png"),
-            x + 6,
-            y + 5,
-            30,
-            30,
-            RED);
+        c.image(texture(q), x + 6, y + 5, 30, 30, RED);
         if (now >= q.getLong("start")) c.text((int) (progress * 100) + "%", x - 1, y - 20, 16, RED);
+      }
+      g.pose().popPose();
+    }
+  }
+
+  private static void netTarget() {
+    var mc = Minecraft.getInstance();
+    var s = dev.cybernetics2077.client.net.NetClient.state;
+    focus = -1;
+    target = new CompoundTag();
+    if (!s.getBoolean("arena")) return;
+    var eye = mc.player.getEyePosition();
+    var end = eye.add(mc.player.getLookAngle().scale(28));
+    double closest = 29;
+    for (int i = 0; i < 4; i++) {
+      double x = s.getInt("arenaX") + dev.cybernetics2077.net.NetEncounter.NODE_X[i] + .5,
+          z = dev.cybernetics2077.net.NetEncounter.NODE_Z[i] + .5;
+      var hit =
+          new net.minecraft.world.phys.AABB(x - 1.15, 97, z - 1.15, x + 1.15, 100.5, z + 1.15)
+              .clip(eye, end);
+      if (hit.isPresent()
+          && eye.distanceTo(hit.get()) < closest
+          && dev.cybernetics2077.net.NetEncounter.visible(
+              mc.level, eye, new net.minecraft.world.phys.Vec3(x, 98, z), mc.player)) {
+        closest = eye.distanceTo(hit.get());
+        focus = -100 - i;
+      }
+    }
+    if (focus <= -100) {
+      int node = -100 - focus;
+      target.putString("name", "PROCESS " + dev.cybernetics2077.net.NetEncounter.letter(node));
+      target.putString(
+          "role",
+          s.getInt("kind") == 1
+              ? (node == 0 ? "INTAKE" : node == 3 ? "SIGNED LEDGER" : "TRANSFER ENDPOINT")
+              : s.getInt("kind") == 2
+                  ? (node == s.getInt("predictionNode") ? "ACTIVE PREDICTION" : "DORMANT PROCESS")
+                  : "ARCHIVE RECORD");
+      target.putString("verified", s.getInt("inspected") == node ? s.getString("verified") : "");
+      return;
+    }
+    for (var e :
+        mc.level.getEntitiesOfClass(
+            dev.cybernetics2077.net.RogueAI.class, mc.player.getBoundingBox().inflate(28))) {
+      var hit = e.getBoundingBox().clip(eye, end);
+      if (hit.isPresent() && eye.distanceTo(hit.get()) < closest) {
+        focus = e.getId();
+        target.putString("name", dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(e.kind()).ai);
+        target.putString(
+            "role",
+            new String[] {"ARCHIVE INTELLIGENCE", "TRANSACTION BROKER", "PREDATORY INTELLIGENCE"}
+                [e.kind()]);
+        target.putString("verified", "Select a process node to upload a Net tool.");
+        closest = eye.distanceTo(hit.get());
+      }
+    }
+  }
+
+  private static void netData(CyberCanvas c, ScannerMotion.Frame f) {
+    var s = dev.cybernetics2077.client.net.NetClient.state;
+    c.shape(Geometry.data(1390, 347, 418, 475), 0xe8090b1a, 0xff499bb2);
+    c.text("DATA // NET PROCESS", 1405, 308, 23, CYAN);
+    c.text(
+        target.getString("name").isEmpty() ? "NO PROCESS TARGET" : target.getString("name"),
+        1410,
+        370,
+        27,
+        0xffd5f4f5);
+    c.tracked(target.getString("role"), 1410, 414, 15, CYAN, .6f);
+    c.line(1410, 452, 1788, 452, 1, 0x805999a4);
+    c.text("TRANSMISSION / UNVERIFIED", 1410, 474, 15, RED);
+    wrapped(
+        c,
+        s.getString("speech").isEmpty()
+            ? "External interface online. No transmission."
+            : s.getString("speech"),
+        1410,
+        505,
+        375,
+        16,
+        0xffc3dfe7,
+        3);
+    c.text("VERIFIED PROCESS", 1410, 591, 16, CYAN);
+    String verified = target.getString("verified");
+    if (verified.isEmpty())
+      verified =
+          focus <= -100
+              ? "Encrypted. Upload Inspect to read this record."
+              : "Aim at a floating process. Scroll to choose a tool; click to upload.";
+    wrapped(c, verified, 1410, 621, 375, 16, 0xffc3dfe7, 3);
+    c.line(1410, 706, 1788, 706, 1, 0x805999a4);
+    String info = s.getString("info");
+    wrapped(
+        c,
+        info.startsWith("INSPECT //") ? "Signed record retrieved." : info,
+        1410,
+        722,
+        375,
+        13,
+        MUTED,
+        3);
+    c.body(
+        s.getBoolean("done")
+            ? "ARCHITECTURE SECURED"
+            : s.getBoolean("arena")
+                ? "INTEGRITY "
+                    + (int) s.getFloat("integrity")
+                    + "%  ·  "
+                    + s.getInt("progress")
+                    + " / 3"
+                : "BLACKWALL INGRESS",
+        1410,
+        796,
+        13,
+        CYAN);
+  }
+
+  private static void wrapped(
+      CyberCanvas c,
+      String value,
+      float x,
+      float y,
+      float width,
+      float size,
+      int color,
+      int lines) {
+    String line = "";
+    int row = 0;
+    for (String word : value.split(" ")) {
+      String next = line.isEmpty() ? word : line + " " + word;
+      if (c.width(next, size, false) > width && !line.isEmpty()) {
+        c.body(line, x, y + row++ * (size + 8), size, color);
+        line = word;
+        if (row == lines) return;
+      } else line = next;
+    }
+    if (!line.isEmpty()) c.body(line, x, y + row * (size + 8), size, color);
+  }
+
+  private static void netOverhead(net.minecraft.client.gui.GuiGraphics g, float w, float h) {
+    var mc = Minecraft.getInstance();
+    var s = dev.cybernetics2077.client.net.NetClient.state;
+    var groups = new LinkedHashMap<Integer, List<CompoundTag>>();
+    for (var n : equipment().getList("uploads", 10)) {
+      var q = (CompoundTag) n;
+      groups.computeIfAbsent(q.getInt("target"), i -> new ArrayList<>()).add(q);
+    }
+    if (active() && focus <= -100) groups.computeIfAbsent(-100 - focus, i -> new ArrayList<>());
+    for (var entry : groups.entrySet()) {
+      int i = entry.getKey();
+      if (i < 0 || i > 3) continue;
+      var at =
+          new net.minecraft.world.phys.Vec3(
+                  s.getInt("arenaX") + dev.cybernetics2077.net.NetEncounter.NODE_X[i] + .5,
+                  101,
+                  dev.cybernetics2077.net.NetEncounter.NODE_Z[i] + .5)
+              .subtract(worldCamera);
+      var clip =
+          new org.joml.Vector4f((float) at.x, (float) at.y, (float) at.z, 1)
+              .mul(worldView)
+              .mul(worldProjection);
+      if (clip.w <= 0) continue;
+      clip.div(clip.w);
+      if (Math.abs(clip.x) > 1 || Math.abs(clip.y) > 1) continue;
+      g.pose().pushPose();
+      float scale = Math.min(w / 1920, h / 1080);
+      float labelY = Math.max(300 * scale + 16, (1 - clip.y) * h / 2);
+      g.pose().translate((clip.x + 1) * w / 2, labelY, 0);
+      g.pose().scale(scale, scale, 1);
+      var c = new CyberCanvas(g, 1);
+      String name = "PROCESS " + dev.cybernetics2077.net.NetEncounter.letter(i);
+      c.glowText(name, -c.width(name, 22, true) / 2, -35, 22, CYAN);
+      var queue = entry.getValue();
+      double now = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);
+      for (int k = 0; k < queue.size(); k++) {
+        var q = queue.get(k);
+        float x = -queue.size() * 25 + 4 + k * 50, y = -96;
+        float progress =
+            (float)
+                Math.clamp(
+                    (now - q.getLong("start"))
+                        / Math.max(1, q.getLong("finish") - q.getLong("start")),
+                    0,
+                    1);
+        c.shape(Geometry.chip(x, y, 42, 42), 0xdf30111a, RED);
+        c.image(texture(q), x + 6, y + 5, 30, 30, CYAN);
+        c.rect(x, y + 44, 42 * progress, 2, CYAN);
+        if (now >= q.getLong("start")) c.text((int) (100 * progress) + "%", x, y - 20, 15, RED);
       }
       g.pose().popPose();
     }

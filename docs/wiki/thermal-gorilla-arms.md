@@ -8,7 +8,7 @@
 
 **Arms · Tiers 2–5 · 8 capacity.** **Damage type:** Thermal. Successful punches have the listed chance to ignite the target for four seconds.
 
-Press **G** with both hands empty to ready or relax the fists. **Tap left-click** for an alternating three-punch combo. **Hold left-click for 0.6 seconds, then release** for a strong punch. **Hold right-click** to block frontal melee attacks, reducing their damage by **60%**. Blocking does not protect your back or stop projectiles and magic. With TaCZ, the default cyberarm binding is **Alt+G**.
+Press **G** with both hands empty to ready or relax the fists. **Tap left-click** for an alternating three-punch combo. **Hold left-click for 0.6 seconds, then release** for a strong punch. **Hold right-click** to block frontal melee attacks, reducing their damage by **60%**. Blocking does not protect your back or stop projectiles and magic. The default draw binding is **G**, including with TaCZ.
 
 | Tier | Light punch | Third punch | Strong punch | Status chance | Street Cred | Base price |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -68,7 +68,7 @@ public final class NetEncounter {
       case MERCATOR ->
           say(
               p,
-              "A complimentary repair. Link INTAKE to the highlighted RETURN endpoint.",
+              "A complimentary repair. Link INTAKE to a RETURN endpoint.",
               "Inspect the signed ledger before trusting a transaction.");
       case VORAX ->
           say(
@@ -122,22 +122,32 @@ public final class NetEncounter {
     return found;
   }
 
+  public static boolean visible(
+      net.minecraft.world.level.Level level,
+      net.minecraft.world.phys.Vec3 eye,
+      net.minecraft.world.phys.Vec3 at,
+      net.minecraft.world.entity.Entity viewer) {
+    return level
+            .clip(
+                new net.minecraft.world.level.ClipContext(
+                    eye,
+                    at,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    viewer))
+            .getType()
+        == net.minecraft.world.phys.HitResult.Type.MISS;
+  }
+
+  public static boolean reachable(ServerPlayer p, int i) {
+    return i >= 0
+        && i < 4
+        && p.getEyePosition().distanceTo(node(p, i)) <= 29
+        && visible(p.level(), p.getEyePosition(), node(p, i), p);
+  }
+
   public static void tool(ServerPlayer p, int tool) {
-    var s = state(p);
-    long n = p.level().getGameTime();
-    if (!inside(p)
-        || !s.getBoolean("encounterStarted")
-        || s.getBoolean("done")
-        || n < s.getLong("toolReady")
-        || NetRuntime.breaching(p)) return;
-    s.putLong("toolReady", n + 4);
-    int target = targeted(p);
-    if (target < 0) {
-      s.putString("info", "Aim at a process node within 28 blocks.");
-      NetNetwork.send(p);
-      return;
-    }
-    interact(p, tool, target);
+    NetDeck.enqueue(p, tool);
   }
 
   public static void interact(ServerPlayer p, int tool, int index) {

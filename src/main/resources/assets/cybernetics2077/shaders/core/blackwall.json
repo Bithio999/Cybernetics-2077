@@ -77,14 +77,6 @@
       ]
     },
     {
-      "name": "Nearness",
-      "type": "float",
-      "count": 1,
-      "values": [
-        0
-      ]
-    },
-    {
       "name": "Contact",
       "type": "float",
       "count": 1,

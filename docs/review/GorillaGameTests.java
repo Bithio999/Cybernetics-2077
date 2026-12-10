@@ -217,6 +217,8 @@ public final class GorillaGameTests {
   @GameTest(template = "empty", batch = "gorilla")
   public static void denseMarrowBoostsTypedFistsOnceButStabberDoesNot(GameTestHelper h) {
     var p = player(h);
+    // Keep this damage-pipeline assertion away from neighboring fixture walls and targets.
+    p.setPos(p.getX(), 275, p.getZ());
     var t = MonowireGameTests.target(h, p.position().add(0, 0, 2.5));
     AugmentGameTests.equip(p, Augment.DENSE_MARROW, 5, 0);
     AugmentGameTests.equip(p, Augment.STABBER, 5, 0);
@@ -229,6 +231,9 @@ public final class GorillaGameTests {
       t.invulnerableTime = 0;
       t.removeAllEffects();
       t.clearFire();
+      h.assertTrue(
+          GorillaRuntime.target(p) == t,
+          "Typed-damage target occluded or intercepted: " + p.position() + " -> " + t.position());
       GorillaRuntime.punch(p, 0);
       h.assertTrue(
           Math.abs(t.getHealth() - 88.3) < .02,

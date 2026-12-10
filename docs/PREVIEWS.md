@@ -1,5 +1,13 @@
 # Development preview archive
 
+## Net scanner and Blackwall motion (0.37.0)
+
+[Wall motion video](media/blackwall-motion-0.37.0.mp4) · [Player guide](wiki/the-net.md) · [Implementation](development/NET-SCANNER-0.37.0.md)
+
+Silent 5-second, 854×480 native frame capture. The camera stays fixed while localized pressure fronts displace the membrane. This is an animation review, not a hardware performance benchmark.
+
+[Quiet HUD and wall](images/net-0.37.0/blackwall-pressure-2.png) · [Scanner](images/net-0.37.0/net-scanner-inspect.png) · [Upload indicator](images/net-0.37.0/net-anchor-upload.png) · [PALINODE](images/net-0.37.0/palinode-archive.png) · [MERCATOR](images/net-0.37.0/mercator-signed-ledger.png) · [VORAX](images/net-0.37.0/vorax-exposed-thread.png)
+
 ## The Net and Forbidden Cyberware (0.36.0)
 
 [Player guide](wiki/the-net.md) · [Encounters](wiki/rogue-ai-encounters.md) · [Implementation](development/FORBIDDEN-CYBERWARE-0.36.0.md)

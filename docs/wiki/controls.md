@@ -10,7 +10,7 @@ Default bindings can be changed under **Options → Controls → Cybernetics 207
 | Change viewed body system | A / D or category arrows |
 | Return to overview / inventory | Esc |
 | Navigate and select sockets | Tab / Enter |
-| Neural uplink / emergency disconnect in the Net | K (Alt+K with TaCZ) |
+| Neural uplink / emergency disconnect in the Net | K |
 | Touch an authenticated Blackwall | Use while facing the central touch zone |
 | Open scanner | Hold V |
 | Select a loaded quickhack | Mouse wheel while scanning |
@@ -29,7 +29,7 @@ Default bindings can be changed under **Options → Controls → Cybernetics 207
 | Fortified Ankles charged jump | Hold jump on ground, then release |
 | Install/remove implants or chips | Shift-click in the appropriate menu |
 
-With **TaCZ installed**, new default bindings use **Alt+V** for the scanner, **Alt+G** for cyberarms, **Alt+H** for Blood Pump, **Alt+C** for camo, **Alt+O** for Sandevistan and **Alt+I** for Berserk. This avoids conflicting with the gun controls. Previously saved keybindings are kept; resolve existing conflicts in Options → Controls.
+In current **NeoForge 1.21.1** builds, default bindings stay the same with or without TaCZ: **V** for scanning and **K** for the Net uplink, without an added Alt modifier. Saved custom bindings remain yours; use **Reset** in Options → Controls if a previous profile still has the old Alt bindings.
 
 [TaCZ compatibility](compatibility.md) · [Cyberware](cyberware.md) · [Quickhacks](quickhacks.md)
 
@@ -43,6 +43,8 @@ The bottom-left dock shows installed active implants with their current keybinds
 
 Self-ICE and Second Heart appear in the smaller automatic row above the action keys. Ready implants use a quiet dot instead of repeated “READY” labels. The dock wraps at smaller UI sizes and hides while menus or the scanner are open.
 
-## Shared Net tools
+## Net quickhacks
 
-Inside an AI encounter, **1 / 2 / 3** or the mouse wheel select Inspect, Link / Sever and Anchor. Aim at a floating node within 28 blocks and click to use the selected tool. **Neural Uplink** opens Disconnect. [The Net](the-net.md).
+Hold **V**, aim at a floating process within **28 blocks**, scroll to **Inspect**, **Link / Sever** or **Anchor**, then **left-click** to upload. The chair supplies a separate virtual deck with **8 RAM**, regenerating **2 RAM per second**, and a **three-upload queue**. Your physical implants stay disabled.
+
+Use **K** for the uplink and emergency disconnect. [The Net](the-net.md).
