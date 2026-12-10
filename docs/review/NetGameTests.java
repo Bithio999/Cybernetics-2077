@@ -692,4 +692,36 @@ public final class NetGameTests {
     }
     h.succeed();
   }
+
+  @GameTest(template = "empty", batch = "netPillarMigration")
+  public static void foregroundPillarsAreRemovedInOldChunksAndRemainingSpiresAreComplete(
+      GameTestHelper h) {
+    var l = h.getLevel().getServer().getLevel(NetContent.NET);
+    // This coordinate was part of the tall right-hand foreground pillar in 0.37.
+    var old = new BlockPos(38, 120, 110);
+    l.setBlock(old, Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+    NetScenery.migrate(l, new ChunkPos(old));
+    h.assertTrue(l.getBlockState(old).isAir(), "Old foreground pillar survived migration");
+    for (int x : new int[] {-38, 38}) {
+      for (int y = 97; y <= 144; y++)
+        for (int dx = -5; dx <= 5; dx++)
+          for (int dz = -5; dz <= 5; dz++)
+            h.assertTrue(
+                NetChunkGenerator.at(x + dx, y, 110 + dz).isAir(),
+                "Generator obstructs the wall with a foreground pillar");
+      h.assertTrue(
+          NetChunkGenerator.at(x, 118, 78).is(Blocks.SEA_LANTERN),
+          "Remaining spire lost its luminous crown");
+      h.assertTrue(
+          NetChunkGenerator.at(x + 5, 105, 78).is(Blocks.DEEPSLATE_TILES)
+              && NetChunkGenerator.at(x - 5, 105, 78).is(Blocks.DEEPSLATE_TILES)
+              && NetChunkGenerator.at(x, 105, 83).is(Blocks.DEEPSLATE_TILES)
+              && NetChunkGenerator.at(x, 105, 73).is(Blocks.DEEPSLATE_TILES),
+          "Remaining spire has an incomplete shell");
+    }
+    h.assertTrue(
+        NetChunkGenerator.at(704 - 32, 120, 220).is(Blocks.SEA_LANTERN),
+        "Courtyard cleanup altered private arena pillars");
+    h.succeed();
+  }
 }

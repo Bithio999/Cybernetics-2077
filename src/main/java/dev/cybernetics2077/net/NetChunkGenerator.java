@@ -32,9 +32,9 @@ public final class NetChunkGenerator extends FlatLevelSource {
     return CODEC;
   }
 
-  public static final int[] SPIRE_X = {-38, 38, -38, 38, -32, 32, -32, 32},
-      SPIRE_Z = {78, 78, 110, 110, 220, 220, 266, 266},
-      SPIRE_TOP = {118, 118, 134, 134, 120, 120, 130, 130};
+  public static final int[] SPIRE_X = {-38, 38, -32, 32, -32, 32},
+      SPIRE_Z = {78, 78, 220, 220, 266, 266},
+      SPIRE_TOP = {118, 118, 120, 120, 130, 130};
 
   public static BlockState at(int x, int y, int z) {
     int origin = NetRules.arenaOrigin(x);

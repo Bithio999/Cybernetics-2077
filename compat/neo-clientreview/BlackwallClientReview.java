@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Blocks;
 public final class BlackwallClientReview {
   private static volatile Throwable failure;
   private static int time;
+  private static int wallFrames;
   private static int doc;
   private static final BlockPos CHAIR = new BlockPos(0, 120, 0);
 
@@ -46,6 +47,15 @@ public final class BlackwallClientReview {
   private static void shot(Path out, String name) {
     Screenshot.grab(
         out.toFile(), name + ".png", Minecraft.getInstance().getMainRenderTarget(), m -> {});
+  }
+
+  private static void pillarPhoto(ServerPlayer p, double x, double z, double cx) {
+    p.setNoGravity(true);
+    p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+    double dx = cx - x, dz = 78.5 - z;
+    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+    float pitch = (float) -Math.toDegrees(Math.atan2(108 - 101.62, Math.hypot(dx, dz)));
+    p.teleportTo(p.serverLevel(), x, 100, z, Set.of(), yaw, pitch);
   }
 
   private static void view(ServerPlayer p) {
@@ -120,6 +130,7 @@ public final class BlackwallClientReview {
     if (time == 1) {
       Files.createDirectories(out);
       Files.createDirectories(out.resolve("wall-frames"));
+      BlackwallSurfaceProbe.run(out);
       mc.options.setCameraType(CameraType.FIRST_PERSON);
       mc.options.fov().set(70);
       mc.options.hideGui = false;
@@ -187,8 +198,47 @@ public final class BlackwallClientReview {
             NetRuntime.data(p).putInt("kind", 0);
           });
     }
-    if (time >= 115 && time < 215)
-      shot(out.resolve("wall-frames"), String.format(java.util.Locale.ROOT, "%04d", time - 115));
+    // Thirty real-time seconds, fixed frontal and oblique views. No synthetic time jumps.
+    if (time == 111 && wallFrames < 600) {
+      int frame = wallFrames++;
+      mc.options.hideGui = true;
+      if (frame == 0) server(p -> p.teleportTo(p.serverLevel(), .5, 97, 94, Set.of(), 0, -23));
+      if (frame == 300)
+        server(p -> p.teleportTo(p.serverLevel(), -43, 97, 105, Set.of(), -20, -35));
+      shot(out.resolve("wall-frames"), String.format(java.util.Locale.ROOT, "%04d", frame));
+      if (frame == 290) shot(out, "blackwall-frontal");
+      if (frame == 590) shot(out, "blackwall-oblique");
+      time--;
+      return;
+    }
+    if (time == 111) {
+      mc.options.hideGui = false;
+      server(
+          p -> {
+            p.teleportTo(p.serverLevel(), .5, 97, 113.5, Set.of(), 0, -20);
+            NetRuntime.command(p, 3);
+          });
+    }
+    // Opposite corners expose all four sides of both remaining courtyard pillars.
+    if (time == 112) {
+      mc.options.hideGui = true;
+      server(p -> pillarPhoto(p, -23, 61, -37.5));
+    }
+    if (time == 123) shot(out, "pillar-left-front-east");
+    if (time == 125) server(p -> pillarPhoto(p, -53, 96, -37.5));
+    if (time == 136) shot(out, "pillar-left-back-west");
+    if (time == 138) server(p -> pillarPhoto(p, 53, 61, 38.5));
+    if (time == 149) shot(out, "pillar-right-front-east");
+    if (time == 151) server(p -> pillarPhoto(p, 23, 96, 38.5));
+    if (time == 162) shot(out, "pillar-right-back-west");
+    if (time == 164) {
+      mc.options.hideGui = false;
+      server(
+          p -> {
+            p.setNoGravity(false);
+            p.teleportTo(p.serverLevel(), .5, 97, 112, Set.of(), 0, -20);
+          });
+    }
     if (time == 90) server(p -> p.teleportTo(p.serverLevel(), .5, 97, 70.5, Set.of(), 0, -10));
     if (time == 100) {
       check(dev.cybernetics2077.client.net.NetClient.inside(), "Client dimension missing");

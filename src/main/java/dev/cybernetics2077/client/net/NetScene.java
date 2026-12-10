@@ -27,9 +27,9 @@ public final class NetScene {
       int count = 0;
       if (membrane) {
         for (int x = -512; x < 512; ) {
-          int dx = Math.abs(x) < 24 ? 1 : Math.abs(x) < 96 ? 2 : 8;
+          int dx = Math.abs(x) < 48 ? 1 : Math.abs(x) < 96 ? 2 : 8;
           for (int y = 96; y < 352; ) {
-            int dy = y < 128 ? 1 : y < 160 ? 2 : 8;
+            int dy = y < 160 ? 1 : y < 208 ? 4 : 8;
             vertex(b, x, y, 128, x, y);
             vertex(b, x + dx, y, 128, x + dx, y);
             vertex(b, x + dx, y + dy, 128, x + dx, y + dy);
@@ -136,19 +136,28 @@ public final class NetScene {
             z = NetChunkGenerator.SPIRE_Z[i],
             top = NetChunkGenerator.SPIRE_TOP[i] + 1.03f;
         int color = z > 128 ? 0xffb32749 : 0xff246475;
+        // Block centres are integral, but occupied bounds are [centre-5, centre+6].
+        // Offsetting both faces by +/-5.53 buried the positive faces inside their blocks.
+        float left = x - 5.075f, right = x + 6.075f, front = z - 5.075f, back = z + 6.075f;
         for (int side = 0; side < 4; side++)
           for (int rib = 0; rib <= 5; rib++) {
-            float u = -5.53f + rib * 2.212f;
-            float ax = side < 2 ? x + u : x + (side == 2 ? -5.53f : 5.53f),
-                az = side < 2 ? z + (side == 0 ? -5.53f : 5.53f) : z + u;
-            stroke(b, ax, 94, az, ax, top, az, .024f, color);
+            float u = rib / 5f;
+            float ax = side < 2 ? left + (right - left) * u : side == 2 ? left : right,
+                az = side < 2 ? side == 0 ? front : back : front + (back - front) * u;
+            stroke(b, ax, 97, az, ax, top, az, .055f, color);
           }
         for (float y = 98; y <= top; y += 4) {
-          float a = x - 5.53f, c = x + 5.53f, d = z - 5.53f, f = z + 5.53f;
-          stroke(b, a, y, d, c, y, d, .032f, color);
-          stroke(b, c, y, d, c, y, f, .032f, color);
-          stroke(b, c, y, f, a, y, f, .032f, color);
-          stroke(b, a, y, f, a, y, d, .032f, color);
+          stroke(b, left, y, front, right, y, front, .05f, color);
+          stroke(b, right, y, front, right, y, back, .05f, color);
+          stroke(b, right, y, back, left, y, back, .05f, color);
+          stroke(b, left, y, back, left, y, front, .05f, color);
+        }
+        // Closed crown and foot rails read as a complete structure from every direction.
+        for (float y : new float[] {97.03f, top}) {
+          stroke(b, left, y, front, right, y, front, .04f, color);
+          stroke(b, right, y, front, right, y, back, .04f, color);
+          stroke(b, right, y, back, left, y, back, .04f, color);
+          stroke(b, left, y, back, left, y, front, .04f, color);
         }
       }
       var gpu = new VertexBuffer(VertexBuffer.Usage.STATIC);

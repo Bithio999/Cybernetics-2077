@@ -1,5 +1,15 @@
 # Development preview archive
 
+## Blackwall folds and open courtyard — 0.38.0
+
+[30-second native motion preview](media/blackwall-motion-0.38.0.mp4) · [Frontal view](images/net-0.38.0/blackwall-frontal.png) · [Oblique view](images/net-0.38.0/blackwall-oblique.png)
+
+The membrane has locally rolling lips, smaller pressure ridges, lateral shear, opposing currents, beaded fibres and sparse cool crest highlights. The crossing corridor remains calm. The two tall foreground pillars are removed in new and loaded existing chunks; the remaining spires have complete luminous frames outside all four block faces.
+
+[Pillar: front/east](images/net-0.38.0/pillar-left-front-east.png) · [Pillar: back/west](images/net-0.38.0/pillar-left-back-west.png) · [Right pillar: front/east](images/net-0.38.0/pillar-right-front-east.png) · [Right pillar: back/west](images/net-0.38.0/pillar-right-back-west.png)
+
+The silent video uses two fixed camera positions, 15 seconds each, at 20 fps. It is native Minecraft footage, not the reference video or a hardware performance benchmark.
+
 ## Net scanner and Blackwall motion (0.37.0)
 
 [Wall motion video](media/blackwall-motion-0.37.0.mp4) · [Player guide](wiki/the-net.md) · [Implementation](development/NET-SCANNER-0.37.0.md)

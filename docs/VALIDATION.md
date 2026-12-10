@@ -1,5 +1,11 @@
 # Validation
 
+## Blackwall folds and courtyard (NeoForge 0.38.0)
+
+**145 JVM tests, 284 standalone GameTests, and native review with TaCZ/Tweaks pass.** The new regression checks existing-chunk removal of both foreground pillar footprints, retained spire shells/crowns and unchanged private-arena spires. Actual GLSL transform feedback samples 450 positions over 128 seconds: the crossing corridor has zero ambient displacement, vertices stay finite/bounded, movement occurs on all three axes, and event boundaries remain continuous. Native captures inspect all four faces of both remaining pillars, the open approach, 30 seconds of membrane motion, scanner uploads, crossing, all three encounters, return/fabrication, resource reload and the static mesh budget.
+
+[Implementation](development/BLACKWALL-FOLDS-0.38.0.md) · [Results](review/results/blackwall-folds-0.38.0.json) · [Native video and captures](PREVIEWS.md#blackwall-folds-and-open-courtyard-0380). The silent 854×480 recording has 600 native frames at 20 fps; it is not a hardware performance benchmark. Forge remains **0.20.0**, unchanged.
+
 ## Net scanner and Blackwall motion (NeoForge 0.37.0)
 
 **145 JVM tests, 283 standalone GameTests, 309 GameTests with TaCZ/Tweaks, and native client review pass.** Covers the Street Cred 50 gate, loaded-world scenery cleanup, virtual RAM and uploads, queue/range/cover guards, refunds and continued physical-equipment isolation. Native review exercises all three programs through the existing scanner network path, distinct AI models, the quiet exploration HUD, pillar detail, membrane pressure motion, resource reload, original inventory return and fabrication. TaCZ is loaded during the final native review and default key modifiers are checked.

@@ -17,7 +17,7 @@ The avatar enters with **no physical items and no functioning cyberware**. Your 
 3. During the following **30 seconds**, face the middle of the wall and press **Use**.
 4. Your avatar touches the membrane and crosses during a **4-second transition**.
 
-![The Blackwall under pressure](../images/net-0.37.0/blackwall-pressure-2.png)
+![The Blackwall under pressure](../images/net-0.38.0/blackwall-frontal.png)
 
 ![Scanning a process](../images/net-0.37.0/net-scanner-inspect.png)
 
@@ -43,4 +43,4 @@ Complete the encounter to secure its component, then return through the exit or 
 
 Use **K** to open the uplink, including with TaCZ installed. Disconnect is always available. You cannot mine, build or use physical weapons in the Net.
 
-[Watch the native wall motion](../media/blackwall-motion-0.37.0.mp4).
+[Watch the native wall motion](../media/blackwall-motion-0.38.0.mp4).

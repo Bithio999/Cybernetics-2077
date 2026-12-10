@@ -102,7 +102,7 @@ public final class NetClient {
   @SubscribeEvent
   public static void hud(RenderGuiEvent.Post e) {
     var mc = Minecraft.getInstance();
-    if (!inside() || mc.player == null || mc.screen != null) return;
+    if (!inside() || mc.player == null || mc.screen != null || mc.options.hideGui) return;
     var g = e.getGuiGraphics();
     int w = g.guiWidth(), h = g.guiHeight();
     long t = mc.level.getGameTime();
