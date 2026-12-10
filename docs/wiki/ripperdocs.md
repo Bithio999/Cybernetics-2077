@@ -56,3 +56,7 @@ Stock and Street Cred requirements still apply. Parts work for ordinary implants
 [Iconics](iconics.md) appear in the same daily assortment once their tier qualifies. Select a gold-accented Iconic row, then choose **ACQUIRE** below, which requires full payment and **one matching-tier Iconic Requisition Chip**. Hover for the price and your chip count. There is no damaged-part discount. [Militech “Apogee” Sandevistan](militech-apogee.md) unlocks at Street Cred 40. [David’s Sandevistan](davids-sandevistan.md) requires Street Cred **50** and also consumes an **unequipped Apogee** from your inventory.
 
 [Installing cyberware](installation.md) · [Eddies and Street Cred](street-cred.md) · [First delivery](contracts.md)
+
+## Forbidden fabrication
+
+The **FORBIDDEN** tab combines one AI component, a matching Tier 5 base implant and **€$100,000** into a Forbidden implant. [Recipes and effects](forbidden-cyberware.md).

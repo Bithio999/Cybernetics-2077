@@ -4,11 +4,8 @@
 
 <img src="assets/icons/rogue_ai_fragment.png" alt="PALINODE Cipher" width="48" height="48" class="item-icon">
 
-**Damage type:** None · **Acquisition:** first PALINODE archive recovery
+A legacy archive item retained for existing worlds and Creative use. Use once to permanently reduce avatar integrity damage by **20%**. Additional ciphers have no effect and are not consumed.
 
-Use once to permanently integrate the cipher:
+New AI encounters reward [Forbidden Cyberware components](forbidden-cyberware.md) instead.
 
-- Start future Net connections with all **three authentication echoes**.
-- Accumulate **20% less neural exposure** beyond the Blackwall.
-
-The Tier 4 cyberdeck and Street Cred 30 breach requirements still apply. Additional ciphers provide no further benefit and are not consumed.
+**ID:** `cybernetics2077:rogue_ai_fragment`

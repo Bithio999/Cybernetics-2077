@@ -1,5 +1,6 @@
 #version 150
 uniform float NetTime;
+uniform float Signal;
 uniform float Mode;
 uniform float Nearness;
 uniform float Contact;
@@ -24,10 +25,10 @@ float platform(vec2 p){
 }
 void main(){
  float time=NetTime;
- if(Mode>2.5){float distanceFog=exp(-length(worldPoint-Eye)*.004);float pulse=.6+.4*sin(worldPoint.y*.3-NetTime*.7);fragColor=vec4(tint.rgb*distanceFog*pulse,tint.a)*ColorModulator;return;}
+ if(Mode>2.5&&Mode<3.5){float distanceFog=exp(-length(worldPoint-Eye)*.004);float pulse=.6+.4*sin(worldPoint.y*.3-NetTime*.7);vec3 hue=Signal<.5?vec3(.2,.65,.8):Signal<1.5?vec3(.8,.52,.18):vec3(.8,.12,.3);float lum=max(max(tint.r,tint.g),tint.b);fragColor=vec4(hue*lum*distanceFog*pulse,tint.a)*ColorModulator;return;}
  if(Mode>1.5){
   vec2 p=worldUV;
-  if(platform(p)<.5)discard;
+  if(Mode>3.5){if(length(p-vec2(0,240))>42.)discard;}else if(platform(p)<.5)discard;
   float proximity=exp(-abs(p.y-128.)/55.);
   vec2 q=p*3.;q.y+=.1*sin(p.x*.1+time*.18);
   vec2 id=floor(q),f=fract(q)-.5;
@@ -38,6 +39,7 @@ void main(){
   float lum=dots*(.3+.7*noise(p*.07+vec2(0,time*.15)))+coarse*.055+runs*dots*.8;
   vec3 cold=vec3(.055,.38,.49),hot=vec3(.85,.018,.16);
   vec3 c=mix(cold,hot,max(proximity,step(128.,p.y)*.95))*lum;
+  if(Mode>3.5)c=(Signal<.5?vec3(.08,.55,.7):Signal<1.5?vec3(.75,.4,.06):vec3(.8,.025,.2))*lum;
   float fog=exp(-length(worldPoint-Eye)*.003);
   fragColor=vec4(c*fog,clamp(lum,.02,.85))*tint*ColorModulator;return;
  }

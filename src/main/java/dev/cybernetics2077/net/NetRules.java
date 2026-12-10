@@ -6,7 +6,18 @@ public final class NetRules {
   public static final int BREACH_TICKS = 120, WINDOW_TICKS = 600;
   public static final int[] RELAY_X = {-24, 24, -24}, RELAY_Z = {24, 52, 82};
 
+  public static int arenaOrigin(int x) {
+    if (x < 608 || x > 512 + 256 * 192 + 95) return 0;
+    return 512 + Math.floorDiv(x - 512 + 96, 192) * 192;
+  }
+
   public static boolean platform(int x, int z) {
+    int origin = arenaOrigin(x);
+    if (origin != 0) {
+      x -= origin;
+      return (long) x * x + (long) (z - ARENA) * (z - ARENA) <= 42 * 42;
+    }
+
     if ((long) x * x + (long) z * z <= 34 * 34) return true;
     if (Math.abs(x) <= 8 && z >= -40 && z <= ARENA + 40) return true;
     if (Math.abs(x) <= 44 && z >= 104 && z <= 144) return true;

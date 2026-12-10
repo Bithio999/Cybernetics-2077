@@ -1,52 +1,42 @@
 # The Net and the Blackwall
 
-[Neural Access Terminal](neural-access-terminal.md) · [Cyberdecks](cyberdecks.md) · [Controls](controls.md)
+[Netrunning Chair](netrunning-chair.md) · [Rogue AI encounters](rogue-ai-encounters.md) · [Forbidden Cyberware](forbidden-cyberware.md)
 
-Enter a dark digital space of luminous pathways, authentication relays and the towering Blackwall. Beyond it lies an untrusted archive watched by **PALINODE**, a rogue AI.
+Connect through a **Netrunning Chair**. Its built-in interface works with any build: no optics, cyberdeck or operating system is required.
 
-## Connect
+## Your physical body
 
-Install **optics and a cyberdeck**, then use a [Neural Access Terminal](neural-access-terminal.md). Your physical body remains at the terminal and can be attacked. Damage to it disconnects you and applies that hit to your real defenses.
+Your body remains at the chair and can be attacked. A hit disconnects you, restores your equipment and applies the damage to your real defenses.
 
-Your inventory and cyberware travel with your avatar. **K** opens the uplink and emergency disconnect; the default is **Alt+K with TaCZ**. Bindings are configurable.
+The avatar enters with **no physical items and no functioning cyberware**. Your inventory, armor, offhand, effects, attributes, health, food and experience are secured until you return. Items received while linked wait for your return too. An interrupted link recovers on your next login.
 
 ## Cross the Blackwall
 
-1. Retrieve the three authentication echoes along the branching pathways.
-2. Use the terminal in front of the Blackwall. Breaching requires a **Tier 4+ cyberdeck** and **Street Cred 30**.
-3. Complete the **6-second handshake**. You then have **30 seconds** to reach the central touch zone.
-4. Face the wall and press **Use**. Your avatar reaches into the membrane and crosses during a **4-second transition**.
-
-Three breaches in one connection attract a defensive sentinel. It is separate from PALINODE and does not unlock the archive.
+1. Connect at the chair and use the ingress terminal in front of the wall.
+2. With **Street Cred 30**, start the **6-second authentication**. There are no relay or cyberdeck requirements.
+3. During the following **30 seconds**, face the middle of the wall and press **Use**.
+4. Your avatar touches the membrane and crosses during a **4-second transition**.
 
 ![Approaching the Blackwall](../images/blackwall-approach.png)
 
 ![Touching the membrane](../images/blackwall-contact.png)
 
-## Neural exposure
+## Beyond the wall
 
-Exposure builds beyond the wall and rises faster while fighting PALINODE. It recedes in the local Net.
+Each connection reaches a private encounter with **PALINODE, MERCATOR or VORAX**. Uncharted Signal favors personalities you have not discovered; discovered signals can be selected at the chair.
 
-| Exposure | Effect |
-| --- | --- |
-| Above 40% | Signal interference |
-| 70% | Cyberware interference |
-| Above 85% | Periodic neural damage |
-| 100% | Forced extraction; current HP reduced to 35%, minimum 1 |
+Everyone receives the same tools:
 
-Falling into the void returns you to a pathway and adds exposure. Avatar defeat extracts you with **25% maximum HP**, minimum 1, preserving your inventory. An interrupted connection is recovered when you next join.
+| Select | Tool | Purpose |
+| --- | --- | --- |
+| 1 | Inspect | Read a process's verified data |
+| 2 | Link / Sever | Connect records or cut an exposed prediction |
+| 3 | Anchor | Preserve a process for 8 seconds; 12-second recharge |
 
-## PALINODE’s archive
+Aim at a floating process node within **28 blocks** and click to use the selected tool. The mouse wheel also cycles between the three tools. The encounter HUD separates AI speech from verified inspection data.
 
-Choose either route:
+Your avatar has **100 integrity**. Mistakes, hostile predictions and falling cost integrity. At zero integrity, you disconnect with 10 seconds of Weakness and Slowness; your saved physical health and inventory return. Encounters have a **6-minute link limit**.
 
-- **Negotiate:** collect its three echoes around the archive platform, then return them at the archive terminal.
-- **Fight:** choose **Take the Archive**, defeat PALINODE, then recover the archive. Its crossed lanes and circular pulses lock onto your position before firing; move out of the warning area.
+Complete the encounter to secure its component, then return through the exit or uplink. The component appears in your physical inventory after returning. [Encounter guide](rogue-ai-encounters.md).
 
-![PALINODE in the Old Net](../images/old-net-palinode.png)
-
-PALINODE has **480 HP** and **8 armor**. Its attacks deal **Physical** damage through normal defenses and add neural exposure. Below half health it attacks more frequently.
-
-The first archive recovery grants **6,000 eddies**, **2 Street Cred** and one [PALINODE Cipher](palinode-cipher.md). The reward is once per character, across both routes and future connections.
-
-Use the emergency terminal beyond the wall or your uplink to leave. The Net cannot be mined or built in.
+Use **K** to open the uplink; the default is **Alt+K with TaCZ**. Disconnect is always available. You cannot mine, build or use physical weapons in the Net.

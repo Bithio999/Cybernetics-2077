@@ -42,6 +42,7 @@ public final class CooldownDock {
   }
 
   public static void render(GuiGraphics g, CompoundTag state, long time) {
+    if (dev.cybernetics2077.client.net.NetClient.inside()) return;
     var actions = new ArrayList<Status>(3);
     var automatic = new ArrayList<Status>(2);
     if (state.getInt("berserkTier") > 0) {
@@ -86,6 +87,29 @@ public final class CooldownDock {
       automatic.add(timed("self_ice", "", false, 0, state.getLong("iceReady"), time));
     if (state.getInt("heartTier") > 0)
       automatic.add(timed("second_heart", "", false, 0, state.getLong("heartReady"), time));
+    var forbidden = state.getCompound("forbidden");
+    if (forbidden.getInt("kind") == 2 && forbidden.getBoolean("installed"))
+      automatic.add(
+          new Status(
+              "predatory_motor_lattice",
+              "",
+              forbidden.getBoolean("counter") ? "x2" : remaining(forbidden.getLong("ready"), time),
+              forbidden.getBoolean("counter"),
+              forbidden.getLong("ready") > time,
+              0,
+              -1));
+    if (forbidden.getBoolean("installed")
+        && forbidden.getInt("kind") == 1
+        && forbidden.getFloat("debt") > .01)
+      automatic.add(
+          new Status(
+              "distributed_pain_matrix",
+              "",
+              String.format(java.util.Locale.ROOT, "%.1f", forbidden.getFloat("debt")),
+              true,
+              false,
+              0,
+              -1));
     if (actions.isEmpty() && automatic.isEmpty()) return;
     var layout = layout(g.guiWidth(), g.guiHeight(), actions.size(), automatic.size());
     CyberBatch.begin();

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,foot=false": {
+      "model": "cybernetics2077:block/netrunning_chair_head",
+      "y": 0
+    },
+    "facing=north,foot=true": {
+      "model": "cybernetics2077:block/netrunning_chair_foot",
+      "y": 0
+    },
+    "facing=east,foot=false": {
+      "model": "cybernetics2077:block/netrunning_chair_head",
+      "y": 90
+    },
+    "facing=east,foot=true": {
+      "model": "cybernetics2077:block/netrunning_chair_foot",
+      "y": 90
+    },
+    "facing=south,foot=false": {
+      "model": "cybernetics2077:block/netrunning_chair_head",
+      "y": 180
+    },
+    "facing=south,foot=true": {
+      "model": "cybernetics2077:block/netrunning_chair_foot",
+      "y": 180
+    },
+    "facing=west,foot=false": {
+      "model": "cybernetics2077:block/netrunning_chair_head",
+      "y": 270
+    },
+    "facing=west,foot=true": {
+      "model": "cybernetics2077:block/netrunning_chair_foot",
+      "y": 270
+    }
+  }
+}

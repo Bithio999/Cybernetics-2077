@@ -378,7 +378,22 @@ public final class CyberwareScreen extends AbstractContainerScreen<CyberwareMenu
     if (stack.getItem() instanceof CyberwareItem item) {
       c.text("TIER " + item.tier().level, 434, 499, 23, item.tier().color);
       c.right(item.capacityCost() + " CAPACITY", 900, 505, 17, 0xffe3b76f);
-      if (stack.getItem() instanceof AugmentItem implant) {
+      if (stack.getItem() instanceof dev.cybernetics2077.forbidden.ForbiddenImplant forbidden) {
+        c.glowText("FORBIDDEN // " + forbidden.kind.ai, 434, 546, 23, forbidden.kind.color);
+        var words = forbidden.kind.description.split(" ");
+        String line = "";
+        int y = 589;
+        for (var word : words) {
+          if (c.width(line + word, 19, false) > 460) {
+            c.body(line, 434, y, 19, WHITE);
+            y += 25;
+            line = "";
+          }
+          line += word + " ";
+        }
+        if (!line.isEmpty()) c.body(line, 434, y, 19, WHITE);
+        c.body("One Forbidden implant may be installed at a time.", 434, 710, 16, CYAN);
+      } else if (stack.getItem() instanceof AugmentItem implant) {
         c.glowText(
             implant.iconic()
                 ? "ICONIC // ACTIVE CYBERWARE"

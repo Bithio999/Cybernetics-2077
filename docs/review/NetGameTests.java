@@ -3,13 +3,15 @@ package dev.cybernetics2077.review;
 import dev.cybernetics2077.*;
 import dev.cybernetics2077.combat.*;
 import dev.cybernetics2077.cyberware.*;
-import dev.cybernetics2077.deck.*;
+import dev.cybernetics2077.forbidden.*;
 import dev.cybernetics2077.net.*;
 import java.util.*;
 import net.minecraft.core.*;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.server.level.*;
+import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
@@ -47,37 +49,25 @@ public final class NetGameTests {
               net.minecraft.network.PacketSendListener listener) {}
         };
     p.setPos(p.getX(), 300, p.getZ());
-    var inv = p.getData(Cybernetics2077.CYBERWARE);
-    inv.setStackInSlot(
-        CyberwareCategory.FACE.firstSlot(),
-        new ItemStack(Cybernetics2077.OPTICS_TIERS.get(4).get()));
-    inv.setStackInSlot(
-        CyberwareCategory.OPERATING_SYSTEM.firstSlot(),
-        new ItemStack(Cybernetics2077.deck(CyberdeckItem.Model.TETRATRONIC, 5)));
     p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT.get()).reputation(50);
     return p;
   }
 
   static BlockPos terminal(ServerPlayer p) {
     var pos = p.blockPosition().offset(0, 0, 2);
-    p.serverLevel().setBlock(pos, NetContent.TERMINAL.get().defaultBlockState(), 3);
-    p.serverLevel().setBlock(p.blockPosition().below(), Blocks.STONE.defaultBlockState(), 3);
+    var level = p.serverLevel();
+    level.setBlock(pos.below(), Blocks.STONE.defaultBlockState(), 3);
+    level.setBlock(pos.north().below(), Blocks.STONE.defaultBlockState(), 3);
+    var s = NetContent.CHAIR.get().defaultBlockState();
+    level.setBlock(pos, s, 3);
+    level.setBlock(pos.north(), s.setValue(NetrunningChair.FOOT, true), 3);
+    level.setBlock(p.blockPosition().below(), Blocks.STONE.defaultBlockState(), 3);
     return pos;
   }
 
   static void linked(GameTestHelper h, ServerPlayer p) {
-    if (p.level() == h.getLevel() && h.getLevel().getEntity(p.getUUID()) == null)
-      h.getLevel().addNewPlayer(p);
-    h.assertTrue(
-        NetRuntime.enter(p, terminal(p)),
-        "Could not enter Net: alive="
-            + p.isAlive()
-            + " removed="
-            + p.isRemoved()
-            + " level="
-            + p.level().dimension()
-            + " pos="
-            + p.position());
+    if (h.getLevel().getEntity(p.getUUID()) == null) h.getLevel().addNewPlayer(p);
+    h.assertTrue(NetRuntime.enter(p, terminal(p)), "Chair link failed: " + p.position());
   }
 
   static void cleanup(ServerPlayer p) {
@@ -85,399 +75,473 @@ public final class NetGameTests {
     p.discard();
   }
 
-  @GameTest(template = "empty", batch = "netDimension", timeoutTicks = 200)
-  public static void dimensionUsesBoundedDeterministicPlatformsWithoutNaturalSpawns(
-      GameTestHelper h) {
-    var net = h.getLevel().getServer().getLevel(NetContent.NET);
-    h.assertTrue(net != null, "Net dimension missing");
+  static void encounter(GameTestHelper h, ServerPlayer p, ForbiddenKind kind) {
+    linked(h, p);
+    var s = NetRuntime.data(p);
+    s.putBoolean("arena", true);
+    s.putInt("kind", kind.ordinal());
+    p.teleportTo(p.serverLevel(), s.getInt("arenaX") + .5, 97, 241, Set.of(), 0, 0);
+    NetEncounter.start(p);
+  }
+
+  static void tool(ServerPlayer p, int tool, int node) {
+    var v = NetEncounter.node(p, node);
+    p.setPos(v.x, 97, v.z - 3);
+    NetEncounter.interact(p, tool, node);
+  }
+
+  @GameTest(template = "empty", batch = "netDimension")
+  public static void privatePlatformsGenerateDeterministicallyAndStayBounded(GameTestHelper h) {
+    var level = h.getLevel().getServer().getLevel(NetContent.NET);
     h.assertTrue(
-        net.getChunkSource().getGenerator() instanceof NetChunkGenerator, "Wrong generator");
-    net.getChunk(0, 0);
-    net.getChunk(0, 7);
-    h.assertTrue(
-        net.getBlockState(new BlockPos(0, 96, 0)).is(Blocks.BLACK_CONCRETE)
-            && net.getBlockState(new BlockPos(0, 97, -12)).is(NetContent.TERMINAL.get()),
-        "Hub floor/terminal missing");
-    h.assertTrue(
-        NetChunkGenerator.at(0, 97, 116).is(NetContent.TERMINAL.get())
-            && NetChunkGenerator.at(0, 97, 268).is(NetContent.CORE.get()),
-        "Gate/archive not deterministic");
-    h.assertTrue(
-        NetChunkGenerator.at(500, 96, 500).isAir() && NetChunkGenerator.at(0, 93, 0).isAir(),
-        "Unbounded floor generated");
-    for (int i = 0; i < 3; i++)
+        level != null && level.getChunkSource().getGenerator() instanceof NetChunkGenerator,
+        "Dimension absent");
+    for (int x : new int[] {704, 896, 1088}) {
+      level.getChunk(x >> 4, 15);
       h.assertTrue(
-          NetChunkGenerator.at(NetRules.RELAY_X[i], 97, NetRules.RELAY_Z[i])
-              .is(NetContent.RELAY.get()),
-          "Relay missing");
+          level.getBlockState(new BlockPos(x, 96, 240)).is(Blocks.BLACK_CONCRETE),
+          "Private floor absent");
+      h.assertTrue(
+          NetChunkGenerator.at(x, 97, 268).is(NetContent.TERMINAL.get()), "Private exit absent");
+      h.assertTrue(NetChunkGenerator.at(x + 60, 96, 240).isAir(), "Arena floor unbounded");
+    }
+    h.assertTrue(NetChunkGenerator.at(500, 96, 500).isAir(), "Unbounded terrain");
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netProjection", timeoutTicks = 200)
-  public static void linkLeavesOneOwnedBodyKeepsInventoryAndReturnsToOrigin(GameTestHelper h) {
+  @GameTest(template = "empty", batch = "netProjection")
+  public static void gearlessChairEntryEscrowsInventoryAndDisablesAllImplants(GameTestHelper h) {
     var p = player(h);
-    var origin = p.position();
-    var item = new ItemStack(Items.DIAMOND, 5);
-    p.getInventory().setItem(0, item);
+    p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 5));
+    p.getInventory().armor.set(0, new ItemStack(Items.DIAMOND_BOOTS));
+    p.getInventory().offhand.set(0, new ItemStack(Items.SHIELD));
+    AugmentGameTests.equip(p, Augment.REINFORCED_TENDONS, 5, 0);
+    AugmentGameTests.equip(p, Augment.MILITECH_APOGEE, 5, 0);
+    AugmentRuntime.state(p).sandyEnd = p.level().getGameTime() + 10000;
+
     linked(h, p);
     try {
-      var s = p.getData(NetContent.SESSION.get()).data;
-      var source = h.getLevel();
-      var body = source.getEntity(s.getUUID("body"));
+      var s = NetRuntime.data(p);
+      var body = h.getLevel().getEntity(s.getUUID("body"));
       h.assertTrue(
-          body instanceof NetBody b && b.owner().equals(p.getUUID()), "Physical anchor missing");
+          body instanceof NetBody && p.getInventory().isEmpty(), "Body/empty avatar missing");
       h.assertTrue(
-          NetRuntime.inNet(p) && p.getInventory().getItem(0) == item, "Inventory copied/lost");
-      h.assertTrue(!NetRuntime.enter(p, new BlockPos(0, 97, -12)), "Nested projection accepted");
-      NetRuntime.finish(p, "TEST RETURN");
+          !CyberwareRuntime.usable(p)
+              && !dev.cybernetics2077.temporal.Sandevistan.active(p)
+              && ExpansionRuntime.disabled(p)
+              && AugmentRuntime.tier(p, Augment.REINFORCED_TENDONS) == 0
+              && CyberwareRuntime.deck(p).isEmpty(),
+          "Cyberware active in Net");
       h.assertTrue(
-          p.level() == source
-              && p.position().distanceToSqr(origin) < .01
-              && !p.getData(NetContent.SESSION.get()).active()
-              && body.isRemoved()
-              && p.getInventory().getItem(0).getCount() == 5,
-          "Origin/body/inventory not restored");
+          !NetRuntime.snapshot(p).contains("physical"), "Private inventory sent to client");
+      NetRuntime.finish(p, "RETURN");
+      h.assertTrue(
+          p.getInventory().countItem(Items.DIAMOND) == 5
+              && p.getInventory().armor.get(0).is(Items.DIAMOND_BOOTS)
+              && p.getOffhandItem().is(Items.SHIELD)
+              && body.isRemoved(),
+          "Inventory/body recovery failed");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPrerequisites", timeoutTicks = 200)
-  public static void forgedEntryAndBreachRequestsCannotBypassEquipmentDistanceCredOrRelays(
+  @GameTest(template = "empty", batch = "netStats")
+  public static void bodyStatsEffectsAttributesAndExperienceSurviveProjection(GameTestHelper h) {
+    var p = player(h);
+    var attr = p.getAttribute(Attributes.ATTACK_DAMAGE);
+    var permanent = Cybernetics2077.id("net_test_permanent");
+    var transientId = Cybernetics2077.id("net_test_transient");
+    attr.addPermanentModifier(
+        new AttributeModifier(permanent, 3, AttributeModifier.Operation.ADD_VALUE));
+    attr.addTransientModifier(
+        new AttributeModifier(transientId, 4, AttributeModifier.Operation.ADD_VALUE));
+    p.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 600, 1));
+    p.getFoodData().setFoodLevel(12);
+    p.experienceLevel = 27;
+    p.totalExperience = 900;
+    p.experienceProgress = .4f;
+    p.setHealth(37);
+    double before = attr.getValue();
+    linked(h, p);
+    try {
+      h.assertTrue(
+          p.getHealth() == 20
+              && !p.hasEffect(MobEffects.DIG_SPEED)
+              && p.experienceLevel == 0
+              && attr.getValue() != before,
+          "Physical stats leaked");
+      NetRuntime.finish(p, "RETURN");
+      h.assertTrue(
+          Math.abs(p.getHealth() - 37) < .01
+              && p.getMaxHealth() == 100
+              && p.hasEffect(MobEffects.DIG_SPEED)
+              && p.getFoodData().getFoodLevel() == 12
+              && p.experienceLevel == 27
+              && p.totalExperience == 900
+              && Math.abs(attr.getValue() - before) < .001
+              && attr.hasModifier(permanent)
+              && attr.hasModifier(transientId),
+          "Stats were not fully restored");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netPrerequisites")
+  public static void remoteTerminalAndLowCredBreachRejectedButChairNeedsNoCyberdeck(
       GameTestHelper h) {
     var p = player(h);
     var pos = terminal(p);
+    h.getLevel().setBlock(pos.offset(5, 0, 0), NetContent.TERMINAL.get().defaultBlockState(), 3);
     try {
-      p.getData(Cybernetics2077.CYBERWARE)
-          .setStackInSlot(CyberwareCategory.FACE.firstSlot(), ItemStack.EMPTY);
-      h.assertTrue(!NetRuntime.enter(p, pos), "No optics accepted");
-      p.getData(Cybernetics2077.CYBERWARE)
-          .setStackInSlot(
-              CyberwareCategory.FACE.firstSlot(), new ItemStack(Cybernetics2077.OPTICS.get()));
-      h.assertTrue(!NetRuntime.enter(p, pos.offset(100, 0, 0)), "Remote entry accepted");
+      h.assertTrue(
+          !NetRuntime.enter(p, pos.offset(5, 0, 0)) && !NetRuntime.enter(p, pos.offset(100, 0, 0)),
+          "Nonchair entry accepted");
       h.getLevel().addNewPlayer(p);
-      h.assertTrue(NetRuntime.enter(p, pos), "Valid entry rejected");
-      var s = p.getData(NetContent.SESSION.get()).data;
+      h.assertTrue(NetRuntime.enter(p, pos), "Gearless chair rejected");
+      var s = NetRuntime.data(p);
+      p.setPos(.5, 97, 100);
       NetRuntime.command(p, 3);
-      h.assertTrue(s.getLong("breachEnd") == 0, "Remote gate request accepted");
-      p.setPos(.5, 97, 114.5);
+      p.setPos(.5, 97, 113.5);
+      p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT).setStreetCred(29);
       NetRuntime.command(p, 3);
-      h.assertTrue(s.getLong("breachEnd") == 0, "Missing relays accepted");
-      s.putInt("relays", 7);
-      p.getData(Cybernetics2077.CYBERWARE)
-          .setStackInSlot(
-              CyberwareCategory.OPERATING_SYSTEM.firstSlot(),
-              new ItemStack(Cybernetics2077.CYBERDECK.get()));
-      NetRuntime.command(p, 3);
-      h.assertTrue(s.getLong("breachEnd") == 0, "T1 breach accepted");
-      p.getData(Cybernetics2077.CYBERWARE)
-          .setStackInSlot(
-              CyberwareCategory.OPERATING_SYSTEM.firstSlot(),
-              new ItemStack(Cybernetics2077.deck(CyberdeckItem.Model.TETRATRONIC, 5)));
-      NetRuntime.command(p, 3);
-      h.assertTrue(s.getLong("breachEnd") > p.level().getGameTime(), "Qualified breach rejected");
-    } finally {
-      cleanup(p);
-    }
-    h.succeed();
-  }
-
-  @GameTest(template = "empty", batch = "netRelays", timeoutTicks = 200)
-  public static void relaysDebounceAndBreachDoesNotExtendOnDuplicateRequest(GameTestHelper h) {
-    var p = player(h);
-    linked(h, p);
-    try {
-      var s = p.getData(NetContent.SESSION.get()).data;
-      for (int i = 0; i < 3; i++) {
-        var at = new BlockPos(NetRules.RELAY_X[i], 97, NetRules.RELAY_Z[i]);
-        p.setPos(at.getX() + .5, 97, at.getZ() - 1);
-        NetRuntime.node(p, at);
-        NetRuntime.node(p, at);
-      }
-      h.assertTrue(s.getInt("relays") == 7, "Repeated relays corrupted mask");
-      p.setPos(.5, 97, 114.5);
+      h.assertTrue(s.getLong("breachEnd") == 0, "Low cred accepted");
+      p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT).setStreetCred(30);
       NetRuntime.command(p, 3);
       long end = s.getLong("breachEnd");
       NetRuntime.command(p, 3);
       h.assertTrue(
-          s.getLong("breachEnd") == end && s.getInt("trace") == 1, "Breach duplicated or extended");
+          end > p.level().getGameTime() && end == s.getLong("breachEnd"),
+          "Handshake missing/extended");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netBodyDamage", timeoutTicks = 200)
-  public static void physicalDamageExtractsAndAppliesNormalDamageExactlyOnce(GameTestHelper h) {
+  @GameTest(template = "empty", batch = "netBodyDamage")
+  public static void physicalDamageRestoresBodyThenAppliesNormalDamageOnce(GameTestHelper h) {
     var p = player(h);
+    p.setHealth(80);
     linked(h, p);
     try {
-      var s = p.getData(NetContent.SESSION.get()).data;
-      var b = (NetBody) h.getLevel().getEntity(s.getUUID("body"));
-      float hp = p.getHealth();
+      var b = (NetBody) h.getLevel().getEntity(NetRuntime.data(p).getUUID("body"));
+      h.assertTrue(b.hurt(h.getLevel().damageSources().generic(), 5), "Body hit rejected");
       h.assertTrue(
-          b.hurt(h.getLevel().damageSources().generic(), 5), "Body damage did not forward");
-      h.assertTrue(
-          !NetRuntime.inNet(p)
-              && !NetRuntime.active(p)
-              && b.isRemoved()
-              && Math.abs(p.getHealth() - (hp - 5)) < .01,
-          "Damage doubled, lost, or did not eject");
+          !NetRuntime.active(p)
+              && !NetRuntime.inNet(p)
+              && Math.abs(p.getHealth() - 75) < .01
+              && b.isRemoved(),
+          "Body damage lost/doubled");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPersistence", timeoutTicks = 200)
-  public static void recoveryCheckpointSurvivesAttachmentRoundTripAndReturnsSafely(
-      GameTestHelper h) {
-    var p = player(h);
-    var at = p.position();
-    linked(h, p);
-    try {
-      var saved = p.getData(NetContent.SESSION.get()).serializeNBT(p.registryAccess());
-      var restored = new NetSession();
-      restored.deserializeNBT(p.registryAccess(), saved);
-      p.setData(NetContent.SESSION.get(), restored);
-      NetRuntime.finish(p, "RECOVERY");
-      h.assertTrue(
-          !restored.active() && p.position().distanceToSqr(at) < .01, "Serialized origin lost");
-    } finally {
-      cleanup(p);
-    }
-    h.succeed();
-  }
-
-  @GameTest(template = "empty", batch = "netAvatarFatal", timeoutTicks = 200)
-  public static void avatarFatalDamagePreservesLifeInventoryAndPhysicalWorld(GameTestHelper h) {
+  @GameTest(template = "empty", batch = "netPersistence")
+  public static void savedEscrowRecoversExactlyOnceAndQuarantinesReceivedItems(GameTestHelper h) {
     var p = player(h);
     p.getInventory().setItem(0, new ItemStack(Items.EMERALD, 11));
     linked(h, p);
     try {
-      p.setHealth(1);
-      p.invulnerableTime = 0;
-      p.hurt(p.damageSources().generic(), 1000);
+      p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 2));
+      NetProjection.sanitize(p);
+      h.assertTrue(p.getInventory().isEmpty(), "Injected item usable");
+      var original = NetRuntime.data(p);
+      original.putInt("pendingComponents", 1);
+      var restored = new NetSession();
+      restored.deserializeNBT(
+          p.registryAccess(), p.getData(NetContent.SESSION).serializeNBT(p.registryAccess()));
+      p.setData(NetContent.SESSION, restored);
+      NetRuntime.finish(p, "RECOVER");
+      NetProjection.restore(p);
       h.assertTrue(
-          p.isAlive()
-              && p.getHealth() > 0
-              && !NetRuntime.inNet(p)
-              && p.getInventory().getItem(0).getCount() == 11
-              && !NetRuntime.active(p),
-          "Avatar defeat caused actual death or lost gear");
+          p.getInventory().countItem(Items.EMERALD) == 11
+              && p.getInventory().countItem(Items.DIAMOND) == 2
+              && p.getInventory()
+                      .countItem(ForbiddenContent.COMPONENTS.get(ForbiddenKind.PALINODE).get())
+                  == 1
+              && !restored.data.contains("physical"),
+          "Recovery duplicated/lost inventory or component");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netReward", timeoutTicks = 200)
-  public static void negotiationAndCombatCannotDuplicateFirstClearReward(GameTestHelper h) {
+  @GameTest(template = "empty", batch = "netAvatarFatal")
+  public static void avatarExhaustionPreservesPhysicalHealthAndInventory(GameTestHelper h) {
     var p = player(h);
+    p.getInventory().setItem(0, new ItemStack(Items.EMERALD, 11));
+    p.setHealth(73);
     linked(h, p);
     try {
-      var s = p.getData(NetContent.SESSION.get()).data;
-      p.setPos(.5, 97, 266.5);
-      long before = p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT.get()).eddies();
-      NetRuntime.command(p, 4);
-      h.assertTrue(!s.getBoolean("recovered"), "Missing echoes awarded archive");
-      s.putInt("echoes", 7);
-      NetRuntime.command(p, 4);
-      NetRuntime.command(p, 4);
-      NetRuntime.command(p, 5);
+      NetRuntime.damage(p, 100);
       h.assertTrue(
-          p.getInventory().countItem(NetContent.AI_FRAGMENT.get()) == 1
-              && p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT.get()).eddies()
-                  == before + 6000,
-          "Reward duplicated/missing");
-      NetRuntime.finish(p, "REPEAT");
-      linked(h, p);
-      NetRuntime.reward(p);
-      h.assertTrue(
-          p.getInventory().countItem(NetContent.AI_FRAGMENT.get()) == 1, "Reconnect farmed cipher");
+          p.isAlive()
+              && !NetRuntime.active(p)
+              && !NetRuntime.inNet(p)
+              && p.getHealth() == 73
+              && p.getInventory().countItem(Items.EMERALD) == 11,
+          "Digital defeat damaged physical character");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netCipher", timeoutTicks = 200)
-  public static void cipherIsPermanentSingleUseAndPersistsFutureAuthentication(GameTestHelper h) {
-    var p = player(h);
-    try {
-      p.setItemInHand(
-          net.minecraft.world.InteractionHand.MAIN_HAND,
-          new ItemStack(NetContent.AI_FRAGMENT.get()));
-      NetContent.AI_FRAGMENT.get().use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
-      h.assertTrue(
-          p.getData(NetContent.SESSION.get()).data.getBoolean("integrated")
-              && p.getMainHandItem().isEmpty(),
-          "Cipher not integrated/consumed");
-      linked(h, p);
-      h.assertTrue(
-          p.getData(NetContent.SESSION.get()).relays() == 7,
-          "Integrated cipher did not preserve future authentication");
-    } finally {
-      cleanup(p);
-    }
-    h.succeed();
-  }
-
-  @GameTest(template = "empty", batch = "netCrossingPermission", timeoutTicks = 200)
+  @GameTest(template = "empty", batch = "netCrossingPermission")
   public static void crossingRejectsExpiredOffCenterAndUnfinishedHandshakes(GameTestHelper h) {
     var p = player(h);
     linked(h, p);
     try {
-      var s = p.getData(NetContent.SESSION.get()).data;
-      long now = p.level().getGameTime();
+      var s = NetRuntime.data(p);
+      long n = p.level().getGameTime();
       p.setPos(.5, 97, 125.9);
-      h.assertTrue(!NetRuntime.startCrossing(p), "Crossed without permission");
-      s.putLong("window", now);
-      h.assertTrue(!NetRuntime.startCrossing(p), "Expired window accepted");
-      s.putLong("window", now + 600);
-      s.putLong("breachEnd", now + 1);
+      h.assertTrue(!NetRuntime.startCrossing(p), "No permission accepted");
+      s.putLong("window", n);
+      h.assertTrue(!NetRuntime.startCrossing(p), "Expired accepted");
+      s.putLong("window", n + 600);
+      s.putLong("breachEnd", n + 1);
       h.assertTrue(!NetRuntime.startCrossing(p), "Unfinished handshake accepted");
       s.putLong("breachEnd", 0);
       p.setPos(8, 97, 125.9);
-      h.assertTrue(!NetRuntime.startCrossing(p), "Off-center crossing accepted");
-      p.setPos(.5, 97, 127);
-      NetRuntime.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));
-      h.assertTrue(
-          s.getLong("crossEnd") == 0 && p.getZ() < 128,
-          "Walking bypassed the explicit touch interaction");
+      h.assertTrue(!NetRuntime.startCrossing(p), "Offcenter accepted");
       p.setPos(.5, 97, 125.9);
-      h.assertTrue(
-          NetRuntime.startCrossing(p) && NetRuntime.breaching(p),
-          "Valid contact did not lock movement");
+      h.assertTrue(NetRuntime.startCrossing(p) && NetRuntime.breaching(p), "Valid touch rejected");
       long end = s.getLong("crossEnd");
       NetRuntime.startCrossing(p);
-      h.assertTrue(s.getLong("crossEnd") == end, "Duplicate contact extended animation");
+      h.assertTrue(end == s.getLong("crossEnd"), "Crossing extended");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netSentinel", timeoutTicks = 200)
-  public static void repeatedBreachesSpawnOneSentinelWhichCannotUnlockArchive(GameTestHelper h) {
-    var p = player(h);
-    linked(h, p);
-    var level = p.serverLevel();
-    level.setChunkForced(0, 6, true);
-    h.runAfterDelay(
-        10,
-        () -> {
-          var s = p.getData(NetContent.SESSION.get()).data;
-          s.putInt("relays", 7);
-          p.setPos(.5, 97, 114.5);
-          for (int i = 0; i < 3; i++) {
-            s.putLong("breachEnd", 0);
-            NetRuntime.command(p, 3);
-          }
-          h.succeedWhen(
-              () -> {
-                var sentinel = NetRuntime.sentinel(p);
-                h.assertTrue(
-                    sentinel != null && sentinel.guardian() && sentinel.owner().equals(p.getUUID()),
-                    "No owned sentinel after repeated breaches");
-                try {
-                  s.putLong("breachEnd", 0);
-                  NetRuntime.command(p, 3);
-                  h.assertTrue(NetRuntime.sentinel(p) == sentinel, "Sentinel duplicated");
-                  NetRuntime.defeated(p, sentinel);
-                  h.assertTrue(!s.getBoolean("defeated"), "Sentinel unlocked PALINODE archive");
-                  NetRuntime.finish(p, "SENTINEL CLEANUP");
-                  h.assertTrue(sentinel.isRemoved(), "Sentinel survived disconnect");
-                } finally {
-                  cleanup(p);
-                  level.setChunkForced(0, 6, false);
-                }
-              });
-        });
+  @GameTest(template = "empty", batch = "netIsolation")
+  public static void concurrentLinksAllocateSeparateOwnedArenas(GameTestHelper h) {
+    var a = player(h);
+    var b = player(h);
+    b.setPos(b.getX() + 8, 300, b.getZ());
+    linked(h, a);
+    linked(h, b);
+    try {
+      h.assertTrue(
+          NetRuntime.data(a).getInt("arenaX") != NetRuntime.data(b).getInt("arenaX"),
+          "Arena collision");
+    } finally {
+      cleanup(a);
+      cleanup(b);
+    }
+    h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netExposure", timeoutTicks = 200)
-  public static void exposureJamsCyberwareAndOverloadExtractsWithoutInventoryLoss(
+  @GameTest(template = "empty", batch = "netPalinode")
+  public static void palinodeRequiresAnchoredOrderedReconstructionAndRewardsOnlyOnReturn(
       GameTestHelper h) {
     var p = player(h);
-    linked(h, p);
+    encounter(h, p, ForbiddenKind.PALINODE);
     try {
-      var s = p.getData(NetContent.SESSION.get()).data;
-      p.setPos(.5, 97, 190);
-      s.putBoolean("beyond", true);
-      s.putFloat("corruption", 75);
+      var s = NetRuntime.data(p);
+      for (int round = 0; round < 3; round++) {
+        s.putLong("demoUntil", p.level().getGameTime() - 1);
+        var order = s.getIntArray("order");
+        tool(p, 1, order[1]);
+        h.assertTrue(s.getInt("progress") == round, "Unanchored route accepted");
+        tool(p, 0, order[0]);
+        h.assertTrue(s.getString("verified").contains("SOURCE"), "Inspection missing");
+        s.putLong("anchorReady", 0);
+        tool(p, 2, order[0]);
+        for (int i = 1; i < 4; i++) tool(p, 1, order[i]);
+        h.assertTrue(s.getInt("progress") == round + 1, "Valid route rejected");
+      }
+      tool(p, 1, 0);
+      NetRuntime.reward(p);
       h.assertTrue(
-          NetRuntime.jammed(p) && ExpansionRuntime.jammed(p),
-          "Exposure did not reach shared cyberware jam gate");
-      s.putFloat("corruption", 99.999f);
-      p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 3));
-      float hp = p.getHealth();
-      NetRuntime.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));
+          s.getInt("pendingComponents") == 1 && p.getInventory().isEmpty(),
+          "Reward duplicated or physical loot in Net");
+      NetRuntime.finish(p, "RETURN");
       h.assertTrue(
-          !NetRuntime.active(p)
-              && !NetRuntime.inNet(p)
-              && Math.abs(p.getHealth() - hp * .35f) < .01
-              && p.getInventory().countItem(Items.DIAMOND) == 3
-              && !NetRuntime.jammed(p),
-          "Overload did not cleanly extract or jam persisted");
+          p.getInventory().countItem(ForbiddenContent.COMPONENTS.get(ForbiddenKind.PALINODE).get())
+              == 1,
+          "No typed component");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netEvade", timeoutTicks = 200)
-  public static void palinodeCapturesAimThenDamagesOnlyInsideTheTelegraphedPattern(
+  @GameTest(template = "empty", batch = "netMercator")
+  public static void mercatorTruthDiffersFromClaimsAndRevisedTransactionsRequireAnchoredLedger(
       GameTestHelper h) {
     var p = player(h);
-    linked(h, p);
+    encounter(h, p, ForbiddenKind.MERCATOR);
     try {
-      p.setPos(0, 97, 240);
-      var ai = NetContent.ROGUE.get().create(p.serverLevel());
-      ai.owner(p.getUUID());
-      ai.moveTo(0, 100, 244, 0, 0);
-      ai.hostile(true);
-      p.serverLevel().addFreshEntity(ai);
-      p.getData(NetContent.SESSION.get()).data.putUUID("rogue", ai.getUUID());
-      float hp = p.getHealth();
-      ai.tick();
-      p.setPos(10, 97, 250);
-      for (int i = 0; i < 39; i++) ai.tick();
-      h.assertTrue(p.getHealth() == hp, "Captured aim followed an evading target");
-      ai.hostile(true);
-      p.invulnerableTime = 0;
-      for (int i = 0; i < 40; i++) ai.tick();
-      h.assertTrue(
-          p.getHealth() < hp && p.getData(NetContent.SESSION.get()).corruption() >= 7,
-          "Standing in warned lane did not take damage/exposure");
+      var s = NetRuntime.data(p);
+      for (int round = 0; round < 3; round++) {
+        int good = s.getInt("goodNode");
+        tool(p, 0, good);
+        h.assertTrue(s.getString("verified").contains("YOU"), "Signed beneficiary hidden");
+        if (round > 0) {
+          h.assertTrue(
+              s.getString("speech").contains(NetEncounter.letter(good == 1 ? 2 : 1)),
+              "Deceptive claim absent");
+          tool(p, 1, 0);
+          tool(p, 1, good);
+          h.assertTrue(s.getInt("progress") == round, "Unanchored revision accepted");
+          s.putLong("anchorReady", 0);
+          tool(p, 2, 3);
+        }
+        tool(p, 1, 0);
+        tool(p, 1, good);
+        h.assertTrue(s.getInt("progress") == round + 1, "Signed transaction rejected");
+      }
+      h.assertTrue(s.getBoolean("done") && s.getInt("pendingComponents") == 2, "Wrong reward");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netObstructedOrigin", timeoutTicks = 200)
-  public static void blockedOriginReturnsNearbyWithoutEditingTheObstruction(GameTestHelper h) {
+  @GameTest(template = "empty", batch = "netVorax")
+  public static void voraxRequiresFrozenPredictionEvasionAndSeveringWithinWindow(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      for (int round = 0; round < 3; round++) {
+        int node = s.getInt("predictionNode");
+        tool(p, 1, node);
+        h.assertTrue(s.getInt("progress") == round, "Shielded thread cut");
+        s.putLong("anchorReady", 0);
+        tool(p, 2, node);
+        s.putLong("attackAt", p.level().getGameTime());
+        NetEncounter.tick(p);
+        h.assertTrue(s.getBoolean("pinnedAttack"), "Anchor failed to freeze prediction");
+        p.setPos(p.getX() + 7, 97, p.getZ() + 7);
+        s.putLong("impactAt", p.level().getGameTime());
+        NetEncounter.tick(p);
+        h.assertTrue(
+            s.getLong("exposedUntil") > p.level().getGameTime(), "Evasion did not expose thread");
+        tool(p, 1, node);
+        h.assertTrue(s.getInt("progress") == round + 1, "Exposed thread not cut");
+      }
+      h.assertTrue(
+          s.getFloat("integrity") == 100 && s.getInt("pendingComponents") == 4,
+          "Evasion caused damage/wrong reward");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netToolRange")
+  public static void toolsRejectRemoteAndInvalidNodesAndWrongMercatorTransferDamagesIntegrity(
+      GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    try {
+      var s = NetRuntime.data(p);
+      p.setPos(s.getInt("arenaX"), 97, 200);
+      NetEncounter.interact(p, 0, 3);
+      h.assertTrue(s.getString("verified").isEmpty(), "Remote tool accepted");
+      tool(p, 1, 0);
+      tool(p, 1, s.getInt("goodNode") == 1 ? 2 : 1);
+      h.assertTrue(
+          s.getFloat("integrity") == 85 && s.getInt("progress") == 0,
+          "Siphon consequences missing");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netObstructedOrigin")
+  public static void blockedOriginReturnsNearbyWithoutErasingTheObstruction(GameTestHelper h) {
     var p = player(h);
     var origin = p.blockPosition();
     linked(h, p);
     try {
       h.getLevel().setBlock(origin, Blocks.STONE.defaultBlockState(), 3);
       h.getLevel().setBlock(origin.above(), Blocks.STONE.defaultBlockState(), 3);
-      NetRuntime.finish(p, "OBSTRUCTED RETURN");
+      NetRuntime.finish(p, "RETURN");
       h.assertTrue(
           p.serverLevel() == h.getLevel()
               && h.getLevel().noCollision(p)
               && p.position().distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(origin))
                   < 64
               && h.getLevel().getBlockState(origin).is(Blocks.STONE),
-          "Return suffocated, relocated excessively, or erased obstruction: "
-              + p.position()
-              + " source="
-              + origin
-              + " collision="
-              + h.getLevel().noCollision(p));
+          "Unsafe return");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netChairBreak")
+  public static void breakingEitherChairHalfDropsOneItemAndRemovesThePair(GameTestHelper h) {
+    var p = player(h);
+    try {
+      var pos = terminal(p);
+      h.assertTrue(p.gameMode.destroyBlock(pos.north()), "Foot could not break");
+      h.assertTrue(
+          p.level().getBlockState(pos).isAir() && p.level().getBlockState(pos.north()).isAir(),
+          "Orphan chair left behind");
+      var drops =
+          p.serverLevel()
+              .getEntitiesOfClass(
+                  net.minecraft.world.entity.item.ItemEntity.class,
+                  new net.minecraft.world.phys.AABB(pos).inflate(3));
+      int count = 0;
+      for (var item : drops)
+        if (item.getItem().is(NetContent.CHAIR_ITEM.get())) {
+          count += item.getItem().getCount();
+          item.discard();
+        }
+      h.assertTrue(count == 1, "Foot breaking duplicated/lost chair: " + count);
+      pos = terminal(p);
+      p.gameMode.destroyBlock(pos);
+      drops =
+          p.serverLevel()
+              .getEntitiesOfClass(
+                  net.minecraft.world.entity.item.ItemEntity.class,
+                  new net.minecraft.world.phys.AABB(pos).inflate(3));
+      count = 0;
+      for (var item : drops)
+        if (item.getItem().is(NetContent.CHAIR_ITEM.get())) {
+          count += item.getItem().getCount();
+          item.discard();
+        }
+      h.assertTrue(count == 1, "Head breaking duplicated/lost chair");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netFreshEncounter")
+  public static void aNewLinkCannotReuseAnOldExposedThreadOrScheduledPrediction(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      s.putLong("exposedUntil", p.level().getGameTime() + 1000);
+      s.putLong("impactAt", p.level().getGameTime() + 1);
+      s.putBoolean("pinnedAttack", true);
+      s.putInt("predictionNode", 3);
+      s.putBoolean("encounterStarted", false);
+      NetEncounter.start(p);
+      tool(p, 1, 0);
+      h.assertTrue(
+          s.getInt("progress") == 0
+              && s.getLong("impactAt") == 0
+              && s.getLong("exposedUntil") == 0
+              && !s.getBoolean("pinnedAttack"),
+          "Old encounter state leaked into fresh link");
     } finally {
       cleanup(p);
     }

@@ -126,7 +126,8 @@ public final class ExpansionRuntime {
   }
 
   public static boolean disabled(LivingEntity e) {
-    return (e.level().isClientSide ? client.apply(e) : extra(e)).getLong("disabledUntil")
+    return dev.cybernetics2077.net.NetRuntime.inNet(e)
+        || (e.level().isClientSide ? client.apply(e) : extra(e)).getLong("disabledUntil")
             > e.level().getGameTime()
         || dev.cybernetics2077.combat.UltimateHacks.incapacitated(e)
         || dev.cybernetics2077.net.NetRuntime.jammed(e)
@@ -380,7 +381,9 @@ public final class ExpansionRuntime {
   }
 
   public static void tick(LivingEntity e) {
-    if (!(e.level() instanceof ServerLevel) || !operational(e)) return;
+    if (!(e.level() instanceof ServerLevel)
+        || !operational(e)
+        || dev.cybernetics2077.net.NetRuntime.inNet(e)) return;
     var x = extra(e);
     long n = e.level().getGameTime();
     boolean combat = n - lastActivity(e) < 100 || e instanceof Mob m && m.getTarget() != null;
@@ -551,6 +554,7 @@ public final class ExpansionRuntime {
 
   @SubscribeEvent
   public static void outgoing(LivingIncomingDamageEvent event) {
+    if (dev.cybernetics2077.forbidden.ForbiddenRuntime.secondary()) return;
     if (!(event.getSource().getEntity() instanceof LivingEntity e) || e.level().isClientSide)
       return;
     event.setAmount(

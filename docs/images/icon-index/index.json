@@ -470,6 +470,12 @@
       "number": 70
     },
     {
+      "icon": "predatory_motor_lattice",
+      "category": "nervous_system",
+      "name": "Predatory Motor Lattice",
+      "number": 146
+    },
+    {
       "icon": "reflex_tuner",
       "category": "nervous_system",
       "name": "Reflex Tuner",
@@ -492,6 +498,12 @@
       "category": "nervous_system",
       "name": "Synaptic Accelerator",
       "number": 74
+    },
+    {
+      "icon": "temporal_echo_regulator",
+      "category": "nervous_system",
+      "name": "Temporal Echo Regulator",
+      "number": 147
     },
     {
       "icon": "tyrosine_injector",
@@ -612,6 +624,12 @@
       "category": "integumentary_system",
       "name": "Defenzikov",
       "number": 94
+    },
+    {
+      "icon": "distributed_pain_matrix",
+      "category": "integumentary_system",
+      "name": "Distributed Pain Matrix",
+      "number": 148
     },
     {
       "icon": "nano_plating",
@@ -860,6 +878,18 @@
       "number": 134
     },
     {
+      "icon": "mercator_component",
+      "category": "utility",
+      "name": "MERCATOR Component",
+      "number": 149
+    },
+    {
+      "icon": "netrunning_chair",
+      "category": "utility",
+      "name": "Netrunning Chair",
+      "number": 150
+    },
+    {
       "icon": "neural_access_terminal",
       "category": "utility",
       "name": "Neural Access Terminal",
@@ -870,6 +900,18 @@
       "category": "utility",
       "name": "PALINODE Cipher",
       "number": 145
+    },
+    {
+      "icon": "palinode_component",
+      "category": "utility",
+      "name": "PALINODE Component",
+      "number": 151
+    },
+    {
+      "icon": "vorax_component",
+      "category": "utility",
+      "name": "VORAX Component",
+      "number": 152
     }
   ],
   "sheets": [
@@ -900,8 +942,8 @@
       "sheet": 3,
       "file": "sheet-03.png",
       "first": 56,
-      "last": 76,
-      "count": 21,
+      "last": 147,
+      "count": 23,
       "categories": [
         "hands",
         "nervous_system"
@@ -911,8 +953,8 @@
       "sheet": 4,
       "file": "sheet-04.png",
       "first": 77,
-      "last": 103,
-      "count": 27,
+      "last": 148,
+      "count": 28,
       "categories": [
         "circulatory_system",
         "integumentary_system"
@@ -922,8 +964,8 @@
       "sheet": 5,
       "file": "sheet-05.png",
       "first": 104,
-      "last": 145,
-      "count": 34,
+      "last": 152,
+      "count": 38,
       "categories": [
         "legs",
         "quickhacks",

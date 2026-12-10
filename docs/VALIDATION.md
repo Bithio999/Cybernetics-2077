@@ -1,5 +1,11 @@
 # Validation
 
+## The Net and Forbidden Cyberware (NeoForge 0.36.0)
+
+**145 JVM tests, 278 standalone GameTests and 304 GameTests with TaCZ/TaCZ Tweaks pass.** New regressions cover physical inventory/stat escrow and recovery, private arenas, all three tool-based AI encounters, fabrication, single-implant installation, damage conservation, echo recursion/armor/bonus handling and prediction cooldown recovery. Native integrated-client review passes gearless entry, authentication/crossing with full integrity, process interfaces and completion, original inventory plus component return, fabrication, ambience and bounded GPU resource rebuild after reload. Strict wiki checks cover **164 pages and 152 icon designs**. Production packaging excludes review fixtures.
+
+[Implementation](development/FORBIDDEN-CYBERWARE-0.36.0.md) · [Results](review/results/forbidden-cyberware-0.36.0.json) · [Captures](PREVIEWS.md#the-net-and-forbidden-cyberware-0360). Native evidence uses software OpenGL, not a hardware performance benchmark or a two-machine latency test. Forge remains **0.20.0**, unchanged.
+
 ## Ultimate quickhacks (NeoForge 0.34.0)
 
 **141 JVM tests, 249 standalone GameTests, 275 with TaCZ/TaCZ Tweaks, and native-client review.** Covers tier limits and saved catalogue IDs, RAM reservation and refunds, line-of-sight interruption, cooldown persistence, Self-ICE, Second Heart, protected shutdown, wake/recovery, forced hostility and passive-animal attacks, PvP/team boundaries, grenade fuse persistence, finite payloads, cover and preserved terrain/containers. Optional tests include loaded explosive ammunition with native block-destruction metadata enabled. [Results](review/results/ultimate-quickhacks-0.34.0.json) · [Implementation and test caveats](development/ULTIMATE-QUICKHACKS-0.34.0.md) · [Native screenshots](PREVIEWS.md#ultimate-quickhacks-0340). Forge remains 0.20.0.

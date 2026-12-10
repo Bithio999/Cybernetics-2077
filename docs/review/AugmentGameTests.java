@@ -303,9 +303,11 @@ public final class AugmentGameTests {
   public static void clairvoyantMarksVisibleEnemiesAndRetainsThem(GameTestHelper h) {
     var p = player(h);
     equip(p, CLAIRVOYANT, 5, 0);
+    h.getLevel().getChunk(h.absolutePos(new BlockPos(2, 90, 8)));
     var zombie = h.spawn(EntityType.ZOMBIE, new BlockPos(2, 90, 8));
     zombie.setNoAi(true);
     zombie.setNoGravity(true);
+    zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
     var cow = h.spawn(EntityType.COW, new BlockPos(5, 90, 8));
     cow.setNoAi(true);
     cow.setNoGravity(true);

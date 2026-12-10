@@ -1,5 +1,13 @@
 # Development preview archive
 
+## The Net and Forbidden Cyberware (0.36.0)
+
+[Player guide](wiki/the-net.md) · [Encounters](wiki/rogue-ai-encounters.md) · [Implementation](development/FORBIDDEN-CYBERWARE-0.36.0.md)
+
+Native 854×480 captures from the integrated Minecraft client, including durable physical recovery and actual fabrication.
+
+[Chair](images/forbidden-0.36.0/netrunning-chair.png) · [Connect](images/forbidden-0.36.0/chair-interface.png) · [PALINODE](images/forbidden-0.36.0/palinode-source-anchored.png) · [MERCATOR](images/forbidden-0.36.0/mercator-signed-ledger.png) · [VORAX](images/forbidden-0.36.0/vorax-prediction.png) · [Fabrication](images/forbidden-0.36.0/forbidden-fabrication.png)
+
 ## Ultimate quickhacks (0.34.0)
 
 [Player guide](wiki/quickhacks.md) · [Implementation](development/ULTIMATE-QUICKHACKS-0.34.0.md)

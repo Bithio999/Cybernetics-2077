@@ -166,6 +166,7 @@ public final class AugmentExpansion {
 
   @SubscribeEvent
   public static void incoming(LivingIncomingDamageEvent e) {
+    if (dev.cybernetics2077.forbidden.ForbiddenRuntime.secondary()) return;
     if (e.getSource().getEntity() instanceof ServerPlayer attacker) {
       if ((e.getSource().is(DamageTypes.PLAYER_ATTACK) || MantisVariant.elemental(e.getSource()))
           && e.getAmount() > 0) {

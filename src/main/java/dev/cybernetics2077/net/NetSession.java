@@ -4,7 +4,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 
-/** Serialized recovery checkpoint: the real inventory never leaves the player. */
+/**
+ * Serialized recovery checkpoint: physical inventory and body state are escrowed on the player
+ * attachment.
+ */
 public final class NetSession implements INBTSerializable<CompoundTag> {
   public CompoundTag data = new CompoundTag();
 

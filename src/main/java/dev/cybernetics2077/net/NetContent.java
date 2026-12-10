@@ -78,6 +78,18 @@ public final class NetContent {
                       .noOcclusion()
                       .lightLevel(s -> 12),
                   "core"));
+  public static final Supplier<Block> CHAIR =
+      BLOCKS.register(
+          "netrunning_chair",
+          () ->
+              new NetrunningChair(
+                  BlockBehaviour.Properties.of()
+                      .strength(4)
+                      .noOcclusion()
+                      .sound(SoundType.METAL)
+                      .lightLevel(s -> 3)));
+  public static final Supplier<Item> CHAIR_ITEM =
+      ITEMS.register("netrunning_chair", () -> new BlockItem(CHAIR.get(), new Item.Properties()));
   public static final Supplier<Item> TERMINAL_ITEM =
       ITEMS.register(
           "neural_access_terminal", () -> new BlockItem(TERMINAL.get(), new Item.Properties()));

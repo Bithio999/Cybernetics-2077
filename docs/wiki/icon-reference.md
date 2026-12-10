@@ -31,3 +31,5 @@ Monowire icons are **#130–#133** on sheet 2. Existing icon numbers are retaine
 Gorilla Arms variants are **#135–#138** on sheet 2.
 
 Ultimate quickhacks and the F-GX grenade are **#139–#143** on sheet 5.
+
+The chair, three Forbidden implants and three AI components are **#146–#152**. Their names and categories are included in the searchable gallery.

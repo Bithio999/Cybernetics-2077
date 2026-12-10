@@ -40,12 +40,21 @@ public final class NetEntityRenderers {
               head.xRot = .45f;
               hat.copyFrom(head);
               leftArm.xRot = rightArm.xRot = -.9f;
-              leftLeg.xRot = rightLeg.xRot = -1.25f;
+              leftLeg.xRot = rightLeg.xRot = -1.4f;
               leftLeg.yRot = .1f;
               rightLeg.yRot = -.1f;
             }
           },
           .35f);
+    }
+
+    @Override
+    public void render(
+        NetBody e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+      pose.pushPose();
+      pose.translate(0, -.55, 0);
+      super.render(e, yaw, partial, pose, buffers, light);
+      pose.popPose();
     }
 
     @Override
@@ -124,7 +133,9 @@ public final class NetEntityRenderers {
     public void render(
         RogueAI e, float yaw, float partial, PoseStack p, MultiBufferSource buffers, int light) {
       float t = e.tickCount + partial;
-      int accent = e.guardian() ? 0xc0ec394e : e.hostile() ? 0xb0ff4c7e : 0x9958becd;
+      int accent =
+          (dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(e.kind()).color & 0xffffff)
+              | 0xc0000000;
       p.pushPose();
       p.translate(0, 1.5 + java.lang.Math.sin(t * .025) * .12, 0);
       p.mulPose(Axis.YP.rotation(t * .008f));
@@ -141,30 +152,80 @@ public final class NetEntityRenderers {
           accent & 0x65ffffff,
           false);
       p.popPose();
-      for (int axis = 0; axis < 3; axis++) {
-        p.pushPose();
-        p.mulPose(Axis.XP.rotation(axis * 1.05f));
-        p.mulPose(Axis.ZP.rotation(axis * .7f + t * .003f));
+      if (e.kind() == 0) {
+        for (int axis = 0; axis < 3; axis++) {
+          p.pushPose();
+          p.mulPose(Axis.XP.rotation(axis * 1.05f));
+          p.mulPose(Axis.ZP.rotation(axis * .7f + t * .003f));
+          var b = buffers.getBuffer(NetPolyMaterial.GLOW);
+          for (int i = 0; i < 96; i++) {
+            if (i % 16 >= 11) continue;
+            float a = i * (float) (java.lang.Math.PI * 2 / 96) + t * .006f,
+                c = a + (float) (java.lang.Math.PI * 2 / 96);
+            float r = 1.24f + axis * .11f;
+            q(
+                b,
+                p.last().pose(),
+                new Vector3f(
+                    (float) java.lang.Math.cos(a) * r, -.008f, (float) java.lang.Math.sin(a) * r),
+                new Vector3f(
+                    (float) java.lang.Math.cos(c) * r, -.008f, (float) java.lang.Math.sin(c) * r),
+                new Vector3f(
+                    (float) java.lang.Math.cos(c) * r, .008f, (float) java.lang.Math.sin(c) * r),
+                new Vector3f(
+                    (float) java.lang.Math.cos(a) * r, .008f, (float) java.lang.Math.sin(a) * r),
+                accent);
+          }
+          p.popPose();
+        }
+
+      } else if (e.kind() == 1) {
+        for (int i = 0; i < 5; i++) {
+          p.pushPose();
+          float a = i * (float) (java.lang.Math.PI * 2 / 5) - t * .003f;
+          p.translate(
+              java.lang.Math.cos(a) * 1.55,
+              java.lang.Math.sin(t * .015 + i) * .22,
+              java.lang.Math.sin(a) * 1.55);
+          p.mulPose(Axis.YP.rotation(-a));
+          var b = buffers.getBuffer(NetPolyMaterial.GLOW);
+          for (int j = 0; j < 5; j++) {
+            float y = -.45f + j * .19f;
+            q(
+                b,
+                p.last().pose(),
+                new Vector3f(-.34f, y, 0),
+                new Vector3f(.34f, y, 0),
+                new Vector3f(.34f, y + .024f, 0),
+                new Vector3f(-.34f, y + .024f, 0),
+                accent);
+          }
+          q(
+              buffers.getBuffer(NetPolyMaterial.SOLID),
+              p.last().pose(),
+              new Vector3f(-.4f, -.55f, .01f),
+              new Vector3f(.4f, -.55f, .01f),
+              new Vector3f(.4f, .55f, .01f),
+              new Vector3f(-.4f, .55f, .01f),
+              0xe0111015);
+          p.popPose();
+        }
+      } else {
         var b = buffers.getBuffer(NetPolyMaterial.GLOW);
-        for (int i = 0; i < 96; i++) {
-          if (i % 16 >= 11) continue;
-          float a = i * (float) (java.lang.Math.PI * 2 / 96) + t * .006f,
-              c = a + (float) (java.lang.Math.PI * 2 / 96);
-          float r = 1.24f + axis * .11f;
+        for (int i = 0; i < 8; i++) {
+          p.pushPose();
+          p.mulPose(Axis.YP.rotation(i * (float) java.lang.Math.PI / 4 + t * .002f));
+          p.mulPose(Axis.ZP.rotation(i % 2 == 0 ? .5f : -.5f));
           q(
               b,
               p.last().pose(),
-              new Vector3f(
-                  (float) java.lang.Math.cos(a) * r, -.008f, (float) java.lang.Math.sin(a) * r),
-              new Vector3f(
-                  (float) java.lang.Math.cos(c) * r, -.008f, (float) java.lang.Math.sin(c) * r),
-              new Vector3f(
-                  (float) java.lang.Math.cos(c) * r, .008f, (float) java.lang.Math.sin(c) * r),
-              new Vector3f(
-                  (float) java.lang.Math.cos(a) * r, .008f, (float) java.lang.Math.sin(a) * r),
+              new Vector3f(.4f, -.14f, 0),
+              new Vector3f(2.15f, 0, 0),
+              new Vector3f(.4f, .14f, 0),
+              new Vector3f(.4f, .14f, 0),
               accent);
+          p.popPose();
         }
-        p.popPose();
       }
       for (int i = 0; i < 6; i++) {
         p.pushPose();

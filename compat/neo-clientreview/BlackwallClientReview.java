@@ -1,22 +1,29 @@
 package dev.cybernetics2077.compat.review;
 
 import dev.cybernetics2077.*;
+import dev.cybernetics2077.city.*;
 import dev.cybernetics2077.combat.*;
 import dev.cybernetics2077.cyberware.*;
-import dev.cybernetics2077.deck.*;
+import dev.cybernetics2077.forbidden.*;
 import dev.cybernetics2077.net.*;
 import java.nio.file.*;
+import java.util.Set;
 import net.minecraft.client.*;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.*;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
 
-/** Disposable real-dimension visual and lifecycle fixture. Never included by production builds. */
+/**
+ * Native rendering, real player escrow/checkpoint, tools, crossing and fabrication. Disposable
+ * save.
+ */
 public final class BlackwallClientReview {
   private static volatile Throwable failure;
   private static int time;
+  private static int doc;
+  private static final BlockPos CHAIR = new BlockPos(0, 120, 0);
 
   private static void server(java.util.function.Consumer<ServerPlayer> fn) {
     var mc = Minecraft.getInstance();
@@ -32,19 +39,71 @@ public final class BlackwallClientReview {
             });
   }
 
+  private static void check(boolean value, String what) {
+    if (!value) throw new IllegalStateException(what);
+  }
+
   private static void shot(Path out, String name) {
     Screenshot.grab(
         out.toFile(), name + ".png", Minecraft.getInstance().getMainRenderTarget(), m -> {});
   }
 
-  public static void tick(int t, Path out) throws Exception {
-    if (failure != null) throw new IllegalStateException("Blackwall server review", failure);
+  private static void view(ServerPlayer p) {
+    p.teleportTo(
+        p.serverLevel(), NetRuntime.data(p).getInt("arenaX") + .5, 97, 212.5, Set.of(), 0, -4);
+    NetNetwork.send(p);
+  }
+
+  private static void tool(ServerPlayer p, int tool, int node) {
+    var v = NetEncounter.node(p, node);
+    p.setPos(v.x, 97, v.z - 3);
+    NetEncounter.interact(p, tool, node);
+  }
+
+  private static void stage(ServerPlayer p, ForbiddenKind kind) {
+    var s = NetRuntime.data(p);
+    s.putInt("kind", kind.ordinal());
+    s.putBoolean("encounterStarted", false);
+    s.putBoolean("done", false);
+    s.putInt("inspected", -1);
+    s.putString("verified", "");
+    s.putInt("offerVersion", 0);
+    s.putLong("anchorReady", 0);
+    s.putLong("exposedUntil", 0);
+    s.putLong("impactAt", 0);
+    s.putLong("attackAt", p.level().getGameTime() + 100);
+    s.putInt("predictionNode", 0);
+    var ai = NetRuntime.rogue(p);
+    if (ai != null) ai.kind(kind.ordinal());
+    NetEncounter.start(p);
+    view(p);
+  }
+
+  public static void tick(int ignored, Path out) throws Exception {
+    if (failure != null) throw new IllegalStateException("Native Forbidden review", failure);
     var mc = Minecraft.getInstance();
     if (mc.getOverlay() != null || mc.isPaused()) return;
-    if (time == 279
-        && dev.cybernetics2077.client.net.NetClient.state.getLong("breachEnd")
-            >= mc.level.getGameTime() - 4) return;
     time++;
+    if (time % 5 == 0)
+      server(
+          p -> {
+            try {
+              Files.writeString(
+                  out.resolve("states.txt"),
+                  time
+                      + " pos="
+                      + p.position()
+                      + " below="
+                      + p.level().getBlockState(p.blockPosition().below())
+                      + " integrity="
+                      + NetRuntime.data(p).getFloat("integrity")
+                      + "\n",
+                  StandardOpenOption.CREATE,
+                  StandardOpenOption.APPEND);
+            } catch (Exception ex) {
+              throw new IllegalStateException(ex);
+            }
+          });
     if (time == 1) {
       Files.createDirectories(out);
       mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -53,135 +112,218 @@ public final class BlackwallClientReview {
       mc.setScreen(null);
       server(
           p -> {
-            if (NetRuntime.active(p)) NetRuntime.finish(p, "REVIEW RESET");
+            if (NetRuntime.active(p)) NetRuntime.finish(p, "RESET");
             p.setGameMode(GameType.SURVIVAL);
             p.getPersistentData().remove(UltimateHacks.DATA);
-            p.teleportTo(p.server.overworld(), 0.5, 120, -2.5, java.util.Set.of(), 0, 0);
+            p.teleportTo(p.server.overworld(), .5, 120, -4.5, Set.of(), 0, 16);
             p.setHealth(p.getMaxHealth());
             p.setNoGravity(false);
             p.removeAllEffects();
             p.setData(Cybernetics2077.AUGMENT_STATE, new AugmentState());
             p.setData(
                 Cybernetics2077.PSYCHOSIS, new dev.cybernetics2077.psychosis.CyberpsychosisState());
-            p.setData(NetContent.SESSION.get(), new NetSession());
+            p.setData(NetContent.SESSION, new NetSession());
+            p.setData(ForbiddenContent.STATE, new ForbiddenState());
             var inv = p.getData(Cybernetics2077.CYBERWARE);
             for (int i = 0; i < inv.getSlots(); i++) inv.setStackInSlot(i, ItemStack.EMPTY);
-            inv.setStackInSlot(
-                CyberwareCategory.FACE.firstSlot(),
-                new ItemStack(Cybernetics2077.OPTICS_TIERS.get(4).get()));
-            inv.setStackInSlot(
-                CyberwareCategory.OPERATING_SYSTEM.firstSlot(),
-                new ItemStack(Cybernetics2077.deck(CyberdeckItem.Model.TETRATRONIC, 5)));
-            p.getData(dev.cybernetics2077.city.CityContent.ACCOUNT.get()).reputation(50);
-            for (int x = -4; x <= 4; x++)
-              for (int z = -5; z <= 5; z++)
+            p.getInventory().clearContent();
+            p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 7));
+            p.getData(CityContent.ACCOUNT).setStreetCred(50);
+            p.getData(CityContent.ACCOUNT).credit(500000);
+            for (int x = -9; x <= 9; x++)
+              for (int z = -8; z <= 7; z++)
                 p.serverLevel()
                     .setBlock(new BlockPos(x, 119, z), Blocks.SMOOTH_STONE.defaultBlockState(), 3);
-            p.serverLevel()
-                .setBlock(
-                    new BlockPos(0, 120, 0), NetContent.TERMINAL.get().defaultBlockState(), 3);
+            for (var entity : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(20)))
+              if (entity instanceof net.minecraft.world.entity.Mob
+                  || entity instanceof net.minecraft.world.entity.item.ItemEntity) entity.discard();
+            for (int x = -5; x <= 5; x++)
+              for (int y = 120; y <= 124; y++)
+                for (int z = -6; z <= 6; z++)
+                  p.serverLevel()
+                      .setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+            var s =
+                NetContent.CHAIR
+                    .get()
+                    .defaultBlockState()
+                    .setValue(NetrunningChair.FACING, Direction.SOUTH);
+            p.serverLevel().setBlock(CHAIR, s, 3);
+            p.serverLevel().setBlock(CHAIR.south(), s.setValue(NetrunningChair.FOOT, true), 3);
             p.setOnGround(true);
             CyberwareRuntime.broadcast(p);
-            NetNetwork.open(p, new BlockPos(0, 120, 0));
           });
     }
-    if (time == 30) shot(out, "neural-terminal-menu");
-    if (time == 40) {
+    if (time == 20) server(p -> p.teleportTo(p.serverLevel(), 3.5, 120, 4.5, Set.of(), 140, 18));
+    if (time == 28) shot(out, "netrunning-chair");
+    if (time == 30) server(p -> NetNetwork.open(p, CHAIR));
+    if (time == 50) shot(out, "chair-interface");
+    if (time == 55) {
       mc.setScreen(null);
       server(
           p -> {
-            if (!NetRuntime.enter(p, new BlockPos(0, 120, 0)))
-              throw new IllegalStateException("Could not enter generated Net");
+            check(NetRuntime.enter(p, CHAIR), "Gearless chair entry rejected");
+            check(p.getInventory().isEmpty(), "Physical inventory entered Net");
+            check(NetRuntime.data(p).contains("physical"), "No durable escrow");
+            NetRuntime.data(p).putInt("kind", 0);
           });
     }
-    if (time == 90) {
-      if (!dev.cybernetics2077.client.net.NetClient.inside())
-        throw new IllegalStateException("Client Net dimension unavailable");
-      shot(out, "net-hub");
+    if (time == 100) {
+      check(dev.cybernetics2077.client.net.NetClient.inside(), "Client dimension missing");
+      check(dev.cybernetics2077.client.net.NetClient.ambiencePlaying(), "Net ambience absent");
+      shot(out, "blackwall-ingress");
+      server(p -> NetRuntime.command(p, 3));
     }
-    if (time == 105)
+    if (time == 145) shot(out, "blackwall-authentication");
+    if (time == 235)
       server(
           p -> {
-            p.teleportTo(p.serverLevel(), .5, 97, 103.5, java.util.Set.of(), 0, -12);
+            p.teleportTo(p.serverLevel(), .5, 97, 125.9, Set.of(), 0, 0);
+            check(NetRuntime.startCrossing(p), "Authorized crossing failed");
           });
-    if (time == 135) {
-      if (!dev.cybernetics2077.client.net.NetClient.ambiencePlaying())
-        throw new IllegalStateException("Ambience loop not active");
-      shot(out, "blackwall-approach");
-    }
-    if (time == 150)
+    if (time == 265) shot(out, "blackwall-contact");
+    if (time == 285) shot(out, "blackwall-transition");
+    if (time == 330) {
       server(
           p -> {
-            var s = p.getData(NetContent.SESSION.get()).data;
-            s.putInt("relays", 7);
-            p.teleportTo(p.serverLevel(), .5, 97, 113.5, java.util.Set.of(), 0, 0);
-            NetRuntime.command(p, 3);
+            check(
+                NetEncounter.inside(p) && NetRuntime.rogue(p) != null,
+                "Private AI encounter absent");
+            check(p.getInventory().isEmpty(), "Inventory leaked");
+            check(
+                NetRuntime.data(p).getFloat("integrity") == 100,
+                "Crossing incorrectly cost integrity");
+            view(p);
           });
-    if (time == 180) shot(out, "blackwall-handshake");
-    if (time == 205)
+    }
+    if (time == 350) shot(out, "palinode-archive");
+    if (time == 355)
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            int[] order = s.getIntArray("order");
+            tool(p, 0, order[0]);
+            tool(p, 2, order[0]);
+            view(p);
+          });
+    if (time == 375) shot(out, "palinode-source-anchored");
+    if (time == 380)
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            for (int round = 0; round < 3; round++) {
+              s.putLong("demoUntil", p.level().getGameTime() - 1);
+              s.putLong("anchorReady", 0);
+              int[] order = s.getIntArray("order");
+              tool(p, 2, order[0]);
+              for (int i = 1; i < 4; i++) tool(p, 1, order[i]);
+            }
+            check(
+                s.getBoolean("done") && s.getInt("pendingComponents") == 1,
+                "PALINODE route/reward failed");
+            view(p);
+          });
+    if (time == 405) {
+      shot(out, "palinode-component-secured");
       mc.reloadResourcePacks()
           .whenComplete(
               (v, error) -> {
                 if (error != null) failure = error;
               });
-    if (time == 275 && !dev.cybernetics2077.client.net.NetClient.ambiencePlaying())
-      throw new IllegalStateException("Ambience did not recover after resource reload");
-    if (time == 280)
-      server(
-          p -> {
-            p.teleportTo(p.serverLevel(), .5, 97, 125.9, java.util.Set.of(), 0, 0);
-            if (!NetRuntime.startCrossing(p))
-              throw new IllegalStateException("Touch crossing rejected");
-          });
-    if (time == 303) shot(out, "blackwall-contact");
-    if (time == 325) shot(out, "blackwall-crossing");
-    if (time == 370)
-      server(
-          p -> {
-            if (p.getZ() <= 128 || !NetRuntime.active(p))
-              throw new IllegalStateException("Crossing failed");
-            p.teleportTo(p.serverLevel(), .5, 97, 232, java.util.Set.of(), 0, -8);
-          });
-    if (time == 400) shot(out, "old-net-palinode");
+    }
+    if (time == 413)
+      check(
+          dev.cybernetics2077.client.net.NetClient.ambiencePlaying(),
+          "Ambience did not resume after reload");
     if (time == 415)
       server(
           p -> {
-            var ai = NetRuntime.rogue(p);
-            if (ai == null) throw new IllegalStateException("No Palinode");
-            ai.hostile(true);
+            stage(p, ForbiddenKind.MERCATOR);
+            tool(p, 1, 0);
+            tool(p, 1, NetRuntime.data(p).getInt("goodNode"));
+            tool(p, 0, NetRuntime.data(p).getInt("goodNode"));
+            view(p);
           });
-    if (time == 435)
+    if (time == 445) shot(out, "mercator-signed-ledger");
+    if (time == 450)
       server(
           p -> {
-            p.teleportTo(
-                p.serverLevel(), p.getX(), p.getY(), p.getZ(), java.util.Set.of(), p.getYRot(), 22);
+            stage(p, ForbiddenKind.VORAX);
+            var s = NetRuntime.data(p);
+            p.setPos(s.getInt("arenaX") + .5, 97, 240);
+            tool(p, 0, 0);
+            p.setPos(s.getInt("arenaX") + .5, 97, 240);
+            NetEncounter.interact(p, 2, 0);
+            s.putLong("attackAt", p.level().getGameTime() + 1);
           });
-    if (time == 440) shot(out, "palinode-attack");
-    if (time == 448)
+    if (time == 459)
       server(
           p -> {
-            p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), java.util.Set.of(), 180, 0);
+            var s = NetRuntime.data(p);
+            p.teleportTo(p.serverLevel(), s.getInt("arenaX") + 8, 97, 219, Set.of(), 0, 16);
           });
-    if (time == 460) shot(out, "blackwall-return-view");
-    if (time == 465)
+    if (time == 475) shot(out, "vorax-prediction");
+    if (time == 510)
       server(
           p -> {
-            NetRuntime.finish(p, "REVIEW COMPLETE");
-            if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD)
-              throw new IllegalStateException("Return failed");
+            check(
+                NetRuntime.data(p).getLong("exposedUntil") > p.level().getGameTime(),
+                "Frozen prediction did not expose");
+            view(p);
           });
-    if (time == 490) {
-      if (dev.cybernetics2077.client.net.NetScene.lastVertices < 32768
-          || dev.cybernetics2077.client.net.NetScene.lastVertices > 50000)
-        throw new IllegalStateException("Static mesh budget leaked across resource reload");
-      if (dev.cybernetics2077.client.net.NetClient.inside())
-        throw new IllegalStateException("Client stayed in Net");
+    if (time == 520) shot(out, "vorax-exposed-thread");
+    if (time == 530)
+      server(
+          p -> {
+            NetRuntime.finish(p, "REVIEW RETURN");
+            check(
+                p.level().dimension() == Level.OVERWORLD
+                    && p.getInventory().countItem(Items.DIAMOND) == 7
+                    && p.getInventory()
+                            .countItem(
+                                ForbiddenContent.COMPONENTS.get(ForbiddenKind.PALINODE).get())
+                        == 1,
+                "Physical restoration/component delivery failed");
+            var npc = CityContent.RIPPERDOC.get().create(p.serverLevel());
+            npc.moveTo(p.getX() + 1, p.getY(), p.getZ(), 90, 0);
+            npc.setNoAi(true);
+            npc.setNoGravity(true);
+            p.serverLevel().addFreshEntity(npc);
+            doc = npc.getId();
+            p.getInventory()
+                .setItem(2, new ItemStack(ForbiddenFabrication.base(ForbiddenKind.PALINODE)));
+            p.openMenu(
+                new net.minecraft.world.SimpleMenuProvider(
+                    (id, inv, player) -> new RipperdocMenu(id, inv, doc),
+                    net.minecraft.network.chat.Component.literal("RIPPERDOC")),
+                b -> b.writeVarInt(doc));
+            ((RipperdocMenu) p.containerMenu).clickMenuButton(p, 12);
+          });
+    if (time == 565) shot(out, "forbidden-fabrication");
+    if (time == 575)
+      server(
+          p -> {
+            check(
+                ((RipperdocMenu) p.containerMenu).clickMenuButton(p, 4000),
+                "Native fabrication failed");
+          });
+    if (time == 595) shot(out, "forbidden-fabricated");
+    if (time == 610) {
+      mc.setScreen(null);
+      server(p -> p.closeContainer());
+    }
+    if (time == 625) {
+      check(!dev.cybernetics2077.client.net.NetClient.inside(), "Client failed return");
+      check(
+          dev.cybernetics2077.client.net.NetScene.lastVertices > 32000
+              && dev.cybernetics2077.client.net.NetScene.lastVertices < 55000,
+          "Static mesh budget leaked across reload");
       Files.writeString(
           out.resolve("passed.txt"),
-          "PASS: real terminal, generated Net dimension, shader compilation, static GPU"
-              + " lattice/wall, handshake/touch/crossing, rogue-AI spawn/attack, physical anchor"
-              + " and restored origin dimension; ambience before/after resource reload and bounded"
-              + " GPU meshes.\n");
+          "PASS: native chair interface, gearless entry, physical player checkpoint, empty"
+              + " inventory, Blackwall authentication/contact/crossing, private PALINODE"
+              + " reconstruction/reward, MERCATOR signed claims, VORAX frozen-prediction evasion,"
+              + " original inventory and typed component restored, ripperdoc fabrication; shader"
+              + " and static geometry rendered.\n");
       mc.stop();
     }
   }

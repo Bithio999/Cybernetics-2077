@@ -77,10 +77,12 @@ Number,Name,Category,Texture
 68,Deep-field Visual Interface,Nervous System,deep_field_visual_interface
 69,Kerenzikov,Nervous System,kerenzikov
 70,NeoFiber,Nervous System,neofiber
+146,Predatory Motor Lattice,Nervous System,predatory_motor_lattice
 71,Reflex Tuner,Nervous System,reflex_tuner
 72,Revulsor,Nervous System,revulsor
 73,Stabber,Nervous System,stabber
 74,Synaptic Accelerator,Nervous System,synaptic_accelerator
+147,Temporal Echo Regulator,Nervous System,temporal_echo_regulator
 75,Tyrosine Injector,Nervous System,tyrosine_injector
 76,Visual Cortex Support,Nervous System,visual_cortex_support
 77,Adrenaline Booster,Circulatory System,adrenaline_booster
@@ -101,6 +103,7 @@ Number,Name,Category,Texture
 92,Cogito Lattice,Integumentary System,cogito_lattice
 93,Countershell,Integumentary System,countershell
 94,Defenzikov,Integumentary System,defenzikov
+148,Distributed Pain Matrix,Integumentary System,distributed_pain_matrix
 95,Nano-plating,Integumentary System,nano_plating
 96,Optical Camo,Integumentary System,optical_camo
 97,Pain Editor,Integumentary System,pain_editor
@@ -142,5 +145,9 @@ Number,Name,Category,Texture
 128,Iconic Requisition Chip — Tier 4,Utility items,iconic_requisition_tier_4
 129,Iconic Requisition Chip — Tier 5,Utility items,iconic_requisition_tier_5
 134,Immunoblocker,Utility items,immunoblocker
+149,MERCATOR Component,Utility items,mercator_component
+150,Netrunning Chair,Utility items,netrunning_chair
 144,Neural Access Terminal,Utility items,neural_access_terminal
 145,PALINODE Cipher,Utility items,rogue_ai_fragment
+151,PALINODE Component,Utility items,palinode_component
+152,VORAX Component,Utility items,vorax_component

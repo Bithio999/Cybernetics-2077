@@ -54,6 +54,13 @@ public final class NetClient {
     if (!inside() || mc.player == null) return false;
     var p = mc.player;
     if (locked(p)) return true;
+    if (state.getBoolean("arena")) {
+      if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+          && mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof NetNodeBlock)
+        return false;
+      send(40 + Math.clamp(p.getInventory().selected, 0, 2));
+      return true;
+    }
     if (Math.abs(p.getZ() - 128) > 3
         || Math.abs(p.getX()) > 5
         || Math.abs(p.getY() - 97) > 2
@@ -66,6 +73,22 @@ public final class NetClient {
 
   public static void send(int action) {
     PacketDistributor.sendToServer(new NetNetwork.Command(action));
+  }
+
+  @SubscribeEvent
+  public static void scroll(net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent e) {
+    var mc = Minecraft.getInstance();
+    if (!inside()
+        || mc.player == null
+        || mc.screen != null
+        || !state.getBoolean("arena")
+        || e.getScrollDeltaY() == 0) return;
+    mc.player.getInventory().selected =
+        Math.floorMod(
+            Math.clamp(mc.player.getInventory().selected, 0, 2)
+                + (e.getScrollDeltaY() < 0 ? 1 : -1),
+            3);
+    e.setCanceled(true);
   }
 
   @SubscribeEvent
@@ -105,40 +128,8 @@ public final class NetClient {
     var g = e.getGuiGraphics();
     int w = g.guiWidth(), h = g.guiHeight();
     long t = mc.level.getGameTime();
-    float partial = mc.getTimer().getGameTimeDeltaPartialTick(false),
-        cor = state.getFloat("corruption");
-    boolean scan = dev.cybernetics2077.client.ui.ScannerClient.active();
-    if (!scan) {
-      String title = state.getBoolean("beyond") ? "OLD NET // UNTRUSTED" : "LOCAL NET // ANCHORED";
-      g.fill(8, 8, 8 + mc.font.width(title) + 12, 29, 0xc0091119);
-      g.fill(8, 8, 10, 29, state.getBoolean("beyond") ? 0xfff25678 : 0xff64b9c4);
-      g.drawString(mc.font, title, 15, 15, 0xffb0c6cd, false);
-      String text = "NEURAL EXPOSURE  " + (int) cor + "%";
-      g.drawString(
-          mc.font,
-          text,
-          w - mc.font.width(text) - 12,
-          12,
-          cor >= 70 ? 0xffef5c76 : 0xff98b0bd,
-          false);
-      g.fill(w - 112, 25, w - 12, 27, 0xff14212b);
-      g.fill(w - 112, 25, w - 112 + (int) cor, 27, cor >= 70 ? 0xffed5573 : 0xff55b7c2);
-      g.drawString(
-          mc.font,
-          KEY.getTranslatedKeyMessage().getString() + "  UPLINK / DISCONNECT",
-          12,
-          h - 46,
-          0xff587582,
-          false);
-      if (!state.getBoolean("beyond")) {
-        int mask = state.getInt("relays");
-        String row = "AUTHENTICATION ECHOES  " + Integer.bitCount(mask) + " / 3";
-        g.drawString(mc.font, row, (w - mc.font.width(row)) / 2, 37, 0xff708e9c, false);
-      } else {
-        String row = "PALINODE ECHOES  " + Integer.bitCount(state.getInt("echoes")) + " / 3";
-        g.drawString(mc.font, row, (w - mc.font.width(row)) / 2, 37, 0xffa8748c, false);
-      }
-    }
+    float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
+    dev.cybernetics2077.client.ui.NetHud.render(g, state);
     if (state.getLong("breachEnd") > t) {
       float p = Math.clamp((t + partial - state.getLong("breachStart")) / 120f, 0, 1);
       String text = "BLACKWALL // HANDSHAKE  " + (int) (100 * p) + "%";
@@ -166,19 +157,27 @@ public final class NetClient {
       float blackout = (float) Math.exp(-Math.pow((q - .74) / .085, 2));
       if (blackout > .02) g.fill(0, 0, w, h, ((int) (blackout * 245) << 24) | 0x100208);
     }
-    if (cor > 40) {
-      float strength = (cor - 40) / 60f;
-      for (int i = 0; i < 5; i++) {
-        int y = Math.floorMod((int) t * 9 + i * 67, h);
-        int alpha = (int) (22 * strength);
-        g.fill(0, y, w, y + 1, (alpha << 24) | 0xc52853);
-      }
-      if (cor >= 70)
-        g.drawString(
-            mc.font, "SIGNAL INTEGRITY LOST // CYBERWARE INTERFERENCE", 12, 54, 0xffd86683, false);
-    }
     double entrance = Math.clamp((t + partial - arrived) / 32., 0, 1);
     if (entrance < 1) g.fill(0, 0, w, h, ((int) (255 * (1 - entrance)) << 24) | 0x010307);
+  }
+
+  @SubscribeEvent
+  public static void layer(RenderGuiLayerEvent.Pre e) {
+    if (inside()) {
+      var id = e.getName();
+      String path = id.getPath();
+      if (java.util.Set.of(
+              "hotbar",
+              "player_health",
+              "armor_level",
+              "food_level",
+              "air_level",
+              "experience_bar",
+              "experience_level",
+              "selected_item_name",
+              "effects")
+          .contains(path)) e.setCanceled(true);
+    }
   }
 
   @EventBusSubscriber(
@@ -196,11 +195,7 @@ public final class NetClient {
       e.enqueueWork(
           () -> {
             NetNetwork.receiver = NetClient::receive;
-            NetRuntime.clientJammed =
-                l ->
-                    l == Minecraft.getInstance().player
-                        && inside()
-                        && state.getFloat("corruption") >= 70;
+            NetRuntime.clientJammed = l -> l == Minecraft.getInstance().player && inside();
             NetRuntime.clientFrozen = NetClient::locked;
           });
     }

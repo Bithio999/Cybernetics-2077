@@ -1,15 +1,15 @@
 package dev.cybernetics2077.client.ui;
 
 import dev.cybernetics2077.client.net.NetClient;
-import dev.cybernetics2077.net.NetRules;
+import dev.cybernetics2077.forbidden.ForbiddenKind;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** Concise dossier-style uplink. Actions stay stable while live counters refresh. */
+/** External hardware and known signals; physical equipment never gates an avatar's tools. */
 public final class NetAccessScreen extends net.minecraft.client.gui.screens.Screen {
   private final String view;
   private int left, top, wide, tall;
-  private CyberActionButton primary, secondary;
+  private CyberActionButton connect, signal;
 
   public NetAccessScreen(String view) {
     super(Component.literal("Neural Uplink"));
@@ -19,43 +19,52 @@ public final class NetAccessScreen extends net.minecraft.client.gui.screens.Scre
   @Override
   protected void init() {
     wide = Math.min(440, width - 24);
-    tall = Math.min(262, height - 22);
+    tall = Math.min(248, height - 22);
     left = (width - wide) / 2;
     top = (height - tall) / 2;
-    primary =
+    connect =
         addRenderableWidget(
             new CyberActionButton(
                 left + 18,
-                top + tall - 40,
+                top + tall - 38,
                 wide / 2 - 25,
                 22,
                 Component.literal(
                     view.equals("terminal")
-                        ? "ESTABLISH LINK"
-                        : view.equals("breach")
-                            ? "OPEN BREACH"
-                            : view.equals("archive") ? "RETURN THE ECHOES" : "DISCONNECT"),
+                        ? "CONNECT"
+                        : view.equals("breach") ? "AUTHENTICATE" : "DISCONNECT"),
                 () -> {
-                  NetClient.send(
-                      view.equals("terminal")
-                          ? 1
-                          : view.equals("breach") ? 3 : view.equals("archive") ? 4 : 2);
-                  if (!view.equals("archive")) onClose();
+                  NetClient.send(view.equals("terminal") ? 1 : view.equals("breach") ? 3 : 2);
+                  onClose();
                 }));
-    secondary =
-        addRenderableWidget(
-            new CyberActionButton(
-                left + wide / 2 + 7,
-                top + tall - 40,
-                wide / 2 - 25,
-                22,
-                Component.literal(view.equals("archive") ? "TAKE THE ARCHIVE" : "CLOSE"),
-                () -> {
-                  if (view.equals("archive")) {
-                    NetClient.send(5);
-                    onClose();
-                  } else onClose();
-                }));
+    addRenderableWidget(
+        new CyberActionButton(
+            left + wide / 2 + 7,
+            top + tall - 38,
+            wide / 2 - 25,
+            22,
+            Component.literal("CLOSE"),
+            this::onClose));
+    if (view.equals("terminal"))
+      signal =
+          addRenderableWidget(
+              new CyberActionButton(
+                  left + 18,
+                  top + tall - 70,
+                  wide - 36,
+                  20,
+                  Component.literal("SIGNAL"),
+                  () -> {
+                    int current = NetClient.state.getInt("selectedSignal"),
+                        known = NetClient.state.getInt("discoveredSignals");
+                    for (int i = 1; i <= 4; i++) {
+                      int next = (current + i) % 4;
+                      if (next == 0 || (known & (1 << (next - 1))) != 0) {
+                        NetClient.send(30 + next);
+                        break;
+                      }
+                    }
+                  }));
   }
 
   @Override
@@ -67,111 +76,73 @@ public final class NetAccessScreen extends net.minecraft.client.gui.screens.Scre
   public void render(GuiGraphics g, int mx, int my, float partial) {
     renderBackground(g, mx, my, partial);
     CyberBatch.begin();
-    var s = NetClient.state;
-    boolean dark = view.equals("breach") || view.equals("archive"),
-        archive = view.equals("archive");
-    int accent = dark ? 0xffe86b92 : ServiceStyle.CYAN;
     g.pose().pushPose();
     g.pose().translate(left, top, 0);
     var c = new CyberCanvas(g, 1);
-    ServiceStyle.frame(c, wide, tall, accent);
-    c.text(
-        archive
-            ? "PALINODE // A17"
-            : view.equals("breach") ? "BLACKWALL // INGRESS" : "NEURAL ACCESS",
-        18,
-        10,
-        11,
-        accent);
-    c.right("LINK PROTOCOL 01", wide - 18, 12, 7, ServiceStyle.MUTED);
-    c.body(
-        view.equals("terminal")
-            ? "Leave a physical anchor. Enter the Net."
-            : archive
-                ? "An intelligence is waiting for your answer."
-                : view.equals("breach")
-                    ? "The boundary is watching your handshake."
-                    : "Your physical anchor remains at the access terminal.",
-        18,
-        37,
-        10,
-        ServiceStyle.INK);
-    int y = 54;
-    int rowStep = Math.min(42, (tall - 110) / 3);
-    String[] labels =
-        view.equals("terminal")
-            ? new String[] {"OPTICS + CYBERDECK", "PHYSICAL ANCHOR", "EMERGENCY EXTRACTION"}
-            : view.equals("breach")
-                ? new String[] {"AUTHENTICATION ECHOES", "CYBERDECK / STREET CRED", "BREACH WINDOW"}
-                : archive
-                    ? new String[] {"RECOVERED ECHOES", "PALINODE", "ARCHIVE REWARD"}
-                    : new String[] {"LOCATION", "NEURAL EXPOSURE", "ARCHIVE"};
-    String[] values =
-        view.equals("terminal")
-            ? new String[] {
-              s.getInt("deckTier") > 0
-                  ? "CYBERDECK T" + s.getInt("deckTier")
-                  : "CYBERDECK REQUIRED",
-              "Vulnerable while you are linked",
-              NetClient.KEY.getTranslatedKeyMessage().getString() + " opens the uplink anywhere"
-            }
-            : view.equals("breach")
-                ? new String[] {
-                  Integer.bitCount(s.getInt("relays")) + " / 3  //  Required: 3",
-                  "T" + s.getInt("deckTier") + " / " + s.getInt("cred") + "  //  Required: T4 / 30",
-                  "6-second handshake / 30-second crossing"
-                }
-                : archive
-                    ? new String[] {
-                      Integer.bitCount(s.getInt("echoes")) + " / 3",
-                      s.getBoolean("combat")
-                          ? "Hostile // evade the captured aim"
-                          : "Return the echoes, or challenge its claim",
-                      s.getBoolean("rewarded")
-                          ? "First-clear reward already recovered"
-                          : "PALINODE Cipher + 6,000 eddies"
-                    }
-                    : new String[] {
-                      s.getBoolean("beyond") ? "Beyond the Blackwall" : "Local Net",
-                      (int) s.getFloat("corruption") + "%  //  100% forces extraction",
-                      s.getBoolean("recovered") ? "Recovered" : "Not yet recovered"
-                    };
-    for (int i = 0; i < 3; i++) {
-      c.rect(18, y, 2, rowStep - 4, accent);
-      c.text(labels[i], 27, y + 2, 8, ServiceStyle.MUTED);
-      c.body(values[i], 27, y + 15, 9, ServiceStyle.INK);
-      y += rowStep;
-    }
-    if (tall >= 250)
-      c.body(
-          view.equals("terminal")
-              ? "Carry your gear. Protect the body you leave behind."
-              : archive
-                  ? "Taking the archive starts a fight. Returning echoes releases it."
-                  : "Repeated breaches increase the Blackwall's attention.",
+    var s = NetClient.state;
+    boolean terminal = view.equals("terminal"), breach = view.equals("breach");
+    int color = breach ? 0xffed78a3 : ServiceStyle.CYAN;
+    try {
+      ServiceStyle.frame(c, wide, tall, color);
+      c.text(
+          terminal ? "NETRUNNING CHAIR" : breach ? "BLACKWALL // INGRESS" : "NEURAL UPLINK",
           18,
-          tall - 61,
-          8,
-          ServiceStyle.MUTED);
-    CyberBatch.flush(g);
-    g.pose().popPose();
-    primary.active =
-        view.equals("terminal")
-            ? s.getInt("deckTier") > 0
-            : view.equals("breach")
-                ? s.getInt("deckTier") >= 4
-                    && s.getInt("cred") >= 30
-                    && NetRules.authenticated(s.getInt("relays"))
-                    && s.getLong("breachEnd") <= s.getLong("time")
-                : !archive
-                    || !s.getBoolean("recovered") && NetRules.authenticated(s.getInt("echoes"));
-    if (archive) {
-      secondary.active = !s.getBoolean("recovered");
-      secondary.setMessage(
-          Component.literal(
-              s.getBoolean("combat")
-                  ? "CONTESTED"
-                  : s.getBoolean("defeated") ? "RECOVER ARCHIVE" : "TAKE THE ARCHIVE"));
+          10,
+          12,
+          color);
+      String[] labels =
+          terminal
+              ? new String[] {"EXTERNAL INTERFACE", "PHYSICAL BODY", "AVATAR"}
+              : breach
+                  ? new String[] {"HARDWARE", "AUTHORIZATION", "CROSSING WINDOW"}
+                  : new String[] {"CONNECTION", "AVATAR INTEGRITY", "RECOVERED ARCHITECTURE"};
+      String[] values =
+          terminal
+              ? new String[] {
+                s.getBoolean("chair")
+                    ? "Built-in netrunning hardware online"
+                    : "Craft this terminal into a Netrunning Chair",
+                "Inventory secured; protect your body",
+                "Shared tools. All cyberware inactive."
+              }
+              : breach
+                  ? new String[] {
+                    "Chair interface / no personal cyberdeck needed",
+                    "Street Cred " + s.getInt("cred") + " / 30 required",
+                    "6-second handshake / 30 seconds to touch"
+                  }
+                  : new String[] {
+                    s.getBoolean("arena")
+                        ? ForbiddenKind.byIndex(s.getInt("kind")).ai
+                        : "Local Net",
+                    (int) s.getFloat("integrity") + "%",
+                    s.getInt("pendingComponents") != 0
+                        ? "Secured // delivered when you return"
+                        : "No component secured"
+                  };
+      int step = Math.min(35, (tall - 112) / 3);
+      for (int i = 0; i < 3; i++) {
+        int y = 39 + i * step;
+        c.text(labels[i], 18, y, 8, ServiceStyle.MUTED);
+        c.body(c.fit(values[i], wide - 36, 10, false), 18, y + 13, 10, ServiceStyle.INK);
+      }
+      if (signal != null) {
+        int selected = s.getInt("selectedSignal");
+        signal.setMessage(
+            Component.literal(
+                "SIGNAL: "
+                    + (selected == 0 ? "UNCHARTED" : ForbiddenKind.byIndex(selected - 1).ai)));
+        signal.setTooltip(
+            net.minecraft.client.gui.components.Tooltip.create(
+                Component.literal("Cycle through uncharted and previously discovered signals.")));
+      }
+      connect.active =
+          terminal
+              ? s.getBoolean("chair")
+              : !breach || s.getInt("cred") >= 30 && s.getLong("breachEnd") <= s.getLong("time");
+    } finally {
+      CyberBatch.flush(g);
+      g.pose().popPose();
     }
     for (var widget : renderables) widget.render(g, mx, my, partial);
   }

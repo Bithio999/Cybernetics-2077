@@ -135,6 +135,7 @@ public final class CyberpsychosisRuntime {
   }
 
   public static void tick(ServerPlayer p) {
+    if (dev.cybernetics2077.net.NetRuntime.inNet(p)) return;
     if (!p.isAlive() || p.isSpectator()) return;
     var s = state(p);
     if (s.tick(

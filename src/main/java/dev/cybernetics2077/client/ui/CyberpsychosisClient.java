@@ -47,6 +47,7 @@ public final class CyberpsychosisClient {
   }
 
   public static int stage() {
+    if (dev.cybernetics2077.client.net.NetClient.inside()) return 0;
     return CyberwareClient.own().getCompound("psychosis").getInt("stage");
   }
 

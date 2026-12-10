@@ -24,4 +24,8 @@ The bench recipe unlocks after obtaining redstone. It installs/removes cyberware
 
 ## Neural Access Terminal
 
-Craft with **3 copper ingots, 2 redstone, 1 observer and 3 iron ingots**. [Recipe and use](neural-access-terminal.md). Requires optics and a cyberdeck to enter [the Net](the-net.md).
+Craft with **3 copper ingots, 2 redstone, 1 observer and 3 iron ingots**. [Recipe and use](neural-access-terminal.md). Use it to craft a [Netrunning Chair](netrunning-chair.md). The chair supplies its own interface.
+
+## Netrunning Chair
+
+Craft with **5 iron ingots, 1 redstone, 2 leather and 1 Neural Access Terminal**. [Recipe and use](netrunning-chair.md).

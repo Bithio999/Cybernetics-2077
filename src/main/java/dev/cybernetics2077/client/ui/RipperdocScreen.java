@@ -16,7 +16,18 @@ import net.minecraft.world.entity.player.Inventory;
 public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu> {
   private int page, category = -1, tier, selected = -1;
   private EditBox search;
-  private CyberActionButton purchase, install, filter, tierButton, prev, next, buy, trade, medicine;
+  private CyberActionButton purchase,
+      install,
+      filter,
+      tierButton,
+      prev,
+      next,
+      buy,
+      trade,
+      medicine,
+      forbidden;
+  private int forbiddenSelection;
+  private final List<ForbiddenRow> forbiddenRows = new ArrayList<>();
   private final List<Row> rows = new ArrayList<>();
 
   public RipperdocScreen(RipperdocMenu menu, Inventory inventory, Component title) {
@@ -41,7 +52,10 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
     rows.clear();
     purchase = button(10, 25, 88, "PURCHASE", () -> send(10));
     install = button(104, 25, 74, "INSTALL", () -> send(11));
-    medicine = button(184, 25, 118, "IMMUNOBLOCKER", () -> send(3000));
+    forbidden = button(184, 25, 118, "FORBIDDEN", () -> send(12));
+    medicine = button(273, 45, 29, "MED", () -> send(3000));
+    forbiddenRows.clear();
+    for (int i = 0; i < 3; i++) forbiddenRows.add(addRenderableWidget(new ForbiddenRow(i)));
     medicine.setTooltip(
         Tooltip.create(Component.literal("€$750 / delays the next stage; finite dose budget")));
     search =
@@ -59,7 +73,7 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
         button(
             160,
             45,
-            95,
+            82,
             "ALL SYSTEMS",
             () -> {
               category++;
@@ -69,9 +83,9 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
             });
     tierButton =
         button(
-            260,
+            246,
             45,
-            42,
+            23,
             "ALL",
             () -> {
               tier = (tier + 1) % 6;
@@ -108,7 +122,8 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
             98,
             "BUY",
             () -> {
-              if (selected >= 0) send(1000 + selected);
+              if (menu.tab() == 2) send(4000 + forbiddenSelection);
+              else if (selected >= 0) send(1000 + selected);
             });
     trade =
         button(
@@ -139,7 +154,9 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
 
   @Override
   public void render(GuiGraphics g, int mx, int my, float partial) {
-    boolean shop = menu.tab() == 0;
+    boolean shop = menu.tab() == 0, fab = menu.tab() == 2;
+    for (var row : forbiddenRows) row.visible = fab;
+    forbidden.active = !fab && menu.getCarried().isEmpty();
     medicine.visible = shop;
     medicine.active = shop && menu.getCarried().isEmpty() && menu.eddies() >= 750;
     var offers = filtered();
@@ -148,10 +165,10 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
     if (selectedRow < page * 6 || selectedRow >= (page + 1) * 6)
       selected = offers.isEmpty() ? -1 : offers.get(page * 6);
     purchase.active = !shop && menu.getCarried().isEmpty();
-    install.active = shop && menu.getCarried().isEmpty();
+    install.active = menu.tab() != 1 && menu.getCarried().isEmpty();
     search.visible =
-        search.active =
-            filter.visible = tierButton.visible = prev.visible = next.visible = buy.visible = shop;
+        search.active = filter.visible = tierButton.visible = prev.visible = next.visible = shop;
+    buy.visible = shop || fab;
     filter.setMessage(
         Component.literal(
             category < 0
@@ -167,7 +184,7 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
     }
     buy.active = false;
     trade.visible = false;
-    if (selected >= 0) {
+    if (selected >= 0 && shop) {
       var o = CyberwareCatalogue.offers().get(selected);
       boolean iconic = o.iconic();
       buy.setMessage(Component.literal(iconic ? "ACQUIRE" : "BUY"));
@@ -198,6 +215,24 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
                       + " + 1 Tier "
                       + o.tier()
                       + " damaged part")));
+    }
+    if (fab) {
+      var k = dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(forbiddenSelection);
+      buy.setMessage(Component.literal("FABRICATE"));
+      buy.setWidth(147);
+      buy.active =
+          menu.getCarried().isEmpty()
+              && menu.eddies() >= 100000
+              && menu.hasForbiddenInput(k, true)
+              && menu.hasForbiddenInput(k, false);
+      buy.setTooltip(
+          Tooltip.create(
+              Component.literal(
+                  "Consumes the matching AI component, a Tier 5 "
+                      + dev.cybernetics2077.forbidden.ForbiddenFabrication.base(k)
+                          .getDescription()
+                          .getString()
+                      + ", and €$100,000.")));
     }
     super.render(g, mx, my, partial);
     renderTooltip(g, mx, my);
@@ -237,7 +272,12 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
           9,
           9,
           ServiceStyle.GOLD);
-      c.rect(menu.tab() == 0 ? 10 : 104, 40, menu.tab() == 0 ? 88 : 74, 1, ServiceStyle.CYAN);
+      c.rect(
+          menu.tab() == 0 ? 10 : menu.tab() == 1 ? 104 : 184,
+          40,
+          menu.tab() == 0 ? 88 : menu.tab() == 1 ? 74 : 118,
+          1,
+          ServiceStyle.CYAN);
       if (menu.tab() == 0) {
         var offers = filtered();
         c.body(
@@ -266,6 +306,16 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
             7,
             menu.result() == 3 ? ServiceStyle.CYAN : ServiceStyle.MUTED);
         if (offers.isEmpty()) c.center("NO MATCHING CYBERWARE", 157, 113, 10, ServiceStyle.MUTED);
+      } else if (menu.tab() == 2) {
+        c.body("AI ARCHITECTURE / TIER 5 FABRICATION", 12, 49, 8, ServiceStyle.MUTED);
+        c.body("One Forbidden implant may be installed at a time.", 12, 170, 8, ServiceStyle.MUTED);
+        c.body("€$100,000 + component + compatible implant", 12, 207, 8, ServiceStyle.GOLD);
+        c.right(
+            c.fit(result(), 288, 7, false),
+            302,
+            218,
+            7,
+            menu.result() == 22 ? ServiceStyle.CYAN : ServiceStyle.MUTED);
       } else {
         for (var category : CyberwareCategory.values()) {
           float x = CyberneticsBenchMenu.x(category), y = 43 + (category.ordinal() / 2) * 18;
@@ -321,8 +371,81 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
       case 6 -> "Matching damaged part required";
       case 7 -> "Matching Iconic chip required";
       case 8 -> "Unequip an Apogee into your inventory";
+      case 20 -> "Matching AI component required";
+      case 21 -> "Compatible Tier 5 implant required in inventory";
+      case 22 -> "Forbidden Cyberware fabricated";
       default -> "Select an implant to buy. Hover for stats.";
     };
+  }
+
+  private final class ForbiddenRow extends AbstractButton {
+    final int index;
+
+    ForbiddenRow(int i) {
+      super(leftPos + 12, topPos + 64 + i * 34, 290, 31, Component.literal("Forbidden design"));
+      index = i;
+    }
+
+    @Override
+    public void onPress() {
+      forbiddenSelection = index;
+    }
+
+    @Override
+    protected void updateWidgetNarration(
+        net.minecraft.client.gui.narration.NarrationElementOutput out) {
+      defaultButtonNarrationText(out);
+    }
+
+    @Override
+    protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
+      CyberBatch.begin();
+      try {
+        var k = dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(index);
+        var c = new CyberCanvas(g, 1);
+        c.rect(
+            getX(), getY(), width, height, index == forbiddenSelection ? 0xdd1b2931 : 0x90101a21);
+        c.rect(getX(), getY(), 2, height, k.color);
+        c.image(
+            dev.cybernetics2077.Cybernetics2077.id("textures/item/" + k.id + ".png"),
+            getX() + 5,
+            getY() + 3,
+            25,
+            25,
+            -1);
+        c.text(
+            c.fit(
+                dev.cybernetics2077.forbidden.ForbiddenContent.IMPLANTS
+                    .get(k)
+                    .get()
+                    .getDescription()
+                    .getString(),
+                245,
+                10,
+                true),
+            getX() + 35,
+            getY() + 3,
+            10,
+            k.color);
+        c.body(
+            k.ai
+                + " core "
+                + (menu.hasForbiddenInput(k, true) ? "[OK]" : "[--]")
+                + " / "
+                + dev.cybernetics2077.forbidden.ForbiddenFabrication.base(k)
+                    .getDescription()
+                    .getString()
+                + " T5 "
+                + (menu.hasForbiddenInput(k, false) ? "[OK]" : "[--]"),
+            getX() + 35,
+            getY() + 17,
+            8,
+            ServiceStyle.MUTED);
+        if (isHovered()) setTooltip(Tooltip.create(Component.literal(k.description)));
+      } finally {
+        CyberBatch.flush(g);
+      }
+    }
   }
 
   private final class Row extends AbstractButton {

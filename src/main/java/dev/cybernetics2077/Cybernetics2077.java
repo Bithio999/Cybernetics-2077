@@ -378,6 +378,7 @@ public final class Cybernetics2077 {
   public Cybernetics2077(IEventBus bus, ModContainer container) {
     dev.cybernetics2077.city.CityContent.register(bus);
     dev.cybernetics2077.net.NetContent.register(bus);
+    dev.cybernetics2077.forbidden.ForbiddenContent.register(bus);
     BLOCKS.register(bus);
     ITEMS.register(bus);
     ENTITIES.register(bus);

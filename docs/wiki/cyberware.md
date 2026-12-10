@@ -30,3 +30,7 @@ Buy implants from [daily ripperdoc stock](ripperdocs.md#daily-stock). Tiers 1–
 [Iconics](iconics.md) also need one matching-tier requisition chip and have a higher purchase price. David’s Sandevistan specifically requires Street Cred **50** and an unequipped Apogee.
 
 [Compare cyberdecks](cyberdecks.md) · [Quickhack programs](quickhacks.md) · [Obtaining higher tiers](recipes.md)
+
+## Forbidden Cyberware
+
+Three Tier 5 implants are fabricated from rogue AI components. Only one can be installed at a time. [Effects and acquisition](forbidden-cyberware.md).

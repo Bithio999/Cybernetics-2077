@@ -42,3 +42,7 @@ With **TaCZ installed**, new default bindings use **Alt+V** for the scanner, **A
 The bottom-left dock shows installed active implants with their current keybinds. **Amber** means active, **cyan** means usable, and a dimmed icon with a timer means recharging. Blood Pump has two charge markers; Sandevistan shows its battery and remaining active time.
 
 Self-ICE and Second Heart appear in the smaller automatic row above the action keys. Ready implants use a quiet dot instead of repeated “READY” labels. The dock wraps at smaller UI sizes and hides while menus or the scanner are open.
+
+## Shared Net tools
+
+Inside an AI encounter, **1 / 2 / 3** or the mouse wheel select Inspect, Link / Sever and Anchor. Aim at a floating node within 28 blocks and click to use the selected tool. **Neural Uplink** opens Disconnect. [The Net](the-net.md).

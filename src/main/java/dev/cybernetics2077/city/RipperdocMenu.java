@@ -118,6 +118,15 @@ public final class RipperdocMenu extends CyberneticsBenchMenu {
     return count;
   }
 
+  public boolean hasForbiddenInput(dev.cybernetics2077.forbidden.ForbiddenKind k, boolean core) {
+    return dev.cybernetics2077.forbidden.ForbiddenFabrication.slot(
+            owner,
+            core
+                ? dev.cybernetics2077.forbidden.ForbiddenContent.COMPONENTS.get(k).get()
+                : dev.cybernetics2077.forbidden.ForbiddenFabrication.base(k))
+        >= 0;
+  }
+
   private int partSlot(Player p, int tier) {
     for (int i = 0; i < 36; i++)
       if (p.getInventory().getItem(i).getItem() instanceof DamagedCyberneticPart part
@@ -183,12 +192,22 @@ public final class RipperdocMenu extends CyberneticsBenchMenu {
 
   @Override
   public boolean clickMenuButton(Player p, int button) {
-    if (!stillValid(p) || !getCarried().isEmpty() || p.level().isClientSide) return false;
-    if (button == 10 || button == 11) {
+    if (p != owner || !stillValid(p) || !getCarried().isEmpty() || p.level().isClientSide)
+      return false;
+    if (button >= 10 && button <= 12) {
       data.set(5, button - 10);
       data.set(6, 0);
       broadcastChanges();
       return true;
+    }
+    if (button >= 4000 && button < 4003) {
+      if (tab() != 2) return false;
+      int result =
+          dev.cybernetics2077.forbidden.ForbiddenFabrication.fabricate(
+              p, dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(button - 4000));
+      data.set(6, result);
+      broadcastChanges();
+      return result == 22;
     }
     if (button == 3000) {
       if (tab() != 0) return false;

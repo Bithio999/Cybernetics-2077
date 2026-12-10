@@ -766,5 +766,13 @@
   "subtitles.cybernetics2077.blackwall_ambience": "Blackwall resonates",
   "subtitles.cybernetics2077.blackwall_breach": "Blackwall handshake builds",
   "cybernetics2077.command.streetcred.query": "%s: Street Cred %s / 50",
-  "cybernetics2077.command.streetcred.changed": "Set %s's Street Cred to %s / 50."
+  "cybernetics2077.command.streetcred.changed": "Set %s's Street Cred to %s / 50.",
+  "block.cybernetics2077.netrunning_chair": "Netrunning Chair",
+  "item.cybernetics2077.netrunning_chair": "Netrunning Chair",
+  "item.cybernetics2077.temporal_echo_regulator": "Temporal Echo Regulator",
+  "item.cybernetics2077.palinode_component": "PALINODE Component",
+  "item.cybernetics2077.distributed_pain_matrix": "Distributed Pain Matrix",
+  "item.cybernetics2077.mercator_component": "MERCATOR Component",
+  "item.cybernetics2077.predatory_motor_lattice": "Predatory Motor Lattice",
+  "item.cybernetics2077.vorax_component": "VORAX Component"
 }

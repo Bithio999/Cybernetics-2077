@@ -323,6 +323,7 @@ public final class HandsRuntime {
 
   @SubscribeEvent
   public static void hit(LivingDamageEvent.Post e) {
+    if (dev.cybernetics2077.forbidden.ForbiddenRuntime.secondary()) return;
     if (e.getNewDamage() <= 0
         || !(e.getSource().getEntity() instanceof ServerPlayer p)
         || !p.isAlive()

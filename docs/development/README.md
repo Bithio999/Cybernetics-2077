@@ -95,3 +95,5 @@ Ripperdoc and Fixer spawn eggs are available in Creative. [Building design and a
 [0.35.0 Blackwall, Net projection and encounter](BLACKWALL-0.35.0.md) · [Reference study](../research/blackwall/README.md).
 
 [0.35.1 Street Cred commands and permissions](STREET-CRED-0.35.1.md).
+
+[0.36.0 chair, inventory-free Net encounters and Forbidden Cyberware](FORBIDDEN-CYBERWARE-0.36.0.md).

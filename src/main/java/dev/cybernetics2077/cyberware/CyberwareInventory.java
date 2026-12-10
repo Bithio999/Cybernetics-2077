@@ -15,6 +15,11 @@ public final class CyberwareInventory extends ItemStackHandler {
 
   @Override
   public boolean isItemValid(int slot, ItemStack stack) {
+    if (stack.getItem() instanceof dev.cybernetics2077.forbidden.ForbiddenImplant)
+      for (int i = 0; i < getSlots(); i++)
+        if (i != slot
+            && getStackInSlot(i).getItem()
+                instanceof dev.cybernetics2077.forbidden.ForbiddenImplant) return false;
     if (stack.getItem() instanceof AugmentItem candidate)
       for (int i = 0; i < getSlots(); i++)
         if (i != slot

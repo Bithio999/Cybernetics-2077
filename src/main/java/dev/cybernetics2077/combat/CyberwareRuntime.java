@@ -141,7 +141,8 @@ public final class CyberwareRuntime {
   }
 
   public static boolean usable(Player p) {
-    return p.isAlive()
+    return !dev.cybernetics2077.net.NetRuntime.inNet(p)
+        && p.isAlive()
         && !p.isSpectator()
         && !UltimateHacks.incapacitated(p)
         && !dev.cybernetics2077.net.NetRuntime.breaching(p)
@@ -152,6 +153,17 @@ public final class CyberwareRuntime {
     var s = state(p);
     var t = new CompoundTag();
     t.putInt("entity", p.getId());
+    var forbidden = new CompoundTag();
+    var kind = dev.cybernetics2077.forbidden.ForbiddenRuntime.installed(p);
+    forbidden.putBoolean("installed", kind != null);
+    if (kind != null) {
+      forbidden.putInt("kind", kind.ordinal());
+      var fs = dev.cybernetics2077.forbidden.ForbiddenRuntime.state(p);
+      forbidden.putFloat("debt", dev.cybernetics2077.forbidden.ForbiddenRuntime.debt(p));
+      forbidden.putLong("ready", fs.getLong("predictionReady"));
+      forbidden.putBoolean("counter", fs.getBoolean("counter"));
+    }
+    t.put("forbidden", forbidden);
     t.put("psychosis", dev.cybernetics2077.psychosis.CyberpsychosisRuntime.snapshot(p));
     t.putBoolean("deck", deck(p).getItem() instanceof CyberdeckItem);
     var program = CyberdeckItem.quickhack(deck(p));
@@ -410,6 +422,7 @@ public final class CyberwareRuntime {
   }
 
   public static void tick(ServerPlayer p) {
+    if (dev.cybernetics2077.net.NetRuntime.inNet(p)) return;
     AugmentRuntime.tick(p);
     var s = state(p);
     long now = p.serverLevel().getGameTime();

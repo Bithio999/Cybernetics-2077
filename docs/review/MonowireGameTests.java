@@ -38,6 +38,8 @@ public final class MonowireGameTests {
   }
 
   static LivingEntity target(GameTestHelper h, net.minecraft.world.phys.Vec3 at) {
+    // Contact queries require the target section to be accessible, including across chunk edges.
+    h.getLevel().getChunk(BlockPos.containing(at));
     var cow = EntityType.COW.create(h.getLevel());
     cow.setPos(at);
     cow.setNoAi(true);

@@ -37,6 +37,18 @@ public final class NetChunkGenerator extends FlatLevelSource {
       SPIRE_TOP = {112, 112, 123, 123, 134, 134, 116, 116, 118, 118, 138, 138};
 
   public static BlockState at(int x, int y, int z) {
+    int origin = NetRules.arenaOrigin(x);
+    if (origin != 0) {
+      int local = x - origin;
+      if (y >= 94 && y <= 96 && NetRules.platform(x, z))
+        return y == 96
+            ? Blocks.BLACK_CONCRETE.defaultBlockState()
+            : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+      if (y <= 96) return Blocks.AIR.defaultBlockState();
+      if (y == 97 && local == 0 && z == 268) return NetContent.TERMINAL.get().defaultBlockState();
+      x = local;
+      if (z < 196) return Blocks.AIR.defaultBlockState();
+    }
     if (y < 94 || y > 144) return Blocks.AIR.defaultBlockState();
     if (y <= NetRules.FLOOR && NetRules.platform(x, z)) {
       if (y < 96) return Blocks.POLISHED_DEEPSLATE.defaultBlockState();
@@ -71,7 +83,8 @@ public final class NetChunkGenerator extends FlatLevelSource {
     var a = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
     var c = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
     int bx = chunk.getPos().getMinBlockX(), bz = chunk.getPos().getMinBlockZ();
-    if (Math.abs(bx) > 128 || bz < -64 || bz > 304) return CompletableFuture.completedFuture(chunk);
+    if ((Math.abs(bx) > 128 && NetRules.arenaOrigin(bx) == 0) || bz < -64 || bz > 304)
+      return CompletableFuture.completedFuture(chunk);
     for (int x = 0; x < 16; x++)
       for (int z = 0; z < 16; z++)
         for (int y = 94; y <= 144; y++) {

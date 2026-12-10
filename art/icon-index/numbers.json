@@ -143,5 +143,12 @@
   "system_collapse": 142,
   "frag_grenade": 143,
   "neural_access_terminal": 144,
-  "rogue_ai_fragment": 145
+  "rogue_ai_fragment": 145,
+  "predatory_motor_lattice": 146,
+  "temporal_echo_regulator": 147,
+  "distributed_pain_matrix": 148,
+  "mercator_component": 149,
+  "netrunning_chair": 150,
+  "palinode_component": 151,
+  "vorax_component": 152
 }

@@ -71,7 +71,7 @@ with PortZip(jar) as z:
             sprite=z.read(f'assets/cybernetics2077/textures/item/{family}.png')
             assert struct.unpack('>II',sprite[16:24])==(32,32)
             assert not any('/recipe/' in n and family in n for n in names)
-        for cls in ('net/NetRules','net/NetSession','net/NetRuntime','net/NetChunkGenerator','net/NetContent','net/NetBody','net/RogueAI','net/PalinodeCipher','net/NetNetwork','client/net/NetScene','client/net/NetReach','client/net/NetHum','client/ui/NetAccessScreen','mixin/NetMovementMixin'):
+        for cls in ('forbidden/ForbiddenKind','forbidden/ForbiddenContent','forbidden/ForbiddenState','forbidden/ForbiddenRuntime','forbidden/ForbiddenImplant','forbidden/ForbiddenFabrication','net/NetProjection','net/NetEncounter','net/NetrunningChair','client/ui/NetHud','mixin/PlayerSaveAccess','net/NetRules','net/NetSession','net/NetRuntime','net/NetChunkGenerator','net/NetContent','net/NetBody','net/RogueAI','net/PalinodeCipher','net/NetNetwork','client/net/NetScene','client/net/NetReach','client/net/NetHum','client/ui/NetAccessScreen','mixin/NetMovementMixin'):
             assert 'dev/cybernetics2077/'+cls+'.class' in names, 'Missing Net implementation: '+cls
         for name in ('neural_access_terminal','rogue_ai_fragment'):
             assert struct.unpack('>II',z.read('assets/cybernetics2077/textures/item/'+name+'.png')[16:24])==(32,32)
@@ -81,6 +81,12 @@ with PortZip(jar) as z:
         assert 'data/minecraft/worldgen/world_preset/flat.json' not in names, 'Test world preset leaked into release'
         for ext in ('fsh','vsh','json'):
             assert 'assets/cybernetics2077/shaders/core/blackwall.'+ext in names
+        for item in ('netrunning_chair','temporal_echo_regulator','distributed_pain_matrix','predatory_motor_lattice','palinode_component','mercator_component','vorax_component'):
+            assert f'assets/cybernetics2077/models/item/{item}.json' in names
+            assert 'item.cybernetics2077.'+item in language or 'block.cybernetics2077.'+item in language
+            sprite=z.read(f'assets/cybernetics2077/textures/item/{item}.png')
+            assert struct.unpack('>II',sprite[16:24])==(32,32)
+        assert 'data/minecraft/worldgen/world_preset/flat.json' not in names, 'Review dimension preset shipped'
         for name in ('blackwall_ambience','blackwall_breach'):
             assert z.read('assets/cybernetics2077/sounds/'+name+'.ogg').startswith(b'OggS')
         for name in ('neural_body','palinode'):
@@ -246,6 +252,7 @@ with PortZip(jar) as z:
     utility_recipes = {versioned('data/cybernetics2077/recipe/cybernetics_bench.json')}
     if not forge:
         utility_recipes.add('data/cybernetics2077/recipe/neural_access_terminal.json')
+        utility_recipes.add('data/cybernetics2077/recipe/netrunning_chair.json')
     assert recipes == utility_recipes, 'Cyberware crafting/upgrade recipes shipped'
     assert unlocks == {versioned('data/cybernetics2077/advancement/recipes/cybernetics_bench.json')}, 'Removed recipe unlocks shipped'
     bench = json.loads(z.read('data/cybernetics2077/recipe/cybernetics_bench.json'))

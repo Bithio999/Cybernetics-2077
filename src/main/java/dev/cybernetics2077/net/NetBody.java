@@ -97,8 +97,10 @@ public final class NetBody extends PathfinderMob {
           || !p.getData(NetContent.SESSION.get()).data.hasUUID("body")
           || !p.getData(NetContent.SESSION.get()).data.getUUID("body").equals(getUUID())) discard();
       else {
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(p.getMaxHealth());
-        setHealth(p.getHealth());
+        var physical = p.getData(NetContent.SESSION.get()).data.getCompound("physical");
+        getAttribute(Attributes.MAX_HEALTH)
+            .setBaseValue(physical.isEmpty() ? p.getMaxHealth() : physical.getFloat("maxHealth"));
+        setHealth(physical.isEmpty() ? p.getHealth() : physical.getFloat("health"));
         for (var mob : l.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(16)))
           if ((mob instanceof net.minecraft.world.entity.monster.Zombie
                   || mob instanceof net.minecraft.world.entity.monster.AbstractSkeleton

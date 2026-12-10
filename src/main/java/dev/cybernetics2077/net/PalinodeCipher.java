@@ -25,9 +25,7 @@ public final class PalinodeCipher extends Item {
       d.putBoolean("integrated", true);
       stack.shrink(1);
       NetRuntime.message(
-          s,
-          "PALINODE CIPHER INTEGRATED // Future links retain authentication; exposure builds 20%"
-              + " slower.");
+          s, "PALINODE CIPHER INTEGRATED // Future avatar feedback deals 20%" + " less damage.");
       NetNetwork.send(s);
     }
     return InteractionResultHolder.sidedSuccess(stack, l.isClientSide);
@@ -36,6 +34,6 @@ public final class PalinodeCipher extends Item {
   @Override
   public void appendHoverText(ItemStack s, TooltipContext c, List<Component> lines, TooltipFlag f) {
     lines.add(Component.literal("Use to permanently integrate PALINODE's archive."));
-    lines.add(Component.literal("Retain Net authentication; exposure builds 20% slower."));
+    lines.add(Component.literal("Avatar integrity takes 20% less feedback damage."));
   }
 }

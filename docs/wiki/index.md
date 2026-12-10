@@ -4,7 +4,7 @@ A player guide for **Cybernetics 2077**, the standalone Minecraft cyberware mod 
 
 | Minecraft | Loader | Java | Version / Download |
 | --- | --- | --- | --- |
-| 1.21.1 | NeoForge 21.1.248+ | 21 | 0.35.1 · [NeoForge JAR](https://github.com/Bithio999/Cybernetics-2077/raw/refs/heads/main/releases/Cybernetics2077-NeoForge-1.21.1-0.35.1.jar) |
+| 1.21.1 | NeoForge 21.1.248+ | 21 | 0.36.0 · [NeoForge JAR](https://github.com/Bithio999/Cybernetics-2077/raw/refs/heads/main/releases/Cybernetics2077-NeoForge-1.21.1-0.36.0.jar) |
 | 1.20.1 | Forge 47.4+ (tested 47.4.29) | 17 | 0.20.0 · [Forge JAR](https://github.com/Bithio999/Cybernetics-2077/raw/refs/heads/main/releases/Cybernetics2077-Forge-1.20.1-0.20.0.jar) |
 
 This guide describes the current **NeoForge** build. Forge remains at 0.20.0.
@@ -35,9 +35,9 @@ This guide describes the current **NeoForge** build. Forge remains at 0.20.0.
 
 - **The Net**
 
-    Protect your physical body, authenticate a Blackwall breach and recover PALINODE’s archive.
+    Leave your physical gear behind, cross the Blackwall and encounter three rogue AIs.
 
-    [Enter the Net](the-net.md) · [Neural Access Terminal](neural-access-terminal.md)
+    [Enter the Net](the-net.md) · [Netrunning Chair](netrunning-chair.md) · [Forbidden Cyberware](forbidden-cyberware.md)
 
 - **Village life**
 

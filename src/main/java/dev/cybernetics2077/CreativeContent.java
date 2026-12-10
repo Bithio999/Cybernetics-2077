@@ -55,6 +55,11 @@ public final class CreativeContent {
     items.add(Cybernetics2077.FRAG_GRENADE.get());
     items.add(dev.cybernetics2077.net.NetContent.TERMINAL_ITEM.get());
     items.add(dev.cybernetics2077.net.NetContent.AI_FRAGMENT.get());
+    items.add(dev.cybernetics2077.net.NetContent.CHAIR_ITEM.get());
+    for (var kind : dev.cybernetics2077.forbidden.ForbiddenKind.values()) {
+      items.add(dev.cybernetics2077.forbidden.ForbiddenContent.IMPLANTS.get(kind).get());
+      items.add(dev.cybernetics2077.forbidden.ForbiddenContent.COMPONENTS.get(kind).get());
+    }
     CityContent.BLOCK_ITEMS.values().forEach(i -> items.add(i.get()));
     items.add(CityContent.EDDIES.get());
     items.add(CityContent.CONTRACT.get());

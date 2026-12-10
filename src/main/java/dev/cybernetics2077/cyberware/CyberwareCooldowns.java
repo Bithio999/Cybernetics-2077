@@ -83,6 +83,17 @@ public final class CyberwareCooldowns {
                       Math.max(0, (1 - s.sandyCharge) * period - Math.max(0, n - s.sandyClock)));
       add(entries, "sandyBattery", ready, n, v -> s.sandyClock -= ready - v);
     }
+    if (e instanceof ServerPlayer p
+        && dev.cybernetics2077.forbidden.ForbiddenRuntime.installed(p)
+            == dev.cybernetics2077.forbidden.ForbiddenKind.VORAX) {
+      var f = dev.cybernetics2077.forbidden.ForbiddenRuntime.state(p);
+      add(
+          entries,
+          "predictionReady",
+          f.getLong("predictionReady"),
+          n,
+          v -> f.putLong("predictionReady", v));
+    }
     return entries;
   }
 

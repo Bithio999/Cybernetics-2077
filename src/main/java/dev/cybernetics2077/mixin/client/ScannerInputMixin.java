@@ -11,6 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 public abstract class ScannerInputMixin {
   @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
   private void cybernetics$attack(CallbackInfoReturnable<Boolean> ci) {
+    if (dev.cybernetics2077.client.net.NetClient.inside()) {
+      dev.cybernetics2077.client.net.NetClient.touch();
+      ci.setReturnValue(false);
+      return;
+    }
     if (Minecraft.getInstance().player != null
         && (dev.cybernetics2077.combat.UltimateHacks.incapacitated(Minecraft.getInstance().player)
             || dev.cybernetics2077.net.NetRuntime.breaching(Minecraft.getInstance().player))) {
@@ -29,6 +34,10 @@ public abstract class ScannerInputMixin {
 
   @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
   private void cybernetics$mine(boolean held, CallbackInfo ci) {
+    if (dev.cybernetics2077.client.net.NetClient.inside()) {
+      ci.cancel();
+      return;
+    }
     if ((Minecraft.getInstance().player != null
             && dev.cybernetics2077.combat.UltimateHacks.incapacitated(
                 Minecraft.getInstance().player))

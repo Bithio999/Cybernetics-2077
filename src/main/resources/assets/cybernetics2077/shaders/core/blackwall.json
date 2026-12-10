@@ -101,6 +101,14 @@
         97,
         0
       ]
+    },
+    {
+      "name": "Signal",
+      "type": "float",
+      "count": 1,
+      "values": [
+        -1
+      ]
     }
   ]
 }
