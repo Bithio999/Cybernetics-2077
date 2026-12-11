@@ -156,21 +156,64 @@ public final class NetProjection {
       p.experienceProgress = t.getFloat("xpProgress");
       s.remove("physical");
     }
-    var rewards = s.getList("receivedItems", Tag.TAG_COMPOUND);
-    s.remove("receivedItems");
-    for (var raw : rewards)
-      ItemStack.parse(p.registryAccess(), (CompoundTag) raw).ifPresent(stack -> give(p, stack));
-    int pending = s.getInt("pendingComponents");
-    s.putInt("pendingComponents", 0);
-    for (var k : ForbiddenKind.values())
-      if ((pending & (1 << k.ordinal())) != 0)
-        give(p, new ItemStack(ForbiddenContent.COMPONENTS.get(k).get()));
+    deliverPending(p);
     p.getInventory().setChanged();
     p.inventoryMenu.broadcastChanges();
   }
 
-  private static void give(ServerPlayer p, ItemStack stack) {
-    if (!p.getInventory().add(stack)) p.drop(stack, false);
+  public static boolean hasPending(ServerPlayer p) {
+    var s = p.getData(NetContent.SESSION.get()).data;
+    return s.getInt("pendingComponents") != 0
+        || !s.getList("receivedItems", Tag.TAG_COMPOUND).isEmpty();
+  }
+
+  /**
+   * Only retire an entitlement after a real insertion. Inventory.add deletes overflow in Creative.
+   */
+  public static boolean deliverPending(ServerPlayer p) {
+    var s = p.getData(NetContent.SESSION.get()).data;
+    if (NetRuntime.active(p) || NetRuntime.inNet(p) || !p.isAlive() || s.contains("physical"))
+      return false;
+    var inventory = new net.neoforged.neoforge.items.wrapper.PlayerMainInvWrapper(p.getInventory());
+    boolean changed = false;
+    int pending = s.getInt("pendingComponents");
+    for (var k : ForbiddenKind.values()) {
+      int bit = 1 << k.ordinal();
+      if ((pending & bit) == 0) continue;
+      var stack = new ItemStack(ForbiddenContent.COMPONENTS.get(k).get());
+      var left =
+          net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(inventory, stack, false);
+      if (left.isEmpty()) {
+        pending &= ~bit;
+        changed = true;
+        p.displayClientMessage(
+            net.minecraft.network.chat.Component.literal(
+                "ARCHITECTURE RECEIVED // " + k.ai + " Component"),
+            false);
+      }
+    }
+    s.putInt("pendingComponents", pending);
+    var waiting = new ListTag();
+    for (var raw : s.getList("receivedItems", Tag.TAG_COMPOUND)) {
+      var parsed = ItemStack.parse(p.registryAccess(), (CompoundTag) raw);
+      if (parsed.isEmpty()) {
+        waiting.add(raw.copy());
+        continue;
+      }
+      var stack = parsed.get();
+      int before = stack.getCount();
+      var left =
+          net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(inventory, stack, false);
+      if (left.getCount() < before) changed = true;
+      if (!left.isEmpty()) waiting.add(left.save(p.registryAccess()));
+    }
+    if (waiting.isEmpty()) s.remove("receivedItems");
+    else s.put("receivedItems", waiting);
+    if (changed) {
+      p.getInventory().setChanged();
+      p.inventoryMenu.broadcastChanges();
+    }
+    return changed;
   }
 
   private NetProjection() {}

@@ -37,10 +37,12 @@ public final class NetHud {
           arena
               ? (s.getBoolean("done")
                   ? "ARCHITECTURE SECURED"
-                  : new String[] {
-                        "RESTORE THE ARCHIVE", "VERIFY THE CONTRACTS", "INFILTRATE THE NETWORK"
-                      }
-                      [Math.clamp(s.getInt("kind"), 0, 2)])
+                  : s.getInt("kind") == 2 && s.getInt("disabled") == 7
+                      ? "EXTRACT THE UPPER CACHE"
+                      : new String[] {
+                            "RESTORE THE ARCHIVE", "VERIFY THE CONTRACTS", "INFILTRATE THE NETWORK"
+                          }
+                          [Math.clamp(s.getInt("kind"), 0, 2)])
               : "THE BLACKWALL";
       float x = w - 254;
       c.line(x - 9, 22, x - 9, 50, 1, yellow);
@@ -49,7 +51,8 @@ public final class NetHud {
           arena
               ? (s.getBoolean("done")
                   ? "Return to your physical body"
-                  : s.getInt("progress")
+                  : (s.getInt("kind") == 2 ? "SEALS " : "")
+                      + s.getInt("progress")
                       + " / 3   ·   Hold "
                       + ScannerClient.KEY.getTranslatedKeyMessage().getString()
                       + " to scan")

@@ -148,6 +148,7 @@ public final class NetRuntime {
     t.putFloat("integrity", s.contains("integrity") ? s.getFloat("integrity") : 100);
     t.putLong("time", p.level().getGameTime());
     t.putInt("cred", cred(p));
+    t.putBoolean("heldItems", NetProjection.hasPending(p));
     t.putBoolean(
         "chair",
         s.getString("terminalDim").equals(p.level().dimension().location().toString())
@@ -181,6 +182,13 @@ public final class NetRuntime {
         || dev.cybernetics2077.cyberware.ExpansionRuntime.extra(p).getFloat("woundDebt") > 0) {
       message(p, "Resolve delayed damage before connecting.");
       return false;
+    }
+    if (NetProjection.hasPending(p)) {
+      if (NetProjection.deliverPending(p)) NetProjection.checkpoint(p);
+      if (NetProjection.hasPending(p)) {
+        message(p, "RECOVERY ITEMS SECURED // Free inventory space before reconnecting.");
+        return false;
+      }
     }
     var netLevel = p.server.getLevel(NetContent.NET);
     int selection = data(p).getInt("selectedSignal") - 1,
@@ -336,7 +344,11 @@ public final class NetRuntime {
     s.remove("sentinel");
     CyberwareRuntime.broadcast(p);
     NetNetwork.send(p);
-    message(p, reason);
+    message(
+        p,
+        NetProjection.hasPending(p)
+            ? reason + " // REWARDS HELD: free inventory space for automatic delivery."
+            : reason);
     NetProjection.checkpoint(p);
   }
 
@@ -439,7 +451,11 @@ public final class NetRuntime {
     if (action == 1) {
       if (!p.level().dimension().location().toString().equals(s.getString("terminalDim"))
           || !enter(p, BlockPos.of(s.getLong("terminal"))))
-        message(p, "Use a nearby Netrunning Chair. No installed cyberware is required.");
+        message(
+            p,
+            NetProjection.hasPending(p)
+                ? "RECOVERY ITEMS SECURED // Free inventory space before reconnecting."
+                : "Use a nearby Netrunning Chair. No installed cyberware is required.");
       return;
     }
     if (!active(p) || !inNet(p)) return;
@@ -531,6 +547,13 @@ public final class NetRuntime {
     if (!(event.getEntity() instanceof ServerPlayer p)) return;
     var s = data(p);
     if (!active(p)) {
+      if (!inNet(p)
+          && p.level().getGameTime() % 20 == 0
+          && NetProjection.hasPending(p)
+          && NetProjection.deliverPending(p)) {
+        NetProjection.checkpoint(p);
+        NetNetwork.send(p);
+      }
       if (inNet(p))
         p.teleportTo(
             p.server.overworld(),

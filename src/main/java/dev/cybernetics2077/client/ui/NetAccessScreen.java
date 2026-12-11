@@ -102,7 +102,9 @@ public final class NetAccessScreen extends net.minecraft.client.gui.screens.Scre
                 s.getBoolean("chair")
                     ? "Built-in netrunning hardware online"
                     : "Craft this terminal into a Netrunning Chair",
-                "Inventory secured; protect your body",
+                s.getBoolean("heldItems")
+                    ? "Free inventory space to collect secured items"
+                    : "Inventory secured; protect your body",
                 "Virtual scanner/deck. Physical implants offline."
               }
               : breach
@@ -138,7 +140,7 @@ public final class NetAccessScreen extends net.minecraft.client.gui.screens.Scre
       }
       connect.active =
           terminal
-              ? s.getBoolean("chair")
+              ? s.getBoolean("chair") && !s.getBoolean("heldItems")
               : !breach || s.getInt("cred") >= 50 && s.getLong("breachEnd") <= s.getLong("time");
     } finally {
       CyberBatch.flush(g);

@@ -43,7 +43,7 @@ Release the seals in any order:
 - **High catwalk:** climb the left half-step stairs or cross the overhead bridge. This route is **12 blocks above** the lower court.
 - **Upper terrace:** follow the main ramps or descend the right catwalk stairs. The terrace is **8 blocks above** the lower court.
 
-**Inspect** each seal, then **Link** it from within **7 blocks**. Stay unseen and nearby throughout the **1.6-second upload**. An interrupted upload refunds its RAM. After all three seals are released, reach the upper architecture cache and Link it while unseen to extract.
+**Inspect** each seal, then **Link** it from within **7 blocks**. Stay unseen and nearby throughout the **1.6-second upload**. An interrupted upload refunds its RAM. After all three seals are released, reach the upper architecture cache and Link it while unseen to extract. **Three released seals unlock the cache; the encounter is complete when the HUD says ARCHITECTURE SECURED.**
 
 Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**. Its cone still detects you in the held direction. Use that window to cross behind it, climb, or duck under the bridge. The body and cone turn cyan while held, then resume smoothly. Anchor has a **12-second recharge**.
 
@@ -56,3 +56,5 @@ Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**
 [Watch the native patrol preview](../media/vorax-serpent-0.40.0.mp4).
 
 Components remain secured until disconnect, then arrive in your physical inventory. Physical combat cannot complete these encounters. Each link has an **8-minute encounter limit**.
+
+Secured components arrive after disconnecting. If your inventory is full, they stay saved and are delivered automatically when space opens. Collect held recovery items before reconnecting.

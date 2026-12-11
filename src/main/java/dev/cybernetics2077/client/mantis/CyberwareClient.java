@@ -193,6 +193,14 @@ public final class CyberwareClient {
     public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) {
       e.enqueueWork(
           () -> {
+            CyberwareNetwork.quietHealth =
+                packet -> {
+                  var mc = Minecraft.getInstance();
+                  if (mc.player != null
+                      && mc.player.getId() == packet.entity()
+                      && Float.isFinite(packet.health())
+                      && packet.health() >= 0) mc.player.setHealth(packet.health());
+                };
             CyberwareNetwork.receiver = CyberwareClient::receive;
             MantisHands.clientOccupied =
                 p ->

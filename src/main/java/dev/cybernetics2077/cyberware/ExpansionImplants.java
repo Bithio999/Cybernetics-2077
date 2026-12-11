@@ -47,7 +47,8 @@ public final class ExpansionImplants {
     String s =
         switch (a) {
           case AXOLOTL -> "Kills recover " + (t * 1.5) + "% of active cyberware cooldowns.";
-          case NEWTON_MODULE -> "Kills recover " + Augment.number(t * .3) + "% of active cyberware cooldowns.";
+          case NEWTON_MODULE ->
+              "Kills recover " + Augment.number(t * .3) + "% of active cyberware cooldowns.";
           case BIOCONDUCTOR ->
               "Quickhacks gain " + (t * 8) + "% crit chance (1.5× damage). -4 max RAM.";
           case COX_2 -> "Quickhacks always critically hit for 1.5× damage. -4 max RAM.";
@@ -148,13 +149,13 @@ public final class ExpansionImplants {
           case REFLEX_TUNER ->
               "Below 25% HP: 60% slow for "
                   + ((45 + t * 9) / 20.)
-                  + "s, including your own movement. Recharge 35s.";
+                  + "s, using the Sandevistan owner clock. Recharge 35s.";
           case REVULSOR ->
               "Below 25% HP: 60% enemy slow for 4.5s. You keep full movement speed. Recharge 35s.";
           case SYNAPTIC_ACCELERATOR ->
               "Entering combat: 50% slow for "
                   + (2 + t * .5)
-                  + "s, including your movement. Recharge 60s.";
+                  + "s, using the Sandevistan owner clock. Recharge 60s.";
           case TYROSINE_INJECTOR ->
               "Melee kills grant +"
                   + (t * 4.2)

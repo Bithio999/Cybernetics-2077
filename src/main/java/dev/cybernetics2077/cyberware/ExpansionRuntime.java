@@ -151,12 +151,7 @@ public final class ExpansionRuntime {
   }
 
   public static double personalStrength(LivingEntity e) {
-    var x = e.level().isClientSide ? client.apply(e) : extra(e);
-    if (!operational(e) || disabled(e) || x.getLong("chronoEnd") <= e.level().getGameTime())
-      return 1;
-    return x.contains("chronoPersonalStrength")
-        ? Math.clamp(x.getDouble("chronoPersonalStrength"), 1, 20)
-        : x.getBoolean("chronoSelf") ? 1 : temporalStrength(e);
+    return temporalStrength(e);
   }
 
   public static void chrono(
@@ -167,7 +162,7 @@ public final class ExpansionRuntime {
     x.putLong(reason + "Ready", cooldown(e, now + cooldown));
     x.putLong(reason + "End", now + ticks);
     x.putDouble(reason + "Strength", TemporalRules.acceleration(slow));
-    x.putBoolean(reason + "Self", self);
+    x.putBoolean(reason + "Self", false);
     x.putLong("lastSync", now - 10);
     refreshChrono(e);
     if (e instanceof Mob m) Sandevistan.trackMob(m);

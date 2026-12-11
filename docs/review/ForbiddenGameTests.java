@@ -568,4 +568,49 @@ public final class ForbiddenGameTests {
     }
     h.succeed();
   }
+
+  @GameTest(template = "empty", batch = "quietDeferredDamage")
+  public static void deferredPaymentsDoNotReplacePrimaryHitMemoryOrCreateAnotherImpact(
+      GameTestHelper h) {
+    var p = equipped(h, ForbiddenKind.MERCATOR);
+    try {
+      var part = new net.minecraft.nbt.CompoundTag();
+      part.putFloat("amount", 10);
+      part.putLong("end", p.level().getGameTime() + 100);
+      var debt = new net.minecraft.nbt.ListTag();
+      debt.add(part);
+      ForbiddenRuntime.state(p).put("debt", debt);
+      p.hurtTime = 3;
+      p.hurtDuration = 8;
+      p.invulnerableTime = 17;
+      ((dev.cybernetics2077.mixin.LivingDamageMemory) p).cybernetics$lastHurt(40);
+      var movement = new net.minecraft.world.phys.Vec3(.3, .2, .1);
+      p.setDeltaMovement(movement);
+      p.hurtMarked = false;
+      ForbiddenRuntime.tick(p);
+      h.assertTrue(
+          p.getHealth() < 100 && ForbiddenRuntime.debt(p) < 10,
+          "Debt was suppressed by the existing hurt window");
+      h.assertTrue(
+          p.hurtTime == 3
+              && p.hurtDuration == 8
+              && p.invulnerableTime == 17
+              && ((dev.cybernetics2077.mixin.LivingDamageMemory) p).cybernetics$lastHurt() == 40,
+          "Payment created/replaced a hurt animation or invulnerability window");
+      h.assertTrue(
+          p.getDeltaMovement().equals(movement) && !p.hurtMarked,
+          "Payment caused a knockback/impact");
+      float hp = p.getHealth();
+      h.assertTrue(
+          !p.hurt(p.damageSources().generic(), 10) && p.getHealth() == hp,
+          "Payment erased real attack immunity");
+      p.invulnerableTime = 0;
+      p.hurt(p.damageSources().generic(), 10);
+      h.assertTrue(
+          p.hurtTime > 0 && p.invulnerableTime > 0, "Normal attacks lost their feedback/immunity");
+    } finally {
+      p.discard();
+    }
+    h.succeed();
+  }
 }

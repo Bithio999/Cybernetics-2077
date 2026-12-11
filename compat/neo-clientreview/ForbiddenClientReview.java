@@ -19,7 +19,21 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 /** Actual held scanner/network pursuit, persistent liability and native tooltip rendering. */
+@net.neoforged.fml.common.EventBusSubscriber(
+    modid = Cybernetics2077.ID,
+    value = net.neoforged.api.distmarker.Dist.CLIENT)
 public final class ForbiddenClientReview {
+  private static int currentTick, repeatedHurtSounds;
+
+  @net.neoforged.bus.api.SubscribeEvent
+  public static void sound(net.neoforged.neoforge.client.event.sound.PlaySoundEvent e) {
+    if (currentTick > 111
+        && currentTick < 140
+        && e.getSound() != null
+        && e.getSound().getLocation().getPath().startsWith("entity.player.hurt"))
+      repeatedHurtSounds++;
+  }
+
   private static volatile Throwable failure;
   private static LivingEntity prey;
   private static int frames;
@@ -84,6 +98,7 @@ public final class ForbiddenClientReview {
     if (failure != null)
       throw new IllegalStateException("Forbidden native server fixture", failure);
     var mc = Minecraft.getInstance();
+    currentTick = t;
     if (t == 0) {
       Files.createDirectories(out);
       Files.createDirectories(out.resolve("tooltip-frames"));
@@ -189,6 +204,7 @@ public final class ForbiddenClientReview {
             check(
                 p.getArmorValue() == 5 && p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 2,
                 "Mercator base defenses missing");
+            p.getFoodData().setFoodLevel(10);
             p.setHealth(50);
             p.hurt(p.damageSources().generic(), 20);
             float hp = p.getHealth();
@@ -197,7 +213,32 @@ public final class ForbiddenClientReview {
             CyberwareRuntime.broadcast(p);
           });
     if (t == 115) mc.setScreen(new TooltipScreen(ForbiddenKind.MERCATOR));
+    if (t == 125) {
+      check(
+          mc.player.hurtTime == 0 && repeatedHurtSounds == 0,
+          "Deferred wounds repeated client flinch/hurt sound");
+      float displayedHealth = mc.player.getHealth();
+      server(
+          p -> {
+            check(
+                ForbiddenRuntime.debt(p) > 0 && p.invulnerableTime == 0,
+                "Deferred wounds expired early or created hit immunity");
+            check(
+                Math.abs(p.getHealth() - displayedHealth) < .3,
+                "Quiet client health is stale: " + displayedHealth + " vs " + p.getHealth());
+          });
+    }
     if (t == 130) shot(out, "mercator-dark-tooltip");
+    if (t == 135)
+      server(
+          p -> {
+            p.invulnerableTime = 0;
+            p.hurt(p.damageSources().generic(), 8);
+          });
+    if (t == 138)
+      check(
+          mc.player.hurtTime > 0 && repeatedHurtSounds > 0,
+          "Ordinary attacks lost their client flinch/sound while debt remained");
     if (t == 140) {
       mc.setScreen(null);
       server(
@@ -212,7 +253,13 @@ public final class ForbiddenClientReview {
                 "PALINODE field wrong");
           });
     }
-    if (t == 155) shot(out, "palinode-burst");
+    if (t == 155) {
+      check(
+          dev.cybernetics2077.temporal.Sandevistan.accelerated(mc.player)
+              && dev.cybernetics2077.client.temporal.SandevistanClient.intensity > .8f,
+          "PALINODE did not activate the shared Sandevistan lens/audio/echo presentation");
+      shot(out, "palinode-burst");
+    }
     if (t == 165) mc.setScreen(new TooltipScreen(ForbiddenKind.PALINODE));
     if (t >= 170 && t < 230) {
       Screenshot.grab(

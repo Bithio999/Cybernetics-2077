@@ -1,0 +1,82 @@
+{
+  "version": "0.41.1",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21",
+  "jvmTests": {
+    "tests": 151,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "standaloneGameTests": {
+    "passed": 300,
+    "failures": 0
+  },
+  "optionalGameTests": {
+    "passed": 328,
+    "failures": 0,
+    "mods": [
+      "TaCZ 1.2.0-hotfix",
+      "TaCZ Tweaks 3.0.0-alpha.12",
+      "Kotlin for Forge 5.13.0",
+      "YACL 3.8.2"
+    ]
+  },
+  "regressions": [
+    "Full Creative return reproduced component deletion before the fix",
+    "Pending component survives full inventory, serialization/reload and repeated recovery",
+    "Reconnect cannot erase an unclaimed reward",
+    "Full Survival inventory retains overflow; freeing a slot automatically delivers the component",
+    "Final VORAX cache completes through the actual targeting/upload queue",
+    "Deferred wounds preserve velocity, impact flags, hurt timers, invulnerability and primary hit amount",
+    "Real attacks keep their normal feedback and hurt window",
+    "Neural fields share the Sandevistan owner clock without granting OS-specific bonuses"
+  ],
+  "nativeReviews": {
+    "net": {
+      "passed": true,
+      "checks": [
+        "Real moving-head Inspect/Anchor and final-cache scanner click",
+        "Explicit seal-versus-cache HUD state",
+        "All three AI encounters completed",
+        "Original physical inventory and all three typed components restored once",
+        "Resource reload and static mesh budget"
+      ]
+    },
+    "forbidden": {
+      "passed": true,
+      "checks": [
+        "Ongoing wound payments produce no client flinch or repeated hurt sound",
+        "Displayed client HP matches server HP within 0.3",
+        "A real attack during ongoing debt still produces client flinch and hurt sound",
+        "PALINODE activates the shared Sandevistan lens with intensity above 0.8 without an OS",
+        "Existing pursuit, healing liability, tooltip and inventory behavior remain valid"
+      ]
+    },
+    "optionalMods": [
+      "TaCZ 1.2.0-hotfix",
+      "TaCZ Tweaks 3.0.0-alpha.12",
+      "Kotlin for Forge 5.13.0",
+      "YACL 3.8.2"
+    ],
+    "renderer": "Software OpenGL; not a hardware or multiplayer latency benchmark"
+  },
+  "validationNotes": [
+    "The initial new VORAX full-Creative-inventory regression failed on the old delivery path.",
+    "The first quiet-wound client review exposed vanilla LocalPlayer.hurtTo flinch through health packets; the dedicated quiet update fixed it and the strengthened review passed."
+  ],
+  "forge": {
+    "version": "0.20.0",
+    "changed": false,
+    "jarSHA256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a"
+  },
+  "productionArtifact": {
+    "path": "releases/Cybernetics2077-NeoForge-1.21.1-0.41.1.jar",
+    "sha256": "67794fedfb5bcd2b11d2a5fe15b8ebafbc9ba6c92e70f6910300c1958b381b6f",
+    "releaseVerifier": "pass"
+  },
+  "wiki": {
+    "strictBuild": "pass",
+    "linksAndNavigation": "pass",
+    "pages": 164
+  }
+}

@@ -1,5 +1,11 @@
 # Validation
 
+## Net rewards and temporal feedback (NeoForge 0.41.1)
+
+**151 JVM tests, 300 standalone GameTests, 328 GameTests with TaCZ/Tweaks, and both native reviews pass.** New regressions reproduce full Creative reward loss and verify saved pending rewards, full Survival overflow, automatic delivery, reconnect guards, repeated recovery and the real final-cache upload. Deferred wounds preserve primary hit memory and motion while continuing through existing invulnerability. Native review catches vanilla health-packet flinch, verifies the quiet replacement and absence of repeated hurt audio, and confirms PALINODE's shared Sandevistan presentation without a cyberdeck/OS. The Net review completes all three encounters and returns all typed components.
+
+[Implementation](development/NET-AND-TEMPORAL-FIXES-0.41.1.md) · [Results](review/results/net-temporal-fixes-0.41.1.json) · [Captures](PREVIEWS.md#net-rewards-and-temporal-feedback--0411). Native evidence uses software OpenGL, not a hardware or multiplayer latency benchmark. Forge remains **0.20.0**, unchanged.
+
 ## Forbidden implant rework (NeoForge 0.41.0)
 
 **151 JVM tests, 296 standalone GameTests, 324 GameTests with TaCZ/Tweaks, and native review pass.** Regressions cover combat-entry echoes and target defenses, durable backlash, conserved debt, armor/toughness and healing/revival penalties, held-scanner authorization without a deck, successful versus blocked/DoT hits, capped target-specific progression, fixation, cooldown recovery and legacy Face-slot migration with a full inventory. Optional gun cases pass the native TaCZ pre-event and Living damage pipeline. Native review exercises actual scanner click/networking, accepted walking for chase speed, synchronized HUD, liability behavior and native dark tooltips at 640×360 and 320×240 GUI sizes.

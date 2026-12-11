@@ -46,3 +46,5 @@ Use **K** to open the uplink, including with TaCZ installed. Disconnect is alway
 [Watch the native wall motion](../media/blackwall-motion-0.38.0.mp4).
 
 [Watch the touch-and-transfer crossing](../media/net-crossing-0.39.0.mp4).
+
+Secured components arrive after disconnecting. If your inventory is full, they stay saved and are delivered automatically when space opens. Collect held recovery items before reconnecting.

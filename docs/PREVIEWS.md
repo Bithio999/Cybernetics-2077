@@ -1,5 +1,11 @@
 # Development preview archive
 
+## Net rewards and temporal feedback — 0.41.1
+
+[Seals released / cache still required](images/net-fixes-0.41.1/vorax-cache-ready.png) · [Actual scanner cache extraction](images/net-fixes-0.41.1/vorax-extraction.png) · [PALINODE with the shared Sandevistan presentation](images/net-fixes-0.41.1/palinode-shared-time-effect.png).
+
+Native reviews exercise the final cache through a real held-scanner click and verify all typed components on physical return. A separate client review asserts no wound-driven flinch or repeated hurt audio during ongoing MERCATOR debt, and confirms PALINODE activates the Sandevistan presentation without an OS. Captures use software OpenGL, not a hardware benchmark.
+
 ## Forbidden implant rework — 0.41.0
 
 [Animated dark tooltip](media/forbidden-tooltip-0.41.0.mp4) · [PALINODE tooltip](images/forbidden-0.41.0/palinode-dark-tooltip.png) · [MERCATOR tooltip](images/forbidden-0.41.0/mercator-dark-tooltip.png) · [VORAX tooltip](images/forbidden-0.41.0/vorax-dark-tooltip.png) · [Small UI](images/forbidden-0.41.0/vorax-tooltip-small.png)

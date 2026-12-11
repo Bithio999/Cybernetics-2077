@@ -318,6 +318,9 @@ public final class CyberwareAuditGameTests {
     ExpansionRuntime.chrono(p, .6, 60, true, "reflex", 700);
     ExpansionRuntime.chrono(p, .5, 100, true, "synaptic", 1200);
     ExpansionRuntime.chrono(p, .6, 20, false, "kerenzikov", 120);
+    h.assertTrue(
+        Sandevistan.accelerated(p) && !Sandevistan.active(p),
+        "Neural field requires shared presentation without OS-only bonuses");
     near(
         h,
         (float) ExpansionRuntime.temporalStrength(p),
@@ -340,11 +343,11 @@ public final class CyberwareAuditGameTests {
           near(
               h,
               (float) ExpansionRuntime.personalStrength(p),
-              1,
-              "Self slow did not return after Kerenzikov");
+              2.5f,
+              "Reflex did not retain the shared owner clock");
           equip(p, DYNALAR_SANDEVISTAN, 0);
           h.assertTrue(Sandevistan.toggle(p), "Sandy did not coexist with neural field");
-          near(h, (float) Sandevistan.playerPace(p), 1f, "Sandy/self-slow relative rate");
+          near(h, (float) Sandevistan.playerPace(p), 1.25f, "Sandy/neural shared owner clock");
           Sandevistan.stop(p, p.level().getGameTime());
           h.assertTrue(
               ExpansionRuntime.extra(p).getLong("defenzikovEnd") > p.level().getGameTime(),

@@ -879,4 +879,146 @@ public final class NetGameTests {
     }
     h.succeed();
   }
+
+  @GameTest(template = "empty", batch = "netFullReward")
+  public static void completedVoraxSurvivesAFullCreativeInventoryOnReturn(GameTestHelper h) {
+    var p = player(h);
+    p.setGameMode(GameType.CREATIVE);
+    for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      for (int i = 0; i < 3; i++) {
+        tool(p, 0, i);
+        boolean linked = false;
+        for (int clock = 0; clock < 1400; clock += 10) {
+          s.putLong("encounterStart", p.level().getGameTime() - clock);
+          tool(p, 1, i);
+          if (s.getInt("progress") == i + 1) {
+            linked = true;
+            break;
+          }
+        }
+        h.assertTrue(linked, "Seal could not be released");
+      }
+      for (int clock = 0; clock < 1400; clock += 10) {
+        s.putLong("encounterStart", p.level().getGameTime() - clock);
+        tool(p, 1, 3);
+        if (s.getBoolean("done")) break;
+      }
+      h.assertTrue(
+          s.getBoolean("done") && s.getInt("pendingComponents") == 4, "VORAX was not completed");
+      NetRuntime.finish(p, "RETURN");
+      h.assertTrue(p.getInventory().countItem(Items.STONE) == 2304, "Physical inventory lost");
+      h.assertTrue(
+          s.getInt("pendingComponents") == 4,
+          "Completed architecture disappeared when the physical inventory was full");
+      h.assertTrue(
+          !NetRuntime.enter(p, terminal(p)) && s.getInt("pendingComponents") == 4,
+          "A new link erased an unclaimed component");
+      var reloaded = new NetSession();
+      reloaded.deserializeNBT(
+          p.registryAccess(), p.getData(NetContent.SESSION).serializeNBT(p.registryAccess()));
+      p.setData(NetContent.SESSION, reloaded);
+      p.getInventory().setItem(0, ItemStack.EMPTY);
+      h.assertTrue(
+          NetProjection.deliverPending(p), "Free slot did not accept secured architecture");
+      NetProjection.restore(p);
+      h.assertTrue(
+          p.getInventory().countItem(ForbiddenContent.COMPONENTS.get(ForbiddenKind.VORAX).get())
+                  == 1
+              && !NetProjection.hasPending(p),
+          "Reload/repeated recovery duplicated or lost the component");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netCacheUpload", timeoutTicks = 100)
+  public static void upperCacheScannerUploadSecuresAndReturnsTheVoraxComponent(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    var s = NetRuntime.data(p);
+    for (int i = 0; i < 3; i++) {
+      tool(p, 0, i);
+      for (int clock = 0; clock < 1400; clock += 10) {
+        s.putLong("encounterStart", p.level().getGameTime() - clock);
+        tool(p, 1, i);
+        if (s.getInt("progress") == i + 1) break;
+      }
+    }
+    h.assertTrue(
+        s.getInt("disabled") == 7 && !s.getBoolean("done"), "Seal phase is not extraction");
+    s.putLong("encounterStart", p.level().getGameTime());
+    var cache = NetEncounter.node(p, 3);
+    p.setPos(cache.x, cache.y - 1, cache.z - 2);
+    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, cache);
+    h.assertTrue(
+        NetEncounter.targeted(p) == 3 && !NetEncounter.spotted(p),
+        "Cache is not a reachable unseen scanner target");
+    h.assertTrue(NetDeck.enqueue(p, 1), "Final cache upload was rejected");
+    for (int i = 1; i <= 33; i++) h.runAfterDelay(i, () -> NetDeck.tick(p));
+    h.runAfterDelay(
+        34,
+        () -> {
+          try {
+            h.assertTrue(
+                s.getBoolean("done")
+                    && s.getInt("pendingComponents") == 4
+                    && s.getBoolean("recovered"),
+                "Final upload did not secure VORAX architecture");
+            NetRuntime.finish(p, "RETURN");
+            h.assertTrue(
+                p.getInventory()
+                        .countItem(ForbiddenContent.COMPONENTS.get(ForbiddenKind.VORAX).get())
+                    == 1,
+                "Extracted cache did not deliver after disconnect");
+          } finally {
+            cleanup(p);
+          }
+          h.succeed();
+        });
+  }
+
+  @GameTest(template = "empty", batch = "netHeldRecovery", timeoutTicks = 80)
+  public static void fullSurvivalInventoryKeepsComponentsAndReceivedItemsUntilSpaceOpens(
+      GameTestHelper h) {
+    var p = player(h);
+    for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+    linked(h, p);
+    var s = NetRuntime.data(p);
+    s.putInt("pendingComponents", 4);
+    p.getInventory().setItem(0, new ItemStack(Items.EMERALD, 10));
+    NetRuntime.finish(p, "RETURN");
+    h.assertTrue(
+        s.getInt("pendingComponents") == 4 && !s.getList("receivedItems", 10).isEmpty(),
+        "Full inventory dropped or deleted recovery items");
+    p.getInventory().setItem(0, ItemStack.EMPTY);
+    for (int i = 1; i <= 20; i++)
+      h.runAfterDelay(
+          i, () -> NetRuntime.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p)));
+    h.runAfterDelay(
+        21,
+        () -> {
+          try {
+            h.assertTrue(
+                p.getInventory()
+                            .countItem(ForbiddenContent.COMPONENTS.get(ForbiddenKind.VORAX).get())
+                        == 1
+                    && s.getInt("pendingComponents") == 0,
+                "Automatic component delivery failed");
+            p.getInventory().setItem(1, ItemStack.EMPTY);
+            h.assertTrue(
+                NetProjection.deliverPending(p) && p.getInventory().countItem(Items.EMERALD) == 10,
+                "Buffered recovery item lost");
+            h.assertTrue(
+                !NetProjection.deliverPending(p) && !NetProjection.hasPending(p),
+                "Repeated delivery duplicated rewards");
+          } finally {
+            cleanup(p);
+          }
+          h.succeed();
+        });
+  }
 }

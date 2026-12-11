@@ -84,6 +84,11 @@ public final class Sandevistan {
     return v.tier > 0 && v.end > p.level().getGameTime();
   }
 
+  /** Shared activation for temporal presentation; OS-only bonuses continue using active(). */
+  public static boolean accelerated(LivingEntity p) {
+    return p.isAlive() && !p.isSpectator() && strength(p) > 1;
+  }
+
   public static double strength(LivingEntity p) {
     double main =
         active(p)

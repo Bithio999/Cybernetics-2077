@@ -10,7 +10,7 @@ Provides **+5 armor**, **+2 armor toughness** and **20% damage reduction after n
 
 **Downside — Collection Priority:** While any delayed damage remains, **healing received is reduced by 30%**. This includes ordinary healing and the mod's Second Heart revival. The penalty remains after removing/disabling the implant until its debt is paid.
 
-For a hit worth 100 damage after other defenses, the Matrix reduces it to **80 total: 40 immediately and 40 over time**. Deferred damage can kill you.
+For a hit worth 100 damage after other defenses, the Matrix reduces it to **80 total: 40 immediately and 40 over time**. Deferred damage can kill you. Payments quietly drain health without repeated knockback, hurt animations or hurt sounds. They bypass hit invulnerability without creating or replacing protection from real attacks.
 
 **Damage type:** Deferred wounds retain the already-mitigated amount and cannot receive another armor/defensive reduction or deferral. Damage that bypasses invulnerability is excluded.
 

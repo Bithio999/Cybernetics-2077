@@ -10,11 +10,27 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 public final class CyberwareNetwork {
+  public static Consumer<QuietHealth> quietHealth = p -> {};
   public static Consumer<CompoundTag> receiver = t -> {};
   public static java.util.function.Consumer<Ballistics> trajectory = p -> {};
   public static Consumer<Flight> flight = p -> {};
   public static Consumer<Rebound> rebound = p -> {};
   public static java.util.function.IntConsumer impact = i -> {};
+
+  public record QuietHealth(int entity, float health) implements CustomPacketPayload {
+    public static final Type<QuietHealth> TYPE = new Type<>(Cybernetics2077.id("quiet_health"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, QuietHealth> CODEC =
+        StreamCodec.of(
+            (b, p) -> {
+              b.writeVarInt(p.entity);
+              b.writeFloat(p.health);
+            },
+            b -> new QuietHealth(b.readVarInt(), b.readFloat()));
+
+    public Type<QuietHealth> type() {
+      return TYPE;
+    }
+  }
 
   public record Action(int kind) implements CustomPacketPayload {
     public static final Type<Action> TYPE = new Type<>(Cybernetics2077.id("cyberware_action"));
@@ -218,6 +234,8 @@ public final class CyberwareNetwork {
 
   public static void register(RegisterPayloadHandlersEvent e) {
     var r = e.registrar("16");
+    r.playToClient(
+        QuietHealth.TYPE, QuietHealth.CODEC, (p, c) -> c.enqueueWork(() -> quietHealth.accept(p)));
     r.playToClient(Flight.TYPE, Flight.CODEC, (p, c) -> c.enqueueWork(() -> flight.accept(p)));
     r.playToClient(Rebound.TYPE, Rebound.CODEC, (p, c) -> c.enqueueWork(() -> rebound.accept(p)));
     r.playToClient(

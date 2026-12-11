@@ -77,13 +77,13 @@ public final class SandevistanTrails {
                       .filter(p -> p.getUUID().equals(id))
                       .findFirst()
                       .orElse(null);
-              return player == null || !Sandevistan.active(player);
+              return player == null || !Sandevistan.accelerated(player);
             });
     var candidates =
         Sandevistan.actors(m.level).stream()
             .filter(
                 p ->
-                    Sandevistan.active(p)
+                    Sandevistan.accelerated(p)
                         && !p.isInvisible()
                         && p.distanceToSqr(m.player) < 64 * 64)
             .sorted(Comparator.comparingDouble(p -> p.distanceToSqr(m.player)))
@@ -235,7 +235,7 @@ public final class SandevistanTrails {
     double now =
         player.level().getGameTime()
             + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-    boolean active = Sandevistan.active(player);
+    boolean active = Sandevistan.accelerated(player);
     var last = history.peekLast();
     boolean moving = player.getDeltaMovement().lengthSqr() > .0005 || motion.trail() > 0;
     if (active && moving && (last == null || last.tint.age(now) >= TrailStyle.HAND_INTERVAL)) {
@@ -276,7 +276,7 @@ public final class SandevistanTrails {
     double now =
         player.level().getGameTime()
             + Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-    boolean active = Sandevistan.active(player);
+    boolean active = Sandevistan.accelerated(player);
     var last = history.peekLast();
     boolean moving = player.getDeltaMovement().lengthSqr() > .0005 || player.getAttackAnim(0) > .01;
     if (active && moving && (last == null || last.tint.age(now) >= TrailStyle.HAND_INTERVAL)) {

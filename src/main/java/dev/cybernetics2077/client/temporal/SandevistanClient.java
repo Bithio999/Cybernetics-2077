@@ -46,7 +46,7 @@ public final class SandevistanClient {
     long now = System.nanoTime();
     double delta = frameTime == 0 ? 0 : Math.min(.1, (now - frameTime) / 1e9);
     frameTime = now;
-    boolean active = m.player != null && m.level != null && Sandevistan.active(m.player);
+    boolean active = m.player != null && m.level != null && Sandevistan.accelerated(m.player);
     if (active != wasActive) {
       if (active) {
         activation = now;

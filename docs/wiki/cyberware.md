@@ -34,3 +34,5 @@ Buy implants from [daily ripperdoc stock](ripperdocs.md#daily-stock). Tiers 1–
 ## Forbidden Cyberware
 
 Three Tier 5 implants are fabricated from rogue AI components. Only one can be installed at a time. [Effects and acquisition](forbidden-cyberware.md).
+
+Time-dilation implants share the Sandevistan local clock, lens, sound treatment and afterimages. Their strengths, durations and cooldowns remain different. Sandevistan operating-system bonuses require that operating system.

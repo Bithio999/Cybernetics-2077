@@ -448,26 +448,33 @@ public final class BlackwallClientReview {
             check(s.getInt("disabled") == 7 && !s.getBoolean("done"), "Seal requirements failed");
             var cache = NetEncounter.node(p, 3);
             p.teleportTo(p.serverLevel(), cache.x, cache.y - 1, cache.z - 2, Set.of(), 0, 0);
-            long now = p.level().getGameTime();
-            for (int clock = 0; clock < 1400; clock += 10) {
-              s.putLong("encounterStart", now - clock);
-              if (!NetEncounter.spotted(p)) {
-                NetEncounter.interact(p, 1, 3);
-                break;
-              }
-            }
-            check(
-                s.getBoolean("done") && s.getInt("pendingComponents") == 7,
-                "Upper cache extraction failed");
+            s.putLong("encounterStart", p.level().getGameTime());
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, cache);
+            NetNetwork.send(p);
           });
-    if (time == 655) shot(out, "vorax-extraction");
-    if (time == 660)
+    if (time == 650) shot(out, "vorax-cache-ready");
+    if (time == 652) {
+      select(1);
+      dev.cybernetics2077.client.ui.ScannerClient.KEY.setDown(true);
+    }
+    if (time == 670) dev.cybernetics2077.client.ui.ScannerClient.quickhack();
+    if (time == 710) {
+      dev.cybernetics2077.client.ui.ScannerClient.KEY.setDown(false);
+      server(
+          p ->
+              check(
+                  NetRuntime.data(p).getBoolean("done")
+                      && NetRuntime.data(p).getInt("pendingComponents") == 7,
+                  "Real scanner cache upload did not secure architecture"));
+    }
+    if (time == 712) shot(out, "vorax-extraction");
+    if (time == 715)
       mc.reloadResourcePacks()
           .whenComplete(
               (v, t) -> {
                 if (t != null) failure = t;
               });
-    if (time == 685) {
+    if (time == 740) {
       check(
           dev.cybernetics2077.client.net.NetScene.lastVertices < 160000,
           "Static mesh budget exceeded");
@@ -484,7 +491,7 @@ public final class BlackwallClientReview {
                   "Typed component missing/duplicated");
           });
     }
-    if (time == 700) {
+    if (time == 760) {
       Files.writeString(
           out.resolve("passed.txt"),
           "PASS: contact transfer, all three encounters, vertical VORAX patrol and moving-head"
