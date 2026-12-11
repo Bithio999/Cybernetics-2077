@@ -33,20 +33,26 @@ Both the ledger and chosen contract must have been read. Accepting a bad contrac
 
 ![Separate contract vaults](../images/net-0.39.0/mercator-vaults.png)
 
-## VORAX — the surveillance gauntlet
+## VORAX — the segmented serpent
 
-Reach the far architecture cache through alternating cover banks. Three watchers sweep **32-block detection cones**. Solid cover blocks their sight. Remaining exposed fills your trace; a full trace costs **25 integrity**. Breaking sight lets trace fall.
+A geometric snake patrols between the lower court, terraces and overhead bridge. Its **32-block vision cone follows its head in three dimensions**. Cover, floors and ceilings block sight. Exposure fills your trace; full trace costs **25 integrity**. Breaking sight lets trace fall.
 
-For each watcher:
+Release the seals in any order:
 
-1. **Inspect** its process.
-2. **Anchor** its sweep for **8 seconds**. Its cone changes color and holds its direction.
-3. Move behind it and within **7 blocks**, then use **Link / Sever**. The upload takes **1.6 seconds**.
+- **Lower court:** near the entry cover.
+- **High catwalk:** climb the left half-step stairs or cross the overhead bridge. This route is **12 blocks above** the lower court.
+- **Upper terrace:** follow the main ramps or descend the right catwalk stairs. The terrace is **8 blocks above** the lower court.
 
-Severed watchers stop detecting you. After all three are disabled, approach the **architecture cache within 7 blocks** and Link it to extract. Disabling watchers alone does not award the component.
+**Inspect** each seal, then **Link** it from within **7 blocks**. Stay unseen and nearby throughout the **1.6-second upload**. An interrupted upload refunds its RAM. After all three seals are released, reach the upper architecture cache and Link it while unseen to extract.
+
+Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**. Its cone still detects you in the held direction. Use that window to cross behind it, climb, or duck under the bridge. The body and cone turn cyan while held, then resume smoothly. Anchor has a **12-second recharge**.
 
 **Reward:** [VORAX Component](vorax-component.md), for the Predatory Motor Lattice.
 
-![Cover and surveillance](../images/net-0.39.0/vorax-surveillance.png)
+![Terraces, high bridge and lower route](../images/net-0.40.0/vorax-surveillance.png)
+
+![Segmented VORAX](../images/net-0.40.0/vorax-serpent-close.png)
+
+[Watch the native patrol preview](../media/vorax-serpent-0.40.0.mp4).
 
 Components remain secured until disconnect, then arrive in your physical inventory. Physical combat cannot complete these encounters. Each link has an **8-minute encounter limit**.

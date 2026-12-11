@@ -414,28 +414,42 @@ public final class NetGameTests {
   }
 
   @GameTest(template = "empty", batch = "netVorax")
-  public static void voraxRequiresFrozenPredictionEvasionAndSeveringWithinWindow(GameTestHelper h) {
+  public static void voraxRequiresInspectedUnseenSealsAtDifferentHeightsAndCacheExtraction(
+      GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
     try {
       var s = NetRuntime.data(p);
-      for (int node = 0; node < 3; node++) {
-        tool(p, 1, node);
-        h.assertTrue(s.getInt("progress") == node, "Unprepared watcher severed");
-        tool(p, 0, node);
-        s.putLong("anchorReady", 0);
-        tool(p, 2, node);
-        var v = NetEncounter.node(p, node);
-        double heading = NetEncounter.heading(p, node);
-        p.setPos(v.x - Math.sin(heading) * 4, 97, v.z - Math.cos(heading) * 4);
-        NetEncounter.interact(p, 1, node);
-        h.assertTrue(s.getInt("progress") == node + 1, "Anchored blind-side sever failed");
+      for (int i = 0; i < 3; i++) {
+        tool(p, 1, i);
+        h.assertTrue(s.getInt("progress") == i, "Unread seal linked");
+        tool(p, 0, i);
+        // Choose a real patrol phase in which this seal is outside sight, not a bypass flag.
+        boolean linked = false;
+        long now = p.level().getGameTime();
+        for (int clock = 0; clock < 1400; clock += 10) {
+          s.putLong("encounterStart", now - clock);
+          if (!NetEncounter.spotted(p)) {
+            NetEncounter.interact(p, 1, i);
+            linked = s.getInt("progress") == i + 1;
+            break;
+          }
+        }
+        h.assertTrue(linked, "No unseen upload opportunity at seal " + i);
       }
-      h.assertTrue(!s.getBoolean("done"), "Reward released before extraction");
-      tool(p, 1, 3);
+      h.assertTrue(!s.getBoolean("done"), "Seals granted reward without cache");
+      var v = NetEncounter.node(p, 3);
+      p.setPos(v.x, v.y - 1, v.z - 2);
+      long now = p.level().getGameTime();
+      for (int clock = 0; clock < 1400; clock += 10) {
+        s.putLong("encounterStart", now - clock);
+        if (!NetEncounter.spotted(p)) {
+          NetEncounter.interact(p, 1, 3);
+          break;
+        }
+      }
       h.assertTrue(
-          s.getFloat("integrity") == 100 && s.getInt("pendingComponents") == 4,
-          "Evasion caused damage/wrong reward");
+          s.getBoolean("done") && s.getInt("pendingComponents") == 4, "Cache reward missing");
     } finally {
       cleanup(p);
     }
@@ -766,27 +780,100 @@ public final class NetGameTests {
   }
 
   @GameTest(template = "empty", batch = "netSurveillanceCover")
-  public static void realCoverStopsWatchersAndDetectionBuildsOnlyWithinTheirCone(GameTestHelper h) {
+  public static void serpentUsesRealThreeDimensionalCoverAndDoesNotClipItsRoute(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
     try {
       var s = NetRuntime.data(p);
-      var v = NetEncounter.node(p, 1);
-      long n = p.level().getGameTime();
-      s.putInt("disabled", 5);
-      s.putInt("anchorNode", 1);
-      s.putLong("anchorUntil", n + 1000);
-      s.putDouble("frozenHeading", Math.PI);
-      p.setPos(v.x, 97, v.z - 3);
-      NetEncounter.tick(p);
-      h.assertTrue(s.getInt("alarm") == 3, "Visible intruder did not build trace");
-      p.setPos(v.x, 97, v.z - 15);
-      NetEncounter.tick(p);
-      h.assertTrue(s.getInt("alarm") <= 3, "Watcher saw through a physical cover bank");
-      s.putInt("alarm", 0);
-      p.setPos(v.x, 97, v.z + 4);
-      NetEncounter.tick(p);
-      h.assertTrue(s.getInt("alarm") == 0, "Watcher saw behind its cone");
+      long now = p.level().getGameTime();
+      // A close exposed target is seen; the same ray is blocked by a physical wall.
+      s.putLong("encounterStart", now);
+      var pose = NetEncounter.serpent(p);
+      var aim = pose.eye().add(pose.forward().scale(3));
+      p.setPos(aim.x, aim.y - p.getEyeHeight(), aim.z);
+      h.assertTrue(NetEncounter.spotted(p), "Visible intruder not detected");
+      var mid = pose.eye().lerp(p.getEyePosition(), .5);
+      var block = BlockPos.containing(mid);
+      var old = p.level().getBlockState(block);
+      p.serverLevel().setBlock(block, Blocks.STONE.defaultBlockState(), 3);
+      h.assertTrue(!NetEncounter.spotted(p), "Patrol saw through solid cover");
+      p.serverLevel().setBlock(block, old, 3);
+      // The raised bridge is a real ceiling over a traversable lower route.
+      int x = s.getInt("arenaX");
+      h.assertTrue(
+          p.level().getBlockState(new BlockPos(x, 107, 250)).is(Blocks.POLISHED_DEEPSLATE)
+              && p.level().getBlockState(new BlockPos(x, 103, 250)).isAir(),
+          "Underpass is filled or has no overhead deck");
+      h.assertTrue(
+          p.level()
+              .noCollision(
+                  p, new net.minecraft.world.phys.AABB(x - .3, 101, 249.7, x + .3, 102.8, 250.3)),
+          "Lower bridge passage blocks a player");
+      h.assertTrue(
+          !NetEncounter.visible(
+              p.level(),
+              new net.minecraft.world.phys.Vec3(x, 112, 250),
+              new net.minecraft.world.phys.Vec3(x, 102.6, 250),
+              p),
+          "Upper deck does not occlude vertical sight");
+      var clips = new java.util.LinkedHashSet<String>();
+      for (int clock = 0; clock < 1400; clock += 4) {
+        var at = NetSerpent.pose(clock).eye();
+        for (double dx : new double[] {-.7, 0, .7})
+          for (double dy : new double[] {-.6, 0, .6})
+            for (double dz : new double[] {-.7, 0, .7}) {
+              var cell = BlockPos.containing(x + at.x + dx, at.y + dy, at.z + dz);
+              if (!p.level().getBlockState(cell).getCollisionShape(p.level(), cell).isEmpty()
+                  && clips.size() < 20) clips.add(clock + "/" + cell);
+            }
+      }
+      h.assertTrue(clips.isEmpty(), "Serpent head clips terrain: " + clips);
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netSnakeHold")
+  public static void anchoringSerpentAccumulatesPausesAndResumesContinuously(GameTestHelper h) {
+    var s = new net.minecraft.nbt.CompoundTag();
+    s.putLong("snakeHoldStart", -1);
+    s.putLong("encounterStart", 0);
+    NetSerpent.anchor(s, 200);
+    h.assertTrue(
+        NetSerpent.clock(s, 359) == 200 && NetSerpent.clock(s, 361) == 201, "First hold jumps");
+    NetSerpent.anchor(s, 450);
+    h.assertTrue(
+        NetSerpent.clock(s, 600) == 290 && NetSerpent.clock(s, 611) == 291,
+        "Repeated hold jumps/rewinds");
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netSnakeInterrupt")
+  public static void aDetectedSealUploadCannotResolveAndRefundsItsRam(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      var v = NetEncounter.node(p, 0);
+      p.setPos(v.x, v.y - 1, v.z - 2);
+      s.putInt("inspectedMask", 1);
+      s.putFloat("netRam", 7);
+      var q = new net.minecraft.nbt.CompoundTag();
+      q.putInt("kind", 1);
+      q.putInt("target", 0);
+      q.putInt("cost", 1);
+      q.putLong("finish", p.level().getGameTime());
+      q.putBoolean("interrupted", true);
+      var queue = new net.minecraft.nbt.ListTag();
+      queue.add(q);
+      s.put("netUploads", queue);
+      NetDeck.tick(p);
+      h.assertTrue(
+          s.getInt("progress") == 0
+              && s.getFloat("netRam") == 8
+              && s.getList("netUploads", 10).isEmpty(),
+          "Interrupted seal applied/lost RAM");
     } finally {
       cleanup(p);
     }

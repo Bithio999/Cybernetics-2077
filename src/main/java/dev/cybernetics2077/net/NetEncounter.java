@@ -29,14 +29,32 @@ public final class NetEncounter {
   }
 
   public static Vec3 node(ServerPlayer p, int i) {
-    return NetArena.node(kind(p).ordinal(), i, origin(p));
+    return position(state(p), i, p.level().getGameTime());
+  }
+
+  public static Vec3 position(CompoundTag s, int i, double now) {
+    if (s.getInt("kind") == 2 && i == NetSerpent.HEAD)
+      return NetSerpent.pose(NetSerpent.clock(s, now)).eye().add(s.getInt("arenaX"), 0, 0);
+    return NetArena.node(s.getInt("kind"), i, s.getInt("arenaX"));
+  }
+
+  public static NetSerpent.Pose serpent(ServerPlayer p) {
+    var pose = NetSerpent.pose(NetSerpent.clock(state(p), p.level().getGameTime()));
+    return new NetSerpent.Pose(pose.eye().add(origin(p), 0, 0), pose.forward());
+  }
+
+  public static boolean spotted(ServerPlayer p) {
+    var pose = serpent(p);
+    return NetSerpent.inCone(pose, p.getEyePosition())
+        && visible(p.level(), pose.eye(), p.getEyePosition(), p);
   }
 
   public static String name(int kind, int i) {
     return switch (kind) {
       case 0 -> "MEMORY " + letter(i);
       case 1 -> i == 0 ? "INTAKE" : i == 4 ? "SIGNED LEDGER" : "CONTRACT " + letter(i);
-      default -> i == 3 ? "ARCHITECTURE CACHE" : "WATCHER " + letter(i);
+      default ->
+          i == 4 ? "VORAX // PATROL HEAD" : i == 3 ? "ARCHITECTURE CACHE" : "SEAL " + letter(i);
     };
   }
 
@@ -53,9 +71,11 @@ public final class NetEncounter {
 
   public static void start(ServerPlayer p) {
     var s = state(p);
-    if (s.getBoolean("encounterStarted") && s.getInt("layoutVersion") == 2) return;
+    if (s.getBoolean("encounterStarted") && s.getInt("layoutVersion") == 3) return;
     s.putBoolean("encounterStarted", true);
-    s.putInt("layoutVersion", 2);
+    s.putInt("layoutVersion", 3);
+    s.putLong("snakeHoldStart", -1);
+    s.putLong("snakePaused", 0);
     s.putLong("encounterStart", p.level().getGameTime());
     s.putInt("progress", 0);
     s.putInt("alarm", 0);
@@ -142,9 +162,9 @@ public final class NetEncounter {
       say(
           p,
           "INTRUSION DETECTED. YOU HAVE NO AUTHORIZED EXIT.",
-          "INFILTRATE // Stay behind solid cover. Inspect a watcher, Anchor its sweep, then reach"
-              + " its blind side within 7 blocks and Sever. Disable all three, then reach the"
-              + " cache.");
+          "INFILTRATE // Avoid the serpent's vision. Inspect and Link three seals at different"
+              + " heights while unseen. Anchor VORAX's head to freeze its patrol. Then reach the"
+              + " upper cache.");
     }
   }
 
@@ -229,9 +249,10 @@ public final class NetEncounter {
         s.putString("info", "Anchor the first memory from the replay.");
       else if (k == 1 && index != 4)
         s.putString("info", "Anchor the signed ledger at the far end to lock the contract terms.");
-      else if (k == 2 && (index == 3 || (s.getInt("disabled") & 1 << index) != 0))
-        s.putString("info", "This process has no active sweep.");
+      else if (k == 2 && index != NetSerpent.HEAD)
+        s.putString("info", "Aim Anchor at VORAX's moving head to hold its patrol for 8 seconds.");
       else {
+        if (k == 2) NetSerpent.anchor(s, n);
         s.putDouble("frozenHeading", heading(p, index));
         s.putInt("anchorNode", index);
         s.putLong("anchorUntil", n + (k == 0 ? 880 : k == 1 ? 800 : 160));
@@ -250,8 +271,8 @@ public final class NetEncounter {
         else
           s.putString(
               "info",
-              "SWEEP FROZEN // Reach the watcher's blind side, then Sever within 7 blocks. Cover"
-                  + " still blocks vision.");
+              "PATROL HELD // 8 seconds. Its cone still sees in the held direction. Use cover,"
+                  + " bridges or stairs to reach a seal unseen.");
       }
     } else if (tool == 1) {
       if (k == 0) {
@@ -302,37 +323,34 @@ public final class NetEncounter {
                   + " Spoken recommendations are unverified.");
         }
       } else {
-        if (index == 3) {
-          if (s.getInt("disabled") == 7 && p.distanceToSqr(node(p, 3)) <= 49) complete(p);
+        if (index == NetSerpent.HEAD)
+          s.putString("info", "VORAX is protected. Anchor its head; Link the seals instead.");
+        else if (index == 3) {
+          if (s.getInt("disabled") == 7 && p.distanceToSqr(node(p, 3)) <= 49 && !spotted(p))
+            complete(p);
           else
             s.putString(
                 "info",
                 s.getInt("disabled") == 7
-                    ? "CACHE UNLOCKED // Approach within 7 blocks to extract."
-                    : "CACHE LOCKED // Sever the three watcher processes first.");
+                    ? "CACHE READY // Get within 7 blocks and break sight before extracting."
+                    : "CACHE LOCKED // Inspect and Link the lower, bridge and upper seals.");
         } else if ((s.getInt("disabled") & 1 << index) != 0)
-          s.putString("info", "This watcher is already severed.");
+          s.putString("info", "This seal is already released.");
         else if ((s.getInt("inspectedMask") & 1 << index) == 0)
-          s.putString("info", "Inspect the watcher before severing its process.");
-        else if (s.getInt("anchorNode") != index || n >= s.getLong("anchorUntil"))
-          s.putString("info", "Anchor its sweep before approaching the blind side.");
+          s.putString("info", "Inspect this seal before linking its architecture.");
+        else if (p.distanceToSqr(node(p, index)) > 49 || spotted(p))
+          s.putString("info", "LINK REJECTED // Remain within 7 blocks and out of VORAX's sight.");
         else {
-          var v = node(p, index);
-          double angle = NetArena.angle(p.getX() - v.x, p.getZ() - v.z, heading(p, index));
-          if (p.distanceToSqr(v) > 49 || angle < Math.toRadians(100))
-            s.putString("info", "SEVER REJECTED // Move behind this watcher and within 7 blocks.");
-          else {
-            s.putInt("disabled", s.getInt("disabled") | 1 << index);
-            s.putInt("progress", Integer.bitCount(s.getInt("disabled")));
-            s.putLong("anchorUntil", 0);
-            s.putInt("alarm", Math.max(0, s.getInt("alarm") - 25));
-            say(
-                p,
-                "SURVEILLANCE PROCESS LOST.",
-                s.getInt("disabled") == 7
-                    ? "CACHE UNLOCKED // Reach the far chamber and Link the architecture cache."
-                    : "WATCHER SEVERED // Use cover to approach the next process.");
-          }
+          s.putInt("disabled", s.getInt("disabled") | 1 << index);
+          s.putInt("progress", Integer.bitCount(s.getInt("disabled")));
+          s.putInt("alarm", Math.max(0, s.getInt("alarm") - 20));
+          say(
+              p,
+              "ARCHITECTURE SEAL COMPROMISED.",
+              s.getInt("disabled") == 7
+                  ? "CACHE UNLOCKED // Reach the upper terrace and Link the cache while unseen."
+                  : "SEAL RELEASED // Follow the stairs and catwalk to the remaining levels. Anchor"
+                        + " the patrol to create a crossing window.");
         }
       }
     }
@@ -377,11 +395,15 @@ public final class NetEncounter {
             + offer.getInt("fee");
       }
       case VORAX ->
-          index == 3
-              ? "ARCHITECTURE CACHE // Unlock by severing three watchers"
-              : name(2, index)
-                  + " // 32-block cone // solid cover blocks sight // Anchor freezes sweep for 8s"
-                  + " // Sever from behind within 7 blocks";
+          index == 4
+              ? "VORAX // moving 3D vision cone // Anchor: hold patrol 8s // cover and decks block"
+                    + " sight"
+              : index == 3
+                  ? "UPPER CACHE // Release three seals; Link unseen within 7 blocks"
+                  : name(2, index)
+                      + " // "
+                      + new String[] {"LOWER COURT", "HIGH CATWALK", "UPPER TERRACE"}[index]
+                      + " // Inspect, then Link unseen within 7 blocks";
     };
   }
 
@@ -454,18 +476,7 @@ public final class NetEncounter {
             "TERMS REVISED // Previous inspections expired. Read the ledger and contracts again.");
       }
     } else {
-      boolean spotted = false;
-      for (int i = 0; i < 3; i++) {
-        if ((s.getInt("disabled") & 1 << i) != 0) continue;
-        var v = node(p, i);
-        double dx = p.getX() - v.x, dz = p.getZ() - v.z;
-        if (Math.hypot(dx, dz) <= 32
-            && NetArena.angle(dx, dz, heading(p, i)) < Math.toRadians(32)
-            && visible(p.level(), v.add(0, .6, 0), p.getEyePosition(), p)) {
-          spotted = true;
-          break;
-        }
-      }
+      boolean spotted = spotted(p);
       int alarm = Math.clamp(s.getInt("alarm") + (spotted ? 3 : n % 2 == 0 ? -1 : 0), 0, 100);
       s.putInt("alarm", alarm);
       if (alarm >= 100 && n >= s.getLong("alarmReady")) {
@@ -475,8 +486,8 @@ public final class NetEncounter {
         s.putLong("flashUntil", n + 8);
         s.putString(
             "info",
-            "TRACE STRIKE // Break line of sight behind solid cover. Freeze a sweep before crossing"
-                + " its route.");
+            "TRACE STRIKE // Break sight behind cover or beneath the bridge. Anchor VORAX head"
+                + " before crossing its patrol.");
       }
     }
   }

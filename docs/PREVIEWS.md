@@ -1,5 +1,13 @@
 # Development preview archive
 
+## Segmented VORAX and vertical infiltration — 0.40.0
+
+[12-second native patrol preview](media/vorax-serpent-0.40.0.mp4) · [Vertical layout](images/net-0.40.0/vorax-surveillance.png) · [Snake profile](images/net-0.40.0/vorax-serpent-profile.png) · [Bridge view](images/net-0.40.0/vorax-serpent-bridge.png) · [Patrol held through the scanner](images/net-0.40.0/vorax-patrol-held.png)
+
+One 24-segment geometric serpent follows a constant-speed three-dimensional patrol. The vision cone follows its head and is blocked by real geometry. Half-step ramps lead to terraces and a high catwalk; the overhead bridge provides an alternative route and cover underneath. Three seals occupy different heights before the upper cache can be extracted. [Player guide](wiki/rogue-ai-encounters.md#vorax--the-segmented-serpent).
+
+The silent clip uses two native tracking views at 20 fps, 854×480. It demonstrates animation and layout; it is not a hardware benchmark.
+
 ## Contact transfer and distinct AI encounters — 0.39.0
 
 [Native crossing video](media/net-crossing-0.39.0.mp4) · [Before transfer](images/net-0.39.0/crossing-contact.png) · [Arrival with continued contact](images/net-0.39.0/crossing-arrival.png)

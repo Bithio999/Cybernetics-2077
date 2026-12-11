@@ -77,8 +77,8 @@ public final class NetHud {
                             : "TERMS FROZEN → LINK INTAKE")
                         : "INSPECT LEDGER + OFFERS · COMPARE RECIPIENT, SEAL AND FEE")
                     : s.getInt("disabled") == 7
-                        ? "REACH THE ARCHITECTURE CACHE → LINK TO EXTRACT"
-                        : "INSPECT → ANCHOR SWEEP → FLANK → SEVER WITHIN 7 BLOCKS";
+                        ? "REACH THE UPPER CACHE → LINK UNSEEN TO EXTRACT"
+                        : "USE COVER → CLIMB → INSPECT + LINK SEALS UNSEEN";
         float tw = c.width(guide, 11, false);
         c.body(guide, (w - tw) / 2, h - 105, 11, yellow);
         if (kind == 2) {

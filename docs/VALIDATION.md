@@ -1,5 +1,11 @@
 # Validation
 
+## Segmented VORAX and vertical infiltration (NeoForge 0.40.0)
+
+**151 JVM tests, 288 standalone GameTests and native review with TaCZ/Tweaks pass.** Coverage checks the constant-speed 3D patrol, stable segment spacing, pause/resume continuity, three-dimensional vision and real cover, patrol clearance against actual world collision, reachable height-separated seals, bridge headroom and interrupted-upload refunds. Native review uses actual scanner/network Inspect and Anchor on the moving head, completes all three encounters, verifies typed components and inventory return, and reloads resources within a 160,000-vertex static mesh budget.
+
+[Implementation](development/VORAX-SERPENT-0.40.0.md) · [Results](review/results/vorax-serpent-0.40.0.json) · [Patrol clip and layouts](PREVIEWS.md#segmented-vorax-and-vertical-infiltration--0400). The silent native clip contains two tracking views, 240 frames over 12 seconds at 20 fps, 854×480. Software OpenGL is not a hardware or multiplayer latency benchmark. Forge remains **0.20.0**, unchanged.
+
 ## Contact transfer and distinct encounters (NeoForge 0.39.0)
 
 **147 JVM tests, 286 standalone GameTests and native review with TaCZ/Tweaks pass.** New coverage checks distinct reachable topology, smooth watcher sweeps, real-cover detection, contact before/after relocation and delayed encounter start. Updated encounter regressions enforce longer anchored sequences, signed ledger/offer proofs and freezes, blind-side watcher severing and cache extraction. Recovery, physical-equipment isolation, queue, range and cover checks remain. Native review exercises the actual scanner upload path, all three spaces/completions, all typed rewards, original inventory return, resource reload and a static GPU budget below 150,000 vertices.

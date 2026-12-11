@@ -542,27 +542,20 @@ public final class ScannerClient {
     var end = eye.add(mc.player.getLookAngle().scale(28));
     double closest = 29;
     for (int i = 0; i < dev.cybernetics2077.net.NetArena.count(s.getInt("kind")); i++) {
-      double x = s.getInt("arenaX") + dev.cybernetics2077.net.NetArena.x(s.getInt("kind"), i) + .5,
-          z = dev.cybernetics2077.net.NetArena.z(s.getInt("kind"), i) + .5;
+      var position =
+          dev.cybernetics2077.net.NetEncounter.position(
+              s, i, mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false));
+      double x = position.x, z = position.z, y = position.y;
       var hit =
-          new net.minecraft.world.phys.AABB(
-                  x - 1.15,
-                  dev.cybernetics2077.net.NetArena.floor(
-                          s.getInt("kind"), (int) (x - s.getInt("arenaX")), (int) z)
-                      + 1,
-                  z - 1.15,
-                  x + 1.15,
-                  dev.cybernetics2077.net.NetArena.floor(
-                          s.getInt("kind"), (int) (x - s.getInt("arenaX")), (int) z)
-                      + 4.5,
-                  z + 1.15)
+          new net.minecraft.world.phys.AABB(x - 1.15, y - 1, z - 1.15, x + 1.15, y + 2.5, z + 1.15)
               .clip(eye, end);
       if (hit.isPresent()
           && eye.distanceTo(hit.get()) < closest
           && dev.cybernetics2077.net.NetEncounter.visible(
               mc.level,
               eye,
-              dev.cybernetics2077.net.NetArena.node(s.getInt("kind"), i, s.getInt("arenaX")),
+              dev.cybernetics2077.net.NetEncounter.position(
+                  s, i, mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false)),
               mc.player)) {
         closest = eye.distanceTo(hit.get());
         focus = -100 - i;
@@ -573,7 +566,9 @@ public final class ScannerClient {
       target.putString("name", dev.cybernetics2077.net.NetEncounter.name(s.getInt("kind"), node));
       target.putString(
           "role",
-          new String[] {"MEMORY RECONSTRUCTION", "SIGNED CONTRACT DATA", "SURVEILLANCE PROCESS"}
+          new String[] {
+                "MEMORY RECONSTRUCTION", "SIGNED CONTRACT DATA", "SERPENT / VERTICAL INFILTRATION"
+              }
               [s.getInt("kind")]);
       if (s.getInt("kind") == 1 && node >= 1 && node <= 3)
         target.putString("role", "SEALED CONTRACT // READ WITHIN 10 BLOCKS");
@@ -691,7 +686,8 @@ public final class ScannerClient {
       int i = entry.getKey();
       if (i < 0 || i >= dev.cybernetics2077.net.NetArena.count(s.getInt("kind"))) continue;
       var at =
-          dev.cybernetics2077.net.NetArena.node(s.getInt("kind"), i, s.getInt("arenaX"))
+          dev.cybernetics2077.net.NetEncounter.position(
+                  s, i, mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false))
               .add(0, 3, 0)
               .subtract(worldCamera);
       var clip =

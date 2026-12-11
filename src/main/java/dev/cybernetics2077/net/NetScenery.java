@@ -62,6 +62,7 @@ public final class NetScenery {
               old.isAir()
                   || old.is(Blocks.BLACK_CONCRETE)
                   || old.is(Blocks.POLISHED_DEEPSLATE)
+                  || old.is(Blocks.POLISHED_DEEPSLATE_SLAB)
                   || old.is(Blocks.DEEPSLATE_TILES)
                   || old.is(Blocks.SEA_LANTERN)
                   || old.getBlock() instanceof NetNodeBlock;

@@ -30,8 +30,8 @@ The chair supplies **scanning and a virtual cyberdeck**. Hold **V** to scan a pr
 | Quickhack | RAM | Upload | Effect |
 | --- | --- | --- | --- |
 | Inspect | 0 | 0.3 s | Read a process's verified data |
-| Link / Sever | 1 | 0.4 s; VORAX 1.6 s | Connect memories/contracts or sever a watcher |
-| Anchor | 2 | 0.6 s | Archive source: 44 s; ledger: 40 s; watcher: 8 s. Recharge: 12 s |
+| Link / Sever | 1 | 0.4 s; VORAX 1.6 s | Connect memories/contracts or release a seal |
+| Anchor | 2 | 0.6 s | Archive source: 44 s; ledger: 40 s; VORAX patrol: 8 s. Recharge: 12 s |
 
 The deck holds **8 RAM**, regenerates **2 RAM per second**, and queues up to **three uploads**. Aim within **28 blocks**. Pending uploads appear above their process; leaving range interrupts the upload and refunds its RAM. The scanner separates AI transmissions from verified process records. Inspect does not automatically trust a broker's spoken claims.
 

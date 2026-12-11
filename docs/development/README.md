@@ -103,3 +103,5 @@ Ripperdoc and Fixer spawn eggs are available in Creative. [Building design and a
 - [Blackwall folds and courtyard — 0.38.0](BLACKWALL-FOLDS-0.38.0.md)
 
 - [Contact transfer and distinct encounters — 0.39.0](NET-ENCOUNTERS-0.39.0.md)
+
+- [Segmented VORAX and vertical infiltration — 0.40.0](VORAX-SERPENT-0.40.0.md)

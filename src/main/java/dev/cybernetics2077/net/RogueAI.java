@@ -144,7 +144,11 @@ public final class RogueAI extends PathfinderMob {
       discard();
       return;
     }
-    lookAt(p, 40, 40);
+    if (kind() == 2 && !guardian()) {
+      var pose = NetEncounter.serpent(p);
+      setPos(pose.eye().x, pose.eye().y - .5, pose.eye().z);
+      setYRot((float) Math.toDegrees(Math.atan2(-pose.forward().x, pose.forward().z)));
+    } else lookAt(p, 40, 40);
     entityData.set(AGE, entityData.get(AGE) + 1);
     if (!guardian()) {
       long n = l.getGameTime();

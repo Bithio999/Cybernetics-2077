@@ -79,7 +79,7 @@ public final class NetEntityRenderers {
       return p != null
           && (!NetClient.state.getBoolean("arena")
               || Math.abs(e.getX() - NetClient.state.getInt("arenaX")) < 60)
-          && super.shouldRender(e, f, x, y, z);
+          && (e.kind() == 2 || super.shouldRender(e, f, x, y, z));
     }
 
     @Override
@@ -95,6 +95,28 @@ public final class NetEntityRenderers {
     @Override
     public void render(
         RogueAI e, float yaw, float partial, PoseStack p, MultiBufferSource buffers, int light) {
+      if (e.kind() == 2
+          && NetClient.inside()
+          && NetClient.state.getBoolean("arena")
+          && !e.guardian()) {
+        var mc = Minecraft.getInstance();
+        var s = NetClient.state;
+        double now = mc.level.getGameTime() + partial;
+        var rendered =
+            new net.minecraft.world.phys.Vec3(
+                net.minecraft.util.Mth.lerp(partial, e.xOld, e.getX()),
+                net.minecraft.util.Mth.lerp(partial, e.yOld, e.getY()),
+                net.minecraft.util.Mth.lerp(partial, e.zOld, e.getZ()));
+        NetAiGeometry.serpent(
+            dev.cybernetics2077.net.NetSerpent.clock(s, now),
+            s.getInt("arenaX"),
+            rendered,
+            s.getLong("anchorUntil") > now,
+            s.getInt("alarm"),
+            p,
+            buffers);
+        return;
+      }
       float t = e.tickCount + partial;
       p.pushPose();
       p.translate(0, 1.45 + java.lang.Math.sin(t * .018) * .09, 0);

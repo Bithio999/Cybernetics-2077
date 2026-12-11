@@ -140,8 +140,10 @@ public final class NetRuntime {
           "memoryRound",
           "instructionStep"
         }) t.putInt(key, s.getInt(key));
-    for (String key : new String[] {"demoStart", "anchorUntil", "anchorReady", "offerExpiry"})
-      t.putLong(key, s.getLong(key));
+    for (String key :
+        new String[] {
+          "demoStart", "anchorUntil", "anchorReady", "offerExpiry", "snakePaused", "snakeHoldStart"
+        }) t.putLong(key, s.getLong(key));
     t.putDouble("frozenHeading", s.getDouble("frozenHeading"));
     t.putFloat("integrity", s.contains("integrity") ? s.getFloat("integrity") : 100);
     t.putLong("time", p.level().getGameTime());

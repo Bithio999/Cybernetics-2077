@@ -294,5 +294,87 @@ final class NetAiGeometry {
     }
   }
 
+  private static Mesh vertebra(int light) {
+    var m = new Mesh();
+    for (int side = 0; side < 8; side++) {
+      double a = side * Math.PI / 4, b = (side + 1) * Math.PI / 4;
+      float x = (float) Math.cos(a),
+          y = (float) Math.sin(a),
+          u = (float) Math.cos(b),
+          v = (float) Math.sin(b);
+      m.face(
+          false,
+          shade(0xff4a3048, .6f + side * .075f),
+          x,
+          y,
+          .32f,
+          u,
+          v,
+          .32f,
+          u * .88f,
+          v * .88f,
+          -.32f,
+          x * .88f,
+          y * .88f,
+          -.32f);
+      m.beam(x, y, .32f, u, v, .32f, .018f, light);
+      m.beam(x * .88f, y * .88f, -.32f, u * .88f, v * .88f, -.32f, .012f, light);
+      if (side % 2 == 0) m.beam(x, y, .32f, x * .88f, y * .88f, -.32f, .012f, light);
+    }
+    m.face(false, 0xffb36b8b, -.12f, .88f, .25f, 0, 1.48f, .4f, .12f, .88f, .25f, 0, .92f, -.25f);
+    m.beam(0, .98f, -.25f, 0, 1.48f, .4f, .018f, light);
+    return m;
+  }
+
+  private static final Mesh VERTEBRA = vertebra(0xffe25a85), HELD_VERTEBRA = vertebra(0xff72f5ed);
+
+  static void serpent(
+      double clock,
+      int origin,
+      net.minecraft.world.phys.Vec3 rendered,
+      boolean held,
+      float alarm,
+      PoseStack p,
+      MultiBufferSource b) {
+    for (int i = dev.cybernetics2077.net.NetSerpent.SEGMENTS - 1; i >= 0; i--) {
+      var at = dev.cybernetics2077.net.NetSerpent.segment(clock, i);
+      var before = dev.cybernetics2077.net.NetSerpent.segment(clock, Math.max(0, i - 1));
+      var after = dev.cybernetics2077.net.NetSerpent.segment(clock, i + 1);
+      var direction =
+          i == 0
+              ? dev.cybernetics2077.net.NetSerpent.pose(clock).forward()
+              : before.subtract(after).normalize();
+      p.pushPose();
+      p.translate(origin + at.x - rendered.x, at.y - rendered.y, at.z - rendered.z);
+      p.mulPose(
+          new org.joml.Quaternionf()
+              .rotationTo(
+                  new Vector3f(0, 0, -1),
+                  new Vector3f((float) direction.x, (float) direction.y, (float) direction.z)));
+      if (i == 0) {
+        p.translate(0, 0, .87);
+        SKULL.draw(p, b);
+        for (int side : new int[] {-1, 1}) {
+          p.pushPose();
+          p.translate(side * .48, -.23, -.3);
+          p.mulPose(Axis.YP.rotation(side * (.24f + alarm * .002f)));
+          JAW.draw(p, b);
+          p.popPose();
+        }
+      } else {
+        float radius =
+            (float)
+                (.62
+                        * Math.pow(
+                            1 - i / (double) (dev.cybernetics2077.net.NetSerpent.SEGMENTS + 1), .55)
+                    + .06);
+        p.mulPose(Axis.ZP.rotation((float) Math.sin(clock * .025 - i * .2) * .12f));
+        p.scale(radius, radius, 1);
+        (held ? HELD_VERTEBRA : VERTEBRA).draw(p, b);
+      }
+      p.popPose();
+    }
+  }
+
   private NetAiGeometry() {}
 }

@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 /** Disposable native contact-transfer and three distinct encounter walkthrough. */
 public final class BlackwallClientReview {
   private static volatile Throwable failure;
-  private static int time;
+  private static int time, serpentFrames;
   private static final BlockPos CHAIR = new BlockPos(0, 120, 0);
 
   private static void check(boolean v, String msg) {
@@ -97,6 +97,7 @@ public final class BlackwallClientReview {
     if (time == 1) {
       Files.createDirectories(out);
       Files.createDirectories(out.resolve("crossing-frames"));
+      Files.createDirectories(out.resolve("serpent-frames"));
       BlackwallSurfaceProbe.run(out);
       mc.options.setCameraType(CameraType.FIRST_PERSON);
       mc.options.fov().set(70);
@@ -310,35 +311,165 @@ public final class BlackwallClientReview {
                 30);
           });
     if (time == 550) shot(out, "vorax-surveillance");
+
+    if (time == 552 && serpentFrames < 240) {
+      int frame = serpentFrames++;
+      mc.options.hideGui = true;
+      if (frame == 0)
+        server(
+            p -> {
+              p.setNoGravity(true);
+              p.teleportTo(
+                  p.serverLevel(),
+                  NetRuntime.data(p).getInt("arenaX") + 20,
+                  115,
+                  226,
+                  Set.of(),
+                  60,
+                  15);
+            });
+      if (frame == 120)
+        server(
+            p ->
+                p.teleportTo(
+                    p.serverLevel(),
+                    NetRuntime.data(p).getInt("arenaX") + 20,
+                    119,
+                    262,
+                    Set.of(),
+                    105,
+                    20));
+      server(
+          p -> {
+            var pose = NetEncounter.serpent(p);
+            p.lookAt(
+                net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                pose.eye().subtract(pose.forward().scale(4)));
+          });
+      shot(out.resolve("serpent-frames"), String.format(java.util.Locale.ROOT, "%04d", frame));
+      if (frame == 110) shot(out, "vorax-serpent-profile");
+      if (frame == 225) shot(out, "vorax-serpent-bridge");
+      time--;
+      return;
+    }
+    if (time == 552) mc.options.hideGui = false;
     if (time == 560)
       server(
           p -> {
+            var pose = NetEncounter.serpent(p);
+            var right =
+                pose.forward().cross(new net.minecraft.world.phys.Vec3(0, 1, 0)).normalize();
+            boolean placed = false;
+            for (int side : new int[] {-1, 1})
+              for (int rise : new int[] {0, 2, 4}) {
+                if (placed) continue;
+                var eye =
+                    pose.eye()
+                        .subtract(pose.forward().scale(6))
+                        .add(right.scale(side * 6))
+                        .add(0, rise, 0);
+                var feet = eye.add(0, -p.getEyeHeight(), 0);
+                if (!p.level().noCollision(p, p.getBoundingBox().move(feet.subtract(p.position())))
+                    || !NetEncounter.visible(p.level(), eye, pose.eye(), p)) continue;
+                p.setNoGravity(true);
+                p.teleportTo(p.serverLevel(), feet.x, feet.y, feet.z, Set.of(), 0, 0);
+                p.lookAt(
+                    net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, pose.eye());
+                NetNetwork.send(p);
+                placed = true;
+              }
+            check(placed, "No clear moving-head view");
+          });
+    if (time >= 560 && time <= 620)
+      server(
+          p ->
+              p.lookAt(
+                  net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                  NetEncounter.serpent(p).eye()));
+    if (time == 565) dev.cybernetics2077.client.ui.ScannerClient.KEY.setDown(true);
+    if (time == 580) {
+      select(0);
+      dev.cybernetics2077.client.ui.ScannerClient.quickhack();
+    }
+    if (time == 595) {
+      server(p -> check(NetRuntime.data(p).getInt("inspected") == 4, "Moving head Inspect failed"));
+      select(2);
+    }
+    if (time == 600) dev.cybernetics2077.client.ui.ScannerClient.quickhack();
+    if (time == 620) {
+      shot(out, "vorax-patrol-held");
+      server(
+          p ->
+              check(
+                  NetRuntime.data(p).getInt("anchorNode") == 4
+                      && NetRuntime.data(p).getLong("anchorUntil") > p.level().getGameTime(),
+                  "Moving head Anchor failed"));
+    }
+    if (time == 625) dev.cybernetics2077.client.ui.ScannerClient.KEY.setDown(false);
+    if (time == 627)
+      server(
+          p -> {
+            var pose = NetEncounter.serpent(p);
+            var at =
+                pose.eye()
+                    .subtract(pose.forward().scale(5))
+                    .add(
+                        pose.forward()
+                            .cross(new net.minecraft.world.phys.Vec3(0, 1, 0))
+                            .normalize()
+                            .scale(12))
+                    .add(0, 4, 0);
+            p.teleportTo(p.serverLevel(), at.x, at.y - p.getEyeHeight(), at.z, Set.of(), 0, 0);
+            p.lookAt(
+                net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                pose.eye().subtract(pose.forward().scale(5)));
+          });
+    if (time == 630) mc.options.hideGui = true;
+    if (time == 637) shot(out, "vorax-serpent-close");
+    if (time == 639) mc.options.hideGui = false;
+    if (time == 640)
+      server(
+          p -> {
             var s = NetRuntime.data(p);
+            s.putLong("snakeHoldStart", -1);
+            s.putLong("snakePaused", 0);
+            s.putLong("anchorUntil", 0);
             for (int i = 0; i < 3; i++) {
               tool(p, 0, i);
-              s.putLong("anchorReady", 0);
-              tool(p, 2, i);
-              var v = NetEncounter.node(p, i);
-              double angle = NetEncounter.heading(p, i);
-              p.setPos(v.x - Math.sin(angle) * 4, 97, v.z - Math.cos(angle) * 4);
-              NetEncounter.interact(p, 1, i);
+              long now = p.level().getGameTime();
+              for (int clock = 0; clock < 1400; clock += 10) {
+                s.putLong("encounterStart", now - clock);
+                if (!NetEncounter.spotted(p)) {
+                  NetEncounter.interact(p, 1, i);
+                  break;
+                }
+              }
             }
-            check(s.getInt("disabled") == 7 && !s.getBoolean("done"), "Cache unlocked incorrectly");
-            tool(p, 1, 3);
+            check(s.getInt("disabled") == 7 && !s.getBoolean("done"), "Seal requirements failed");
+            var cache = NetEncounter.node(p, 3);
+            p.teleportTo(p.serverLevel(), cache.x, cache.y - 1, cache.z - 2, Set.of(), 0, 0);
+            long now = p.level().getGameTime();
+            for (int clock = 0; clock < 1400; clock += 10) {
+              s.putLong("encounterStart", now - clock);
+              if (!NetEncounter.spotted(p)) {
+                NetEncounter.interact(p, 1, 3);
+                break;
+              }
+            }
             check(
                 s.getBoolean("done") && s.getInt("pendingComponents") == 7,
-                "Cache extraction failed");
+                "Upper cache extraction failed");
           });
-    if (time == 575) shot(out, "vorax-extraction");
-    if (time == 580)
+    if (time == 655) shot(out, "vorax-extraction");
+    if (time == 660)
       mc.reloadResourcePacks()
           .whenComplete(
               (v, t) -> {
                 if (t != null) failure = t;
               });
-    if (time == 605) {
+    if (time == 685) {
       check(
-          dev.cybernetics2077.client.net.NetScene.lastVertices < 150000,
+          dev.cybernetics2077.client.net.NetScene.lastVertices < 160000,
           "Static mesh budget exceeded");
       server(
           p -> {
@@ -353,12 +484,12 @@ public final class BlackwallClientReview {
                   "Typed component missing/duplicated");
           });
     }
-    if (time == 620) {
+    if (time == 700) {
       Files.writeString(
           out.resolve("passed.txt"),
-          "PASS: actual GLSL, contact/teleport/continued hand, distinct gallery/vault/cover"
-              + " layouts, actual scanner uploads, all three encounter completions and rewards,"
-              + " resource reload, physical recovery; native TaCZ test when supplied.\n");
+          "PASS: contact transfer, all three encounters, vertical VORAX patrol and moving-head"
+              + " scanner Inspect/Anchor, upper seals/cache, original inventory and all components"
+              + " restored, resource reload.\n");
       mc.stop();
     }
   }

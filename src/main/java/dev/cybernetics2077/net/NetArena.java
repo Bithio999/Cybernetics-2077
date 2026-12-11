@@ -7,10 +7,10 @@ import net.minecraft.world.phys.Vec3;
 /** Distinct deterministic spaces, shared by generation, navigation, scanner and rendering. */
 public final class NetArena {
   private static final int[][] X = {
-    {-16, -7, 10, -10, 14, 0}, {0, -20, 0, 20, 0}, {-17, 18, -14, 17}
+    {-16, -7, 10, -10, 14, 0}, {0, -20, 0, 20, 0}, {-12, -20, 18, 0, 0}
   };
   private static final int[][] Z = {
-    {220, 231, 239, 250, 260, 271}, {218, 242, 250, 242, 269}, {231, 246, 262, 271}
+    {220, 231, 239, 250, 260, 271}, {218, 242, 250, 242, 269}, {230, 251, 269, 274, 238}
   };
 
   public static int kind(int origin) {
@@ -30,7 +30,26 @@ public final class NetArena {
   }
 
   public static int floor(int kind, int x, int z) {
-    return kind == 0 ? 96 + Math.clamp((z - 224) / 14, 0, 3) : 96;
+    if (kind == 0) return 96 + Math.clamp((z - 224) / 14, 0, 3);
+    if (kind != 2) return 96;
+    int base = baseFloor(z);
+    if (x >= -24 && x <= -16 && z >= 221 && z <= 263)
+      return Math.max(base, 96 + Math.clamp((z - 221) / 2, 0, 12));
+    if (x >= -16 && x <= 18 && z >= 249 && z <= 252) return 108;
+    if (x >= 16 && x <= 24 && z >= 249 && z <= 262)
+      return Math.max(base, 108 - Math.clamp((z - 254 + 1) / 2, 0, 4));
+    return base;
+  }
+
+  public static int baseFloor(int z) {
+    return 96 + Math.clamp((z - 230 + 1) / 2, 0, 4) + Math.clamp((z - 252 + 1) / 2, 0, 4);
+  }
+
+  public static boolean halfStep(int kind, int x, int z) {
+    return kind == 2
+        && contains(kind, x, z)
+        && (floor(kind, x, z + 1) == floor(kind, x, z) + 1
+            || floor(kind, x, z - 1) == floor(kind, x, z) + 1);
   }
 
   public static Vec3 node(int kind, int index, double origin) {
@@ -61,10 +80,9 @@ public final class NetArena {
 
   public static boolean cover(int kind, int x, int z) {
     if (kind == 2)
-      return x >= -23 && x <= -7 && z >= 223 && z <= 225
-          || x >= 5 && x <= 24 && z >= 238 && z <= 240
-          || x >= -23 && x <= -5 && z >= 253 && z <= 255
-          || Math.abs(x) <= 3 && z >= 231 && z <= 234;
+      return x >= -14 && x <= -8 && z >= 224 && z <= 226
+          || x >= 7 && x <= 23 && z >= 240 && z <= 242
+          || x >= -13 && x <= -5 && z >= 262 && z <= 264;
     if (kind == 1) {
       // Three separate bays, with real doors facing the central aisle.
       if (z >= 247 && z <= 258 && Math.abs(x) == 8) return true;
@@ -78,16 +96,36 @@ public final class NetArena {
   public static BlockState at(int kind, int x, int y, int z) {
     if (y < 94 || y > 144) return Blocks.AIR.defaultBlockState();
     int floor = floor(kind, x, z);
-    if (contains(kind, x, z) && y <= floor)
-      return y == floor
-          ? Blocks.BLACK_CONCRETE.defaultBlockState()
-          : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-    if (y == floor + 1 && x == 0 && z == 275) return NetContent.TERMINAL.get().defaultBlockState();
-    if (cover(kind, x, z) && y >= 97 && y <= 102) {
-      return y == 102 && Math.floorMod(x + z, 5) == 0
-          ? Blocks.SEA_LANTERN.defaultBlockState()
-          : Blocks.DEEPSLATE_TILES.defaultBlockState();
+    if (kind == 2) {
+      int base = baseFloor(z);
+      if (contains(kind, x, z)) {
+        if (y <= base)
+          return y == base
+              ? Blocks.BLACK_CONCRETE.defaultBlockState()
+              : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        // Raised routes leave a true underpass instead of a solid mound.
+        if (floor > base && y == floor) return Blocks.BLACK_CONCRETE.defaultBlockState();
+        if (floor > base && y == floor - 1) return Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+        if (halfStep(kind, x, z) && y == floor + 1)
+          return Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState();
+        if (x == -23 && (z == 246 || z == 261) && y < floor)
+          return Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+      }
+      if (cover(kind, x, z) && y >= base + 1 && y <= base + 4)
+        return y == base + 4 && Math.floorMod(x + z, 5) == 0
+            ? Blocks.SEA_LANTERN.defaultBlockState()
+            : Blocks.DEEPSLATE_TILES.defaultBlockState();
+    } else {
+      if (contains(kind, x, z) && y <= floor)
+        return y == floor
+            ? Blocks.BLACK_CONCRETE.defaultBlockState()
+            : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
+      if (cover(kind, x, z) && y >= 97 && y <= 102)
+        return y == 102 && Math.floorMod(x + z, 5) == 0
+            ? Blocks.SEA_LANTERN.defaultBlockState()
+            : Blocks.DEEPSLATE_TILES.defaultBlockState();
     }
+    if (y == floor + 1 && x == 0 && z == 275) return NetContent.TERMINAL.get().defaultBlockState();
     if (kind == 0) {
       for (int gate : new int[] {222, 245, 266})
         if (z == gate

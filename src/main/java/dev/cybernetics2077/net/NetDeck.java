@@ -14,7 +14,7 @@ public final class NetDeck {
       SUMMARY =
           {
             "Read the process's signed data",
-            "Connect records or sever a frozen watcher",
+            "Connect records or release an architecture seal",
             "Preserve a process for 8 seconds"
           };
 
@@ -43,6 +43,14 @@ public final class NetDeck {
     if (now < s.getLong("netUploadReady")) return false;
     int target = NetEncounter.targeted(p);
     if (target < 0 || !NetEncounter.reachable(p, target)) return false;
+    if (NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.VORAX
+        && tool == 1
+        && target < 4
+        && p.distanceToSqr(NetEncounter.node(p, target)) > 49) {
+      s.putString("info", "APPROACH // Remain within 7 blocks while linking a seal or cache.");
+      NetNetwork.send(p);
+      return false;
+    }
     var queue = s.getList("netUploads", Tag.TAG_COMPOUND);
     if (queue.size() >= QUEUE
         || s.getFloat("netRam") < COST[tool]
@@ -85,14 +93,24 @@ public final class NetDeck {
       return;
     }
     var q = queue.getCompound(0);
+    if (NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.VORAX
+        && q.getInt("kind") == 1
+        && q.getInt("target") < 4
+        && (NetEncounter.spotted(p)
+            || p.distanceToSqr(NetEncounter.node(p, q.getInt("target"))) > 49))
+      q.putBoolean("interrupted", true);
     if (now < q.getLong("finish")) return;
     queue.remove(0);
     s.put("netUploads", queue);
     int target = q.getInt("target"), tool = q.getInt("kind");
-    if (NetEncounter.reachable(p, target)) NetEncounter.interact(p, tool, target);
+    if (q.getBoolean("interrupted")) {
+      s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
+      s.putString(
+          "info", "LINK INTERRUPTED // Stay unseen and within 7 blocks for the whole upload.");
+    } else if (NetEncounter.reachable(p, target)) NetEncounter.interact(p, tool, target);
     else {
       s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
-      s.putString("info", "UPLOAD INTERRUPTED // Process out of range.");
+      s.putString("info", "UPLOAD INTERRUPTED // Process out of range or behind cover.");
     }
     NetNetwork.send(p);
   }
@@ -127,7 +145,7 @@ public final class NetDeck {
                   ? "Preserve the source for 44 seconds"
                   : NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.MERCATOR
                       ? "Freeze ledger terms for 40 seconds"
-                      : "Freeze one watcher sweep for 8 seconds")
+                      : "Hold VORAX patrol for 8 seconds")
               : SUMMARY[i]);
       q.putLong("readyAt", i == 2 ? s.getLong("anchorReady") : 0);
       if (s.getBoolean("done")) q.putString("blocked", "ARCHITECTURE SECURED");

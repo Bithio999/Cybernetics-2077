@@ -166,6 +166,13 @@ public final class NetScene {
             vertex(b, x, y, z + 1, x, z + 1);
             vertex(b, x + 1, y, z + 1, x + 1, z + 1);
             vertex(b, x + 1, y, z, x + 1, z);
+            if (kind == 2 && NetArena.floor(kind, x, z) > NetArena.baseFloor(z)) {
+              float low = NetArena.baseFloor(z) + 1.025f;
+              vertex(b, x, low, z, x, z);
+              vertex(b, x, low, z + 1, x, z + 1);
+              vertex(b, x + 1, low, z + 1, x + 1, z + 1);
+              vertex(b, x + 1, low, z, x + 1, z);
+            }
           } else {
             if (!NetArena.contains(kind, x - 1, z)) stroke(b, x, y, z, x, y, z + 1, .035f, color);
             if (!NetArena.contains(kind, x + 1, z))
@@ -175,13 +182,49 @@ public final class NetScene {
               stroke(b, x, y, z + 1, x + 1, y, z + 1, .035f, color);
             if (NetArena.cover(kind, x, z)) {
               if (!NetArena.cover(kind, x, z - 1))
-                stroke(b, x, 103.04f, z, x + 1, 103.04f, z, .045f, color);
+                stroke(
+                    b,
+                    x,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z,
+                    x + 1,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z,
+                    .045f,
+                    color);
               if (!NetArena.cover(kind, x, z + 1))
-                stroke(b, x, 103.04f, z + 1, x + 1, 103.04f, z + 1, .045f, color);
+                stroke(
+                    b,
+                    x,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z + 1,
+                    x + 1,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z + 1,
+                    .045f,
+                    color);
               if (!NetArena.cover(kind, x - 1, z))
-                stroke(b, x, 103.04f, z, x, 103.04f, z + 1, .045f, color);
+                stroke(
+                    b,
+                    x,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z,
+                    x,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z + 1,
+                    .045f,
+                    color);
               if (!NetArena.cover(kind, x + 1, z))
-                stroke(b, x + 1, 103.04f, z, x + 1, 103.04f, z + 1, .045f, color);
+                stroke(
+                    b,
+                    x + 1,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z,
+                    x + 1,
+                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
+                    z + 1,
+                    .045f,
+                    color);
             }
           }
         }
@@ -289,7 +332,10 @@ public final class NetScene {
         && since % 24 < 16
         && since / 24 < order.length) demo = order[(int) (since / 24)];
     for (int i = 0; i < NetArena.count(kind); i++) {
-      var v = NetArena.node(kind, i, origin);
+      var v =
+          NetEncounter.position(
+              state, i, now + e.getPartialTick().getGameTimeDeltaPartialTick(false));
+      if (kind == 2 && i == NetSerpent.HEAD) continue;
       float x = (float) v.x, z = (float) v.z, y = (float) v.y;
       boolean anchor = state.getInt("anchorNode") == i && state.getLong("anchorUntil") > now;
       int tint = anchor || demo == i ? 0xffdfffff : (color & 0xffffff) | 0xd0000000;
@@ -327,57 +373,40 @@ public final class NetScene {
         ring(out, m, x, y, z, 1.5f, .07f, state.getInt("disabled") == 7 ? 0xff87ffe3 : 0xff8b2c43);
         for (int r = 0; r < 3; r++) ring(out, m, x, y + r * .4f, z, 1.2f - r * .25f, .045f, tint);
       } else {
-        boolean disabled = (state.getInt("disabled") & 1 << i) != 0;
-        if (disabled) tint = 0xff34474a;
-        ring(out, m, x, y, z, .85f, .07f, tint);
-        double heading =
-            anchor
-                ? state.getDouble("frozenHeading")
-                : NetArena.heading(i, now + e.getPartialTick().getGameTimeDeltaPartialTick(false));
-        float dx = (float) Math.sin(heading), dz = (float) Math.cos(heading);
-        line(out, m, x, y, z, x + dx * 1.3f, y, z + dz * 1.3f, .12f, tint);
-        if (!disabled) {
-          // The cone matches the server's angle/range and is clipped by solid cover.
-          Vec3 previous = null;
-          for (int ray = 0; ray < 24; ray++) {
-            double angle = heading + Math.toRadians(-32 + 64.0 * ray / 23);
-            var from = v.add(0, .6, 0);
-            var end = from.add(Math.sin(angle) * 32, 0, Math.cos(angle) * 32);
-            var hit =
-                mc.level.clip(
-                    new net.minecraft.world.level.ClipContext(
-                        from,
-                        end,
-                        net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                        net.minecraft.world.level.ClipContext.Fluid.NONE,
-                        mc.player));
-            var at = hit.getLocation();
-            if (previous != null) {
-              int fill = anchor ? 0x1868e7ef : 0x18f34662;
-              out.addVertex(m, x, 97.035f, z).setColor(fill);
-              out.addVertex(m, (float) previous.x, 97.035f, (float) previous.z).setColor(fill);
-              out.addVertex(m, (float) at.x, 97.035f, (float) at.z).setColor(fill);
-              out.addVertex(m, x, 97.035f, z).setColor(fill);
-            }
-            previous = at;
-
-            line(
-                out,
-                m,
-                x,
-                97.05f,
-                z,
-                (float) at.x,
-                97.05f,
-                (float) at.z,
-                ray == 0 || ray == 23 ? .045f : .012f,
-                anchor ? 0x6568e7ef : 0x65f34662);
-          }
+        boolean released = (state.getInt("disabled") & 1 << i) != 0;
+        int sealColor = released ? 0xff79f0db : tint;
+        for (int side = 0; side < 4; side++) {
+          double a = side * Math.PI / 2, b = a + Math.PI / 2;
+          line(
+              out,
+              m,
+              x + (float) Math.cos(a) * .8f,
+              y,
+              z + (float) Math.sin(a) * .8f,
+              x + (float) Math.cos(b) * .8f,
+              y,
+              z + (float) Math.sin(b) * .8f,
+              .06f,
+              sealColor);
+          line(
+              out,
+              m,
+              x,
+              y + .8f,
+              z,
+              x + (float) Math.cos(a) * .8f,
+              y,
+              z + (float) Math.sin(a) * .8f,
+              .04f,
+              sealColor);
         }
+        ring(out, m, x, y - .8f, z, 1.1f, .05f, sealColor);
       }
       if (anchor)
         for (int r = 0; r < 3; r++) ring(out, m, x, y - .5f + r * .5f, z, 1.2f, .04f, 0xff8ef3ed);
     }
+    if (kind == 2 && !state.getBoolean("done"))
+      serpentVision(out, m, state, now + e.getPartialTick().getGameTimeDeltaPartialTick(false));
     if (kind == 0 && order.length > 1) {
       int count =
           state.getLong("demoUntil") > now
@@ -397,6 +426,67 @@ public final class NetScene {
             t,
             state.getLong("badFlowUntil") > now ? 0xffec4b6e : color);
     buffers.endBatch(NetPolyMaterial.GLOW);
+  }
+
+  private static void serpentVision(
+      VertexConsumer out, Matrix4f m, net.minecraft.nbt.CompoundTag s, double now) {
+    var mc = Minecraft.getInstance();
+    var pose = NetSerpent.pose(NetSerpent.clock(s, now));
+    var eye = pose.eye().add(s.getInt("arenaX"), 0, 0);
+    var f = pose.forward();
+    var right = f.cross(new Vec3(0, 1, 0)).normalize();
+    var up = right.cross(f).normalize();
+    boolean held = s.getLong("anchorUntil") > now;
+    int color = held ? 0x9072f5ed : 0x90ff557c;
+    Vec3 first = null, previous = null;
+    for (int i = 0; i <= 20; i++) {
+      double a = i * Math.PI * 2 / 20;
+      var direction =
+          f.scale(Math.cos(NetSerpent.HALF_ANGLE))
+              .add(right.scale(Math.cos(a) * Math.sin(NetSerpent.HALF_ANGLE)))
+              .add(up.scale(Math.sin(a) * Math.sin(NetSerpent.HALF_ANGLE)));
+      var end = eye.add(direction.scale(NetSerpent.RANGE));
+      var hit =
+          mc.level.clip(
+              new net.minecraft.world.level.ClipContext(
+                  eye,
+                  end,
+                  net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                  net.minecraft.world.level.ClipContext.Fluid.NONE,
+                  mc.player));
+      var at = hit.getLocation();
+      if (i % 5 == 0)
+        line(
+            out,
+            m,
+            (float) eye.x,
+            (float) eye.y,
+            (float) eye.z,
+            (float) at.x,
+            (float) at.y,
+            (float) at.z,
+            .025f,
+            color);
+      if (previous != null) {
+        line(
+            out,
+            m,
+            (float) previous.x,
+            (float) previous.y,
+            (float) previous.z,
+            (float) at.x,
+            (float) at.y,
+            (float) at.z,
+            .04f,
+            color);
+        int fill = held ? 0x0872f5ed : 0x08ff557c;
+        out.addVertex(m, (float) eye.x, (float) eye.y, (float) eye.z).setColor(fill);
+        out.addVertex(m, (float) previous.x, (float) previous.y, (float) previous.z).setColor(fill);
+        out.addVertex(m, (float) at.x, (float) at.y, (float) at.z).setColor(fill);
+        out.addVertex(m, (float) eye.x, (float) eye.y, (float) eye.z).setColor(fill);
+      }
+      previous = at;
+    }
   }
 
   private static void route(
