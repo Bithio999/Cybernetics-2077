@@ -5,6 +5,10 @@ gradle.projectsEvaluated {
     def ext = forge ? p.legacyForge : p.neoForge
     def prefix = forge ? '../' : ''
     if (p.hasProperty('compatForbiddenReview')) ext.runs.client.systemProperty('cybernetics2077.forbiddenReview','true')
+    if (p.hasProperty('compatEncounterHudReview')) {
+        ext.runs.client.systemProperty('cybernetics2077.encounterHudReview','true')
+        ext.runs.client.systemProperty('cybernetics2077.voraxReview','true')
+    }
     if (p.hasProperty('compatVoraxReview')) ext.runs.client.systemProperty('cybernetics2077.voraxReview','true')
     if (p.hasProperty('compatBlackwallReview')) ext.runs.client.systemProperty('cybernetics2077.blackwallReview','true')
     if (p.hasProperty('compatUltimateReview')) ext.runs.client.systemProperty('cybernetics2077.ultimateReview','true')

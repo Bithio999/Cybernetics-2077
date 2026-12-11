@@ -665,6 +665,7 @@ public final class ScannerClient {
                     + "%  ·  "
                     + s.getInt("progress")
                     + " / 3"
+                    + (s.getInt("kind") == 2 ? " · TRACE " + s.getInt("alarm") + "%" : "")
                 : "BLACKWALL INGRESS",
         1410,
         796,

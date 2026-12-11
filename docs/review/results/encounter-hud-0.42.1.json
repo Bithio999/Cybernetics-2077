@@ -1,0 +1,47 @@
+{
+  "version": "0.42.1",
+  "jvmTests": {
+    "tests": 150,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "nativeHud": {
+    "passed": true,
+    "method": "Actual HUD rendered from server-seeded progress snapshots; no encounter walkthrough claimed",
+    "encounters": [
+      "PALINODE",
+      "MERCATOR",
+      "VORAX"
+    ],
+    "completedObjectives": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "remainingSegments": [
+      3,
+      2,
+      1,
+      0
+    ],
+    "segmentPixelSamples": 36,
+    "pixelSampleFailures": 0,
+    "voraxEmptyButUnsecured": "pass",
+    "voraxSecured": "pass",
+    "smallGui": "320x240",
+    "renderer": "Software OpenGL; not a performance benchmark"
+  },
+  "serverGameplay": "Unchanged; latest checks are 304 standalone and 332 with TaCZ/Tweaks from 0.42.0",
+  "artifact": {
+    "path": "releases/Cybernetics2077-NeoForge-1.21.1-0.42.1.jar",
+    "sha256": "14a61ef45ee3aa46e012bc0ad9df34ca2bbdbf851b4e763646263825d87b335d",
+    "releaseVerifier": "pass"
+  },
+  "forge": {
+    "version": "0.20.0",
+    "changed": false,
+    "sha256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a"
+  }
+}

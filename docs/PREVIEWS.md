@@ -1,5 +1,11 @@
 # Development preview archive
 
+## Segmented encounter boss bars — 0.42.1
+
+[Full PALINODE bar](images/net-hud-0.42.1/palinode-0.png) · [One objective completed](images/net-hud-0.42.1/palinode-1.png) · [Two MERCATOR transfers completed](images/net-hud-0.42.1/mercator-2.png) · [VORAX seals released / cache still required](images/net-hud-0.42.1/vorax-3.png) · [Architecture secured](images/net-hud-0.42.1/vorax-secured.png) · [320×240 GUI](images/net-hud-0.42.1/boss-bar-small.png).
+
+Native rendering fixture captures server-seeded progress snapshots, rather than playing through the encounters. All three bars start full and drain right to left: three, two, one and zero segments remain after zero, one, two and three completed objectives. VORAX's empty bar retains the cache-extraction prompt. The old top-right panel is absent; integrity remains at the left and trace appears in the existing guide/scanner. All 36 segment-centre pixel samples across twelve native captures match the expected AI colour or empty background. Software OpenGL is not a hardware benchmark.
+
 ## Open VORAX hunting shaft and Phase Shift — 0.42.0
 
 [Native hunting motion](media/vorax-hunt-0.42.0.mp4) · [Open cylindrical shaft](images/net-0.42.0/vorax-cylindrical-arena.png) · [Articulated body](images/net-0.42.0/vorax-articulated-body.png) · [Phase Shift scanner](images/net-0.42.0/phase-shift-scanner.png) · [Arrival pad](images/net-0.42.0/phase-arrival.png) · [Secured architecture](images/net-0.42.0/vorax-architecture-secured.png).

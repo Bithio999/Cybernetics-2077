@@ -133,6 +133,10 @@ public final class VoraxClientReview {
             NetEncounter.start(p);
             camera(p, new Vec3(26, 148, 246), new Vec3(-8, 120, 248));
           });
+    if (Boolean.getBoolean("cybernetics2077.encounterHudReview") && time >= 65) {
+      hudReview(out);
+      return;
+    }
     if (time == 65) shot(out, "vorax-cylindrical-arena");
     if (time == 70)
       server(
@@ -277,6 +281,76 @@ public final class VoraxClientReview {
               + "Frames: "
               + frames
               + "\n");
+      mc.stop();
+    }
+  }
+
+  /**
+   * Rendering fixture seeds progress snapshots; it does not claim encounter completion coverage.
+   */
+  private static void hudReview(Path out) throws Exception {
+    var mc = Minecraft.getInstance();
+    int step = time - 65;
+    int kind = step / 160, local = step % 160;
+    if (kind < 3 && local == 0)
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            s.putInt("kind", kind);
+            s.putInt("arenaX", 512 + (30 + kind) * 192);
+            s.putBoolean("done", false);
+            s.putBoolean("encounterStarted", false);
+            s.putLong("crossEnd", 0);
+            int origin = s.getInt("arenaX");
+            for (int cx = (origin - 32) >> 4; cx <= (origin + 32) >> 4; cx++)
+              for (int cz = 12; cz <= 17; cz++) p.serverLevel().getChunk(cx, cz);
+            camera(p, new Vec3(24, 121, 239), new Vec3(0, 106, 251));
+            NetEncounter.start(p);
+            var ai = NetRuntime.rogue(p);
+            if (ai != null) ai.kind(kind);
+            s.putString("speech", "");
+            s.putString("info", "");
+            NetNetwork.send(p);
+          });
+    if (kind < 3 && (local == 35 || local == 70 || local == 105))
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            int progress = local / 35;
+            s.putInt("progress", progress);
+            s.putInt("alarm", 0);
+            if (kind == 2) s.putInt("disabled", (1 << progress) - 1);
+            else if (progress == 3) s.putBoolean("done", true);
+            NetNetwork.send(p);
+          });
+    if (kind < 3 && (local == 25 || local == 60 || local == 95 || local == 130))
+      shot(out, new String[] {"palinode", "mercator", "vorax"}[kind] + "-" + (local / 35));
+    if (step == 480)
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            s.putBoolean("done", true);
+            NetNetwork.send(p);
+          });
+    if (step == 500) shot(out, "vorax-secured");
+    if (step == 505) {
+      org.lwjgl.glfw.GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), 960, 720);
+      mc.options.guiScale().set(3);
+      mc.resizeDisplay();
+    }
+    if (step == 520) shot(out, "boss-bar-small");
+    if (step == 525)
+      server(
+          p -> {
+            NetRuntime.finish(p, "HUD REVIEW RETURN");
+            p.setNoGravity(false);
+          });
+    if (step == 540) {
+      Files.writeString(
+          out.resolve("hud-passed.txt"),
+          "PASS: Native HUD progress snapshots at 0/1/2/3 for all three AIs; VORAX"
+              + " empty-but-unsecured and secured states; 320x240 GUI. No encounter logic"
+              + " changes.\n");
       mc.stop();
     }
   }

@@ -1,5 +1,11 @@
 # Validation
 
+## Encounter boss-bar HUD (NeoForge 0.42.1)
+
+**150 JVM tests and the clean production build pass.** The native rendering fixture covers all three AIs at each of four completion states, VORAX's empty-but-unsecured and secured states, and a 320×240 GUI. **All 36 sampled segment centres match the expected three/two/one/zero remaining segments.** These are seeded progress snapshots for UI validation, not new encounter walkthroughs. No server encounter logic changes; the server suites from 0.42.0 remain the latest gameplay checks.
+
+[Captures](PREVIEWS.md#segmented-encounter-boss-bars--0421) · [Results](review/results/encounter-hud-0.42.1.json).
+
 ## Open VORAX hunting shaft and Phase Shift (NeoForge 0.42.0)
 
 **150 JVM tests, 304 standalone GameTests, 332 GameTests with TaCZ/Tweaks, and native client review pass.** Coverage checks the complete walk-and-teleport traversal graph, fifteen supported safe landings, seals/cache/exit access, actual queued Phase Shift, retained trace, cooldown and invalid-node guards, obstructed-arrival refunds, removal of existing outer walls, real-cover sight, collision-free articulated movement, last-seen memory, matching client/server prediction and existing component recovery.

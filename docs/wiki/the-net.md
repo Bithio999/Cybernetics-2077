@@ -36,7 +36,7 @@ The chair supplies **scanning and a virtual cyberdeck**. Hold **V** to scan a pr
 
 The deck holds **8 RAM**, regenerates **2 RAM per second**, and queues up to **three uploads**. Aim within **28 blocks**. Pending uploads appear above their process; leaving range interrupts the upload and refunds its RAM. The scanner separates AI transmissions from verified process records. Inspect does not automatically trust a broker's spoken claims.
 
-The normal HUD shows integrity and your objective. Detailed records, RAM and tools appear while you hold the scanner.
+The normal HUD shows integrity and a **three-segment boss bar** at the top centre. It starts full and drains one segment per restored memory, verified transfer or released seal. VORAX still requires cache extraction after its bar empties. Detailed records, trace, RAM and tools appear while you hold the scanner.
 
 Your avatar has **100 integrity**. Mistakes, surveillance strikes and falling cost integrity. At zero integrity, you disconnect with 10 seconds of Weakness and Slowness; your saved physical health and inventory return. Encounters have a **8-minute encounter limit**.
 

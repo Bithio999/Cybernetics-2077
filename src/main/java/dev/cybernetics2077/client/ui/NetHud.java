@@ -11,6 +11,9 @@ public final class NetHud {
   private static String lastSpeech = "";
   private static long spokenAt, informedAt;
   private static String lastInfo = "";
+  private static long barSession, barClock;
+  private static int barKind = -1, barOrigin;
+  private static double completed;
 
   public static void render(GuiGraphics g, CompoundTag s) {
     var mc = Minecraft.getInstance();
@@ -33,34 +36,12 @@ public final class NetHud {
       c.rect(22, 36, 112, 2, 0x503f6373);
       c.rect(22, 36, 112 * integrity / 100, 2, red);
       c.text((int) integrity + "", 141, 31, 10, red);
-      String title =
-          arena
-              ? (s.getBoolean("done")
-                  ? "ARCHITECTURE SECURED"
-                  : s.getInt("kind") == 2 && s.getInt("disabled") == 7
-                      ? "EXTRACT THE UPPER CACHE"
-                      : new String[] {
-                            "RESTORE THE ARCHIVE", "VERIFY THE CONTRACTS", "INFILTRATE THE NETWORK"
-                          }
-                          [Math.clamp(s.getInt("kind"), 0, 2)])
-              : "THE BLACKWALL";
-      float x = w - 254;
-      c.line(x - 9, 22, x - 9, 50, 1, yellow);
-      c.text(title, x, 20, 12, yellow);
-      c.body(
-          arena
-              ? (s.getBoolean("done")
-                  ? "Return to your physical body"
-                  : (s.getInt("kind") == 2 ? "SEALS " : "")
-                      + s.getInt("progress")
-                      + " / 3   ·   Hold "
-                      + ScannerClient.KEY.getTranslatedKeyMessage().getString()
-                      + " to scan")
-              : "Authenticate at the ingress · Street Cred 50",
-          x,
-          40,
-          10,
-          0xffa6bfc1);
+      if (arena) encounterBar(c, s, w);
+      else {
+        String title = "THE BLACKWALL", hint = "Authenticate at the ingress · Street Cred 50";
+        c.text(title, (w - c.width(title, 12, true)) / 2, 17, 12, red);
+        c.body(hint, (w - c.width(hint, 10, false)) / 2, 39, 10, 0xffa6bfc1);
+      }
       if (arena && !s.getBoolean("done")) {
         int kind = s.getInt("kind");
         String guide =
@@ -82,23 +63,11 @@ public final class NetHud {
                     : s.getInt("disabled") == 7
                         ? "REACH THE UPPER CACHE → LINK UNSEEN TO EXTRACT"
                         : "PHASE SHIFT BETWEEN DECKS → LINK SEALS UNSEEN";
+        if (kind == 2 && s.getInt("alarm") > 0)
+          guide = "TRACE " + s.getInt("alarm") + "% · " + guide;
+        guide = c.fit(guide, w * .8f, 11, false);
         float tw = c.width(guide, 11, false);
         c.body(guide, (w - tw) / 2, h - 105, 11, yellow);
-        if (kind == 2) {
-          c.rect(w - 254, 63, 180, 3, 0x503f2937);
-          c.rect(w - 254, 63, s.getInt("alarm") * 1.8f, 3, red);
-          c.text(
-              "TRACE "
-                  + s.getInt("alarm")
-                  + "% · "
-                  + (s.getLong("snakeAlertUntil") > now
-                      ? "VORAX SEARCHING NEAR LAST SIGHTING"
-                      : "COVER BREAKS SIGHT"),
-              w - 254,
-              72,
-              9,
-              cyan);
-        }
         String info = s.getString("info");
         if (!info.equals(lastInfo)) {
           lastInfo = info;
@@ -138,6 +107,58 @@ public final class NetHud {
       CyberBatch.flush(g);
       g.pose().popPose();
     }
+  }
+
+  /** Three notches represent remaining objectives, rather than physical AI health. */
+  private static void encounterBar(CyberCanvas c, CompoundTag s, float w) {
+    int kind = Math.clamp(s.getInt("kind"), 0, 2);
+    int target = s.getBoolean("done") ? 3 : Math.clamp(s.getInt("progress"), 0, 3);
+    long session = s.getLong("connected") ^ s.getLong("encounterStart"), clock = System.nanoTime();
+    if (barSession != session
+        || barKind != kind
+        || barOrigin != s.getInt("arenaX")
+        || barClock == 0) {
+      barSession = session;
+      barKind = kind;
+      barOrigin = s.getInt("arenaX");
+      completed = target;
+    } else {
+      double dt = Math.clamp((clock - barClock) / 1_000_000_000.0, 0, .1);
+      completed += (target - completed) * (1 - Math.exp(-dt * 11));
+      if (Math.abs(completed - target) < .002) completed = target;
+    }
+    barClock = clock;
+    float width = 246, x = (w - width) / 2, y = 34, remaining = (float) (3 - completed) / 3;
+    int color = ForbiddenKind.byIndex(kind).color;
+    String name = ForbiddenKind.byIndex(kind).ai;
+    c.tracked(
+        name, (w - c.width(name, 13, false) - .7f * (name.length() - 1)) / 2, 14, 13, color, .7f);
+    c.rect(x - 2, y - 2, width + 4, 13, 0xb0090b14);
+    c.rect(x, y, width, 9, 0xff30202c);
+    c.rect(x, y, width * remaining, 9, color);
+    c.rect(x, y, width * remaining, 2, 0x70efffff);
+    c.line(x - 2, y - 2, x + width + 2, y - 2, .7f, color);
+    c.line(x - 2, y + 11, x + width + 2, y + 11, .7f, color);
+    for (int i = 1; i < 3; i++) {
+      float notch = x + width * i / 3;
+      c.rect(notch - 1.5f, y - 1, 3, 11, 0xff090b14);
+      c.line(notch + 1.5f, y, notch + 1.5f, y + 9, .5f, 0x9069818a);
+    }
+    String label =
+        s.getBoolean("done")
+            ? "ARCHITECTURE SECURED"
+            : kind == 2 && target == 3
+                ? "SEALS RELEASED · EXTRACT THE UPPER CACHE"
+                : new String[] {
+                      "RESTORE THE ARCHIVE", "VERIFY THE CONTRACTS", "RELEASE THE THREE SEALS"
+                    }
+                    [kind];
+    c.body(
+        label,
+        (w - c.width(label, 9, false)) / 2,
+        51,
+        9,
+        s.getBoolean("done") || target == 3 ? 0xff80e6dc : 0xffa6bfc1);
   }
 
   public static void prompt(GuiGraphics g, String text, float progress) {

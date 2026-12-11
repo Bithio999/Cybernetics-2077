@@ -2,7 +2,7 @@
 
 [The Net](the-net.md) · [Forbidden Cyberware](forbidden-cyberware.md)
 
-Hold **V**, aim at a process, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. The guide on your HUD explains your next action; scanner feedback explains rejected uploads.
+Hold **V**, aim at a process, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. The guide on your HUD explains your next action; scanner feedback explains rejected uploads. Each AI has a **three-segment boss bar** that starts full and drains as you complete its three objectives. For VORAX, an empty bar unlocks the final cache; extract it to secure the architecture.
 
 ## PALINODE — the broken archive
 
