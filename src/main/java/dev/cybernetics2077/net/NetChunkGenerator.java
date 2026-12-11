@@ -72,7 +72,7 @@ public final class NetChunkGenerator extends FlatLevelSource {
       return CompletableFuture.completedFuture(chunk);
     for (int x = 0; x < 16; x++)
       for (int z = 0; z < 16; z++)
-        for (int y = 94; y <= 144; y++) {
+        for (int y = 94; y <= VoraxArena.TOP; y++) {
           var state = at(bx + x, y, bz + z);
           if (state.isAir()) continue;
           chunk.setBlockState(pos.set(bx + x, y, bz + z), state, false);
@@ -85,7 +85,7 @@ public final class NetChunkGenerator extends FlatLevelSource {
   @Override
   public int getBaseHeight(
       int x, int z, Heightmap.Types type, LevelHeightAccessor l, RandomState r) {
-    for (int y = 144; y >= 94; y--) if (!at(x, y, z).isAir()) return y + 1;
+    for (int y = VoraxArena.TOP; y >= 94; y--) if (!at(x, y, z).isAir()) return y + 1;
     return 0;
   }
 

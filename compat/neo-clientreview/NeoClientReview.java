@@ -43,6 +43,11 @@ public final class NeoClientReview {
         ForbiddenClientReview.tick(tick++, OUT);
         return;
       }
+      if (Boolean.getBoolean("cybernetics2077.voraxReview")) {
+        if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) return;
+        VoraxClientReview.tick(tick++, OUT);
+        return;
+      }
       if (Boolean.getBoolean("cybernetics2077.blackwallReview")) {
         if (mc.screen instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) return;
         BlackwallClientReview.tick(tick++, OUT);

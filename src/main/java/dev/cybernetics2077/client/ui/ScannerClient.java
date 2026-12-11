@@ -585,6 +585,15 @@ public final class ScannerClient {
       if (s.getInt("kind") == 1 && node >= 1 && node <= 3)
         target.putString("role", "SEALED CONTRACT // READ WITHIN 10 BLOCKS");
       target.putString("verified", s.getInt("inspected") == node ? s.getString("verified") : "");
+      if (s.getInt("kind") == 2 && node >= dev.cybernetics2077.net.VoraxArena.FIRST_NODE) {
+        target.putString("role", "PUBLIC TRAVERSAL NODE");
+        target.putString(
+            "verified",
+            "PHASE SHIFT // Deck "
+                + ((node - 5) / 3 + 1)
+                + " · 2 RAM · 28m range · 5s recharge. Arrival pad marked in cyan. Trace is"
+                + " retained.");
+      }
       return;
     }
     for (var e :

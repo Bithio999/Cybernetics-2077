@@ -11,8 +11,8 @@ class NetArenaTest {
   void eachEncounterHasItsOwnTopologyAndEveryProcessHasAnAccessibleRoute() {
     assertEquals(6, NetArena.count(0));
     assertEquals(5, NetArena.count(1));
-    assertEquals(5, NetArena.count(2));
-    for (int kind = 0; kind < 3; kind++) {
+    assertEquals(20, NetArena.count(2));
+    for (int kind = 0; kind < 2; kind++) {
       var queue = new ArrayDeque<int[]>();
       var seen = new HashSet<String>();
       queue.add(new int[] {0, 210});

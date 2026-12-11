@@ -1,5 +1,11 @@
 # Validation
 
+## Open VORAX hunting shaft and Phase Shift (NeoForge 0.42.0)
+
+**150 JVM tests, 304 standalone GameTests, 332 GameTests with TaCZ/Tweaks, and native client review pass.** Coverage checks the complete walk-and-teleport traversal graph, fifteen supported safe landings, seals/cache/exit access, actual queued Phase Shift, retained trace, cooldown and invalid-node guards, obstructed-arrival refunds, removal of existing outer walls, real-cover sight, collision-free articulated movement, last-seen memory, matching client/server prediction and existing component recovery.
+
+[Implementation](development/VORAX-SHAFT-0.42.0.md) · [Results](review/results/vorax-shaft-0.42.0.json) · [Captures and motion](PREVIEWS.md#open-vorax-hunting-shaft-and-phase-shift--0420). The native fixture uses the actual scanner/network for Phase Shift, moving-head Anchor and final-cache extraction, verifies inventory and typed component return, and reloads resources under the existing 160,000 static-vertex ceiling. The final scene is open-sided: glowing circular rails and vertical accents remain, enclosing walls are absent. The silent native clip is ten seconds at 20 fps, 854×480; software OpenGL is not a hardware or two-machine latency benchmark. Strict wiki and release-package checks pass. Forge remains **0.20.0**, unchanged.
+
 ## Net rewards and temporal feedback (NeoForge 0.41.1)
 
 **151 JVM tests, 300 standalone GameTests, 328 GameTests with TaCZ/Tweaks, and both native reviews pass.** New regressions reproduce full Creative reward loss and verify saved pending rewards, full Survival overflow, automatic delivery, reconnect guards, repeated recovery and the real final-cache upload. Deferred wounds preserve primary hit memory and motion while continuing through existing invulnerability. Native review catches vanilla health-packet flinch, verifies the quiet replacement and absence of repeated hurt audio, and confirms PALINODE's shared Sandevistan presentation without a cyberdeck/OS. The Net review completes all three encounters and returns all typed components.

@@ -1,5 +1,13 @@
 # Development preview archive
 
+## Open VORAX hunting shaft and Phase Shift — 0.42.0
+
+[Native hunting motion](media/vorax-hunt-0.42.0.mp4) · [Open cylindrical shaft](images/net-0.42.0/vorax-cylindrical-arena.png) · [Articulated body](images/net-0.42.0/vorax-articulated-body.png) · [Phase Shift scanner](images/net-0.42.0/phase-shift-scanner.png) · [Arrival pad](images/net-0.42.0/phase-arrival.png) · [Secured architecture](images/net-0.42.0/vorax-architecture-secured.png).
+
+Five staggered ring decks rise 56 blocks inside glowing circular rails and vertical accents, with open sides. The virtual Phase Shift program links fifteen safe landing pads. VORAX follows variable nearby spline routes and keeps a short last-seen search memory; its segmented body follows actual head history with travelling undulation. The native fixture exercises real scanner uploads, all seals, extraction and inventory/component return.
+
+The silent motion clip contains 200 native frames over ten seconds at 20 fps, 854×480. Captured with software OpenGL; it is not a hardware benchmark or a two-machine latency test.
+
 ## Net rewards and temporal feedback — 0.41.1
 
 [Seals released / cache still required](images/net-fixes-0.41.1/vorax-cache-ready.png) · [Actual scanner cache extraction](images/net-fixes-0.41.1/vorax-extraction.png) · [PALINODE with the shared Sandevistan presentation](images/net-fixes-0.41.1/palinode-shared-time-effect.png).

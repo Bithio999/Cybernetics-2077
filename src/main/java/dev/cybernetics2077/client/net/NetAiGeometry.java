@@ -329,20 +329,23 @@ final class NetAiGeometry {
   private static final Mesh VERTEBRA = vertebra(0xffe25a85), HELD_VERTEBRA = vertebra(0xff72f5ed);
 
   static void serpent(
-      double clock,
+      net.minecraft.nbt.CompoundTag session,
+      double now,
       int origin,
       net.minecraft.world.phys.Vec3 rendered,
       boolean held,
       float alarm,
       PoseStack p,
       MultiBufferSource b) {
+    double clock = dev.cybernetics2077.net.NetSerpent.clock(session, now);
+    var chain = dev.cybernetics2077.net.NetSerpent.chain(session, now);
     for (int i = dev.cybernetics2077.net.NetSerpent.SEGMENTS - 1; i >= 0; i--) {
-      var at = dev.cybernetics2077.net.NetSerpent.segment(clock, i);
-      var before = dev.cybernetics2077.net.NetSerpent.segment(clock, Math.max(0, i - 1));
-      var after = dev.cybernetics2077.net.NetSerpent.segment(clock, i + 1);
+      var at = chain[i];
+      var before = chain[Math.max(0, i - 1)];
+      var after = chain[Math.min(chain.length - 1, i + 1)];
       var direction =
           i == 0
-              ? dev.cybernetics2077.net.NetSerpent.pose(clock).forward()
+              ? dev.cybernetics2077.net.NetSerpent.pose(session, now).forward()
               : before.subtract(after).normalize();
       p.pushPose();
       p.translate(origin + at.x - rendered.x, at.y - rendered.y, at.z - rendered.z);

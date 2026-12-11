@@ -15,6 +15,7 @@ import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.*;
 
 @GameTestHolder(Cybernetics2077.ID)
@@ -107,7 +108,10 @@ public final class NetGameTests {
               .is(Blocks.BLACK_CONCRETE),
           "Private floor absent");
       h.assertTrue(
-          NetChunkGenerator.at(x, NetArena.floor(NetArena.kind(x), 0, 275) + 1, 275)
+          NetChunkGenerator.at(
+                  x,
+                  NetArena.kind(x) == 2 ? 153 : NetArena.floor(NetArena.kind(x), 0, 275) + 1,
+                  NetArena.kind(x) == 2 ? 273 : 275)
               .is(NetContent.TERMINAL.get()),
           "Private exit absent");
       h.assertTrue(NetChunkGenerator.at(x + 60, 96, 240).isAir(), "Arena floor unbounded");
@@ -798,34 +802,28 @@ public final class NetGameTests {
       p.serverLevel().setBlock(block, Blocks.STONE.defaultBlockState(), 3);
       h.assertTrue(!NetEncounter.spotted(p), "Patrol saw through solid cover");
       p.serverLevel().setBlock(block, old, 3);
-      // The raised bridge is a real ceiling over a traversable lower route.
       int x = s.getInt("arenaX");
-      h.assertTrue(
-          p.level().getBlockState(new BlockPos(x, 107, 250)).is(Blocks.POLISHED_DEEPSLATE)
-              && p.level().getBlockState(new BlockPos(x, 103, 250)).isAir(),
-          "Underpass is filled or has no overhead deck");
-      h.assertTrue(
-          p.level()
-              .noCollision(
-                  p, new net.minecraft.world.phys.AABB(x - .3, 101, 249.7, x + .3, 102.8, 250.3)),
-          "Lower bridge passage blocks a player");
+      var landing = VoraxArena.landing(6);
+      var deck = BlockPos.containing(x + landing.x, VoraxArena.height(2), landing.z);
+      h.assertTrue(p.level().getBlockState(deck).is(Blocks.BLACK_CONCRETE), "Upper ring absent");
       h.assertTrue(
           !NetEncounter.visible(
               p.level(),
-              new net.minecraft.world.phys.Vec3(x, 112, 250),
-              new net.minecraft.world.phys.Vec3(x, 102.6, 250),
+              Vec3.atCenterOf(deck).add(0, 3, 0),
+              Vec3.atCenterOf(deck).add(0, -3, 0),
               p),
-          "Upper deck does not occlude vertical sight");
+          "Deck does not block sight");
       var clips = new java.util.LinkedHashSet<String>();
-      for (int clock = 0; clock < 1400; clock += 4) {
-        var at = NetSerpent.pose(clock).eye();
-        for (double dx : new double[] {-.7, 0, .7})
-          for (double dy : new double[] {-.6, 0, .6})
-            for (double dz : new double[] {-.7, 0, .7}) {
-              var cell = BlockPos.containing(x + at.x + dx, at.y + dy, at.z + dz);
-              if (!p.level().getBlockState(cell).getCollisionShape(p.level(), cell).isEmpty()
-                  && clips.size() < 20) clips.add(clock + "/" + cell);
-            }
+      p.setPos(x, 153, 270);
+      for (int clock = 0; clock < 900; clock++) {
+        s.putLong("encounterStart", now - clock);
+        NetSerpent.tick(p);
+        for (var at : NetSerpent.chain(s, now)) {
+          h.assertTrue(Math.hypot(at.x, at.z - 246) < 21, "Serpent left open hunting shaft");
+          var cell = BlockPos.containing(x + at.x, at.y, at.z);
+          if (!p.level().getBlockState(cell).getCollisionShape(p.level(), cell).isEmpty()
+              && clips.size() < 20) clips.add(clock + "/" + cell);
+        }
       }
       h.assertTrue(clips.isEmpty(), "Serpent head clips terrain: " + clips);
     } finally {
@@ -1020,5 +1018,182 @@ public final class NetGameTests {
           }
           h.succeed();
         });
+  }
+
+  @GameTest(template = "empty", batch = "netPhaseGraph")
+  public static void phaseNodesConnectEveryDeckAndAllLandingsHaveSolidSupport(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      var seen = new java.util.HashSet<Integer>();
+      var queue = new java.util.ArrayDeque<Integer>();
+      queue.add(0);
+      int reached = 0;
+      boolean exit = false;
+      // Walk connected floor cells between anchors, then test each actual sight/range-limited hop.
+      while (!queue.isEmpty()) {
+        int i = queue.removeFirst();
+        if (!seen.add(i)) continue;
+        var at = NetPhase.destination(p, 5 + i);
+        p.setPos(at.x, at.y, at.z);
+        h.assertTrue(p.level().noCollision(p, p.getBoundingBox()), "Obstructed landing " + i);
+        h.assertTrue(
+            p.level()
+                .getBlockState(p.blockPosition().below())
+                .isCollisionShapeFullBlock(p.level(), p.blockPosition().below()),
+            "Unsupported pad " + i);
+        int level = i / 3;
+        var walked = new java.util.HashSet<BlockPos>();
+        var walk = new java.util.ArrayDeque<BlockPos>();
+        walk.add(p.blockPosition());
+        while (!walk.isEmpty()) {
+          var cell = walk.removeFirst();
+          if (!walked.add(cell)) continue;
+          if (!p.level()
+                  .getBlockState(cell.below())
+                  .isCollisionShapeFullBlock(p.level(), cell.below())
+              || !p.level()
+                  .noCollision(
+                      p,
+                      new net.minecraft.world.phys.AABB(
+                          cell.getX() + .2,
+                          cell.getY(),
+                          cell.getZ() + .2,
+                          cell.getX() + .8,
+                          cell.getY() + 1.8,
+                          cell.getZ() + .8))) continue;
+          p.setPos(cell.getX() + .5, cell.getY(), cell.getZ() + .5);
+          for (int j = 0; j < 15; j++)
+            if (!seen.contains(j) && NetPhase.valid(p, 5 + j, false)) queue.add(j);
+          for (int j = 0; j < 4; j++)
+            if (p.distanceToSqr(NetEncounter.node(p, j)) < 49 && NetEncounter.reachable(p, j))
+              reached |= 1 << j;
+          if (level == 4 && p.distanceToSqr(s.getInt("arenaX") + .5, 153, 273.5) < 16) exit = true;
+          for (var dir :
+              new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
+            var next = cell.relative(dir);
+            if (Math.abs(next.getX() - s.getInt("arenaX")) <= 30
+                && next.getZ() >= 216
+                && next.getZ() <= 276
+                && !walked.contains(next)) walk.add(next);
+          }
+        }
+      }
+      h.assertTrue(seen.size() == 15, "Phase graph disconnected: " + seen);
+      h.assertTrue(
+          reached == 15 && exit, "Seals/cache/exit disconnected from traversal graph: " + reached);
+      h.assertTrue(
+          NetDeck.snapshot(p).getList("programs", 10).size() == 4, "Traversal program missing");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netPhaseUpload", timeoutTicks = 70)
+  public static void phaseShiftUsesTheScannerQueueAndPreservesTrace(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    var s = NetRuntime.data(p);
+    var from = NetPhase.destination(p, 5);
+    p.setPos(from.x, from.y, from.z);
+    s.putInt("alarm", 48);
+    var target = NetEncounter.node(p, 8);
+    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target);
+    h.assertTrue(
+        NetEncounter.targeted(p) == 8 && NetDeck.enqueue(p, 3),
+        "Valid scanner Phase Shift rejected: " + s.getString("info"));
+    h.assertTrue(s.getFloat("netRam") == 6, "Incorrect Phase Shift RAM");
+    for (int i = 1; i <= 13; i++) h.runAfterDelay(i, () -> NetDeck.tick(p));
+    h.runAfterDelay(
+        14,
+        () -> {
+          try {
+            h.assertTrue(
+                p.position().distanceTo(NetPhase.destination(p, 8)) < .01, "Wrong arrival");
+            h.assertTrue(s.getInt("alarm") == 48, "Teleport erased trace");
+            h.assertTrue(!NetPhase.valid(p, 5, false), "Phase cooldown bypassed");
+            s.putLong("phaseReady", 0);
+            h.assertTrue(
+                !NetPhase.valid(p, 4, false) && !NetPhase.valid(p, 100, false),
+                "Invalid node accepted");
+            var blocked = BlockPos.containing(NetPhase.destination(p, 5));
+            p.serverLevel().setBlock(blocked, Blocks.STONE.defaultBlockState(), 3);
+            h.assertTrue(!NetPhase.valid(p, 5, false), "Blocked arrival accepted");
+            p.serverLevel().setBlock(blocked, Blocks.AIR.defaultBlockState(), 3);
+          } finally {
+            cleanup(p);
+          }
+          h.succeed();
+        });
+  }
+
+  @GameTest(template = "empty", batch = "netSerpentSearch")
+  public static void spottingPreservesMotionAndSearchesTheLastSeenPosition(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      long now = p.level().getGameTime();
+      var before = NetSerpent.pose(s, now);
+      NetSerpent.notice(p);
+      var after = NetSerpent.pose(s, now);
+      h.assertTrue(
+          before.eye().distanceTo(after.eye()) < .00001
+              && before.forward().dot(after.forward()) > .999,
+          "Alert snapped motion");
+      double seenY = s.getDouble("snakeSeenY");
+      p.setPos(p.getX(), 153, p.getZ());
+      NetSerpent.tick(p);
+      h.assertTrue(
+          s.getDouble("snakeSeenY") == seenY && s.getLong("snakeAlertUntil") == now + 120,
+          "Search memory followed an unseen player");
+      var predicted = NetRuntime.snapshot(p);
+      var server = NetSerpent.pose(s, now + 10);
+      var client = NetSerpent.pose(predicted, now + 10);
+      h.assertTrue(
+          server.eye().distanceTo(client.eye()) < .000001
+              && server.forward().dot(client.forward()) > .99999,
+          "Client pursuit differs from server");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netPhaseBlocked")
+  public static void aBlockedPhaseArrivalRefundsTheUploadAndOldOuterWallsMigrateAway(
+      GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      var from = NetPhase.destination(p, 5);
+      p.setPos(from.x, from.y, from.z);
+      var target = NetEncounter.node(p, 8);
+      p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target);
+      h.assertTrue(NetDeck.enqueue(p, 3), "Phase upload rejected");
+      var blocked = BlockPos.containing(NetPhase.destination(p, 8));
+      p.serverLevel().setBlock(blocked, Blocks.STONE.defaultBlockState(), 3);
+      s.getList("netUploads", 10).getCompound(0).putLong("finish", p.level().getGameTime());
+      NetDeck.tick(p);
+      h.assertTrue(
+          p.position().distanceTo(from) < .01
+              && s.getFloat("netRam") == 8
+              && s.getLong("phaseReady") == 0,
+          "Blocked arrival moved/charged the player");
+      p.serverLevel().setBlock(blocked, Blocks.AIR.defaultBlockState(), 3);
+      var oldWall = new BlockPos(s.getInt("arenaX") + 30, 130, 246);
+      p.serverLevel().setBlock(oldWall, Blocks.DEEPSLATE_TILES.defaultBlockState(), 3);
+      NetScenery.migrate(p.serverLevel(), new ChunkPos(oldWall));
+      h.assertTrue(
+          p.level().getBlockState(oldWall).isAir(), "Old cylinder wall survived migration");
+      for (int y = 98; y < 164; y++)
+        h.assertTrue(VoraxArena.at(30, y, 246).isAir(), "Arena is enclosed by a solid outer wall");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
   }
 }

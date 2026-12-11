@@ -144,6 +144,16 @@ public final class NetRuntime {
         new String[] {
           "demoStart", "anchorUntil", "anchorReady", "offerExpiry", "snakePaused", "snakeHoldStart"
         }) t.putLong(key, s.getLong(key));
+    for (String key :
+        new String[] {
+          "snakeCurve",
+          "snakeNext",
+          "snakeTrail",
+          "snakeAlertUntil",
+          "phaseReady",
+          "phaseAt",
+          "phaseNode"
+        }) if (s.contains(key)) t.put(key, s.get(key).copy());
     t.putDouble("frozenHeading", s.getDouble("frozenHeading"));
     t.putFloat("integrity", s.contains("integrity") ? s.getFloat("integrity") : 100);
     t.putLong("time", p.level().getGameTime());
@@ -419,7 +429,8 @@ public final class NetRuntime {
     if (!active(p) || !inNet(p) || p.distanceToSqr(Vec3.atCenterOf(pos)) > 36) return;
     var s = data(p);
     if (NetEncounter.inside(p)) {
-      if (pos.getX() == s.getInt("arenaX") && pos.getZ() == 275) finish(p, "NEURAL LINK CLOSED");
+      if (pos.getX() == s.getInt("arenaX") && pos.getZ() == (s.getInt("kind") == 2 ? 273 : 275))
+        finish(p, "NEURAL LINK CLOSED");
       return;
     }
     if (pos.getX() == 0 && pos.getZ() == 116) {
@@ -468,7 +479,7 @@ public final class NetRuntime {
       open(p);
       return;
     }
-    if (action >= 40 && action <= 42) {
+    if (action >= 40 && action <= 43) {
       NetDeck.enqueue(p, action - 40);
       return;
     }

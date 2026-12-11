@@ -35,25 +35,25 @@ Both the ledger and chosen contract must have been read. Accepting a bad contrac
 
 ## VORAX — the segmented serpent
 
-A geometric snake patrols between the lower court, terraces and overhead bridge. Its **32-block vision cone follows its head in three dimensions**. Cover, floors and ceilings block sight. Exposure fills your trace; full trace costs **25 integrity**. Breaking sight lets trace fall.
+A segmented serpent hunts through the open centre of a **five-deck cylindrical shaft**. Glowing rings and vertical accents outline its open sides. Walkways, gaps and cover rise **56 blocks** from the entrance to the top deck.
 
-Release the seals in any order:
+Use **Phase Shift** in your scanner to travel between the cyan nodes. Each deck has three numbered nodes. Aim within **28 blocks**, choose Phase Shift and upload; it costs **2 RAM**, takes **0.6 seconds**, and recharges in **5 seconds**. You arrive on the node's marked landing pad. Walk along the rings to line up another hop or reach a seal. Blocked arrival pads reject the jump.
 
-- **Lower court:** near the entry cover.
-- **High catwalk:** climb the left half-step stairs or cross the overhead bridge. This route is **12 blocks above** the lower court.
-- **Upper terrace:** follow the main ramps or descend the right catwalk stairs. The terrace is **8 blocks above** the lower court.
+VORAX varies its routes near your level. Its body follows its head with a travelling snake wave. Its **32-block vision cone** follows its head in three dimensions; walls, decks and cover block sight. After spotting you, it searches near your **last seen position for 6 seconds** before returning to its broader search. Use cover and change decks to escape. Phase Shift **keeps your trace**.
+
+Exposure fills trace; full trace costs **25 integrity**. Breaking sight lets trace fall. Release one seal on each of **decks 2, 3 and 4**, in any order, then extract from the **top-deck cache**.
 
 **Inspect** each seal, then **Link** it from within **7 blocks**. Stay unseen and nearby throughout the **1.6-second upload**. An interrupted upload refunds its RAM. After all three seals are released, reach the upper architecture cache and Link it while unseen to extract. **Three released seals unlock the cache; the encounter is complete when the HUD says ARCHITECTURE SECURED.**
 
-Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**. Its cone still detects you in the held direction. Use that window to cross behind it, climb, or duck under the bridge. The body and cone turn cyan while held, then resume smoothly. Anchor has a **12-second recharge**.
+Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**. Its cone still detects you in the held direction. Use that window to cross behind it or Phase Shift to another deck. The body and cone turn cyan while held, then resume smoothly. Anchor has a **12-second recharge**.
 
 **Reward:** [VORAX Component](vorax-component.md), for the Predatory Optics.
 
-![Terraces, high bridge and lower route](../images/net-0.40.0/vorax-surveillance.png)
+![Five-deck cylindrical hunting shaft](../images/net-0.42.0/vorax-cylindrical-arena.png)
 
-![Segmented VORAX](../images/net-0.40.0/vorax-serpent-close.png)
+![Segmented VORAX](../images/net-0.42.0/vorax-articulated-body.png)
 
-[Watch the native patrol preview](../media/vorax-serpent-0.40.0.mp4).
+[Watch the native patrol preview](../media/vorax-hunt-0.42.0.mp4).
 
 Components remain secured until disconnect, then arrive in your physical inventory. Physical combat cannot complete these encounters. Each link has an **8-minute encounter limit**.
 

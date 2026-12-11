@@ -157,77 +157,36 @@ public final class NetScene {
           new BufferBuilder(
               memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
       int color = dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(kind).color;
-      for (int x = -28; x <= 28; x++)
-        for (int z = 204; z <= 277; z++) {
-          if (!NetArena.contains(kind, x, z)) continue;
-          float y = NetArena.floor(kind, x, z) + 1.025f;
-          if (!frame) {
-            vertex(b, x, y, z, x, z);
-            vertex(b, x, y, z + 1, x, z + 1);
-            vertex(b, x + 1, y, z + 1, x + 1, z + 1);
-            vertex(b, x + 1, y, z, x + 1, z);
-            if (kind == 2 && NetArena.floor(kind, x, z) > NetArena.baseFloor(z)) {
-              float low = NetArena.baseFloor(z) + 1.025f;
-              vertex(b, x, low, z, x, z);
-              vertex(b, x, low, z + 1, x, z + 1);
-              vertex(b, x + 1, low, z + 1, x + 1, z + 1);
-              vertex(b, x + 1, low, z, x + 1, z);
-            }
-          } else {
-            if (!NetArena.contains(kind, x - 1, z)) stroke(b, x, y, z, x, y, z + 1, .035f, color);
-            if (!NetArena.contains(kind, x + 1, z))
-              stroke(b, x + 1, y, z, x + 1, y, z + 1, .035f, color);
-            if (!NetArena.contains(kind, x, z - 1)) stroke(b, x, y, z, x + 1, y, z, .035f, color);
-            if (!NetArena.contains(kind, x, z + 1))
-              stroke(b, x, y, z + 1, x + 1, y, z + 1, .035f, color);
-            if (NetArena.cover(kind, x, z)) {
-              if (!NetArena.cover(kind, x, z - 1))
-                stroke(
-                    b,
-                    x,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z,
-                    x + 1,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z,
-                    .045f,
-                    color);
-              if (!NetArena.cover(kind, x, z + 1))
-                stroke(
-                    b,
-                    x,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z + 1,
-                    x + 1,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z + 1,
-                    .045f,
-                    color);
-              if (!NetArena.cover(kind, x - 1, z))
-                stroke(
-                    b,
-                    x,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z,
-                    x,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z + 1,
-                    .045f,
-                    color);
-              if (!NetArena.cover(kind, x + 1, z))
-                stroke(
-                    b,
-                    x + 1,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z,
-                    x + 1,
-                    (kind == 2 ? NetArena.baseFloor(z) + 5.04f : 103.04f),
-                    z + 1,
-                    .045f,
-                    color);
+      if (kind == 2) towerStage(b, frame, color);
+      else
+        for (int x = -28; x <= 28; x++)
+          for (int z = 204; z <= 277; z++) {
+            if (!NetArena.contains(kind, x, z)) continue;
+            float y = NetArena.floor(kind, x, z) + 1.025f;
+            if (!frame) {
+              vertex(b, x, y, z, x, z);
+              vertex(b, x, y, z + 1, x, z + 1);
+              vertex(b, x + 1, y, z + 1, x + 1, z + 1);
+              vertex(b, x + 1, y, z, x + 1, z);
+            } else {
+              if (!NetArena.contains(kind, x - 1, z)) stroke(b, x, y, z, x, y, z + 1, .035f, color);
+              if (!NetArena.contains(kind, x + 1, z))
+                stroke(b, x + 1, y, z, x + 1, y, z + 1, .035f, color);
+              if (!NetArena.contains(kind, x, z - 1)) stroke(b, x, y, z, x + 1, y, z, .035f, color);
+              if (!NetArena.contains(kind, x, z + 1))
+                stroke(b, x, y, z + 1, x + 1, y, z + 1, .035f, color);
+              if (NetArena.cover(kind, x, z)) {
+                if (!NetArena.cover(kind, x, z - 1))
+                  stroke(b, x, 103.04f, z, x + 1, 103.04f, z, .045f, color);
+                if (!NetArena.cover(kind, x, z + 1))
+                  stroke(b, x, 103.04f, z + 1, x + 1, 103.04f, z + 1, .045f, color);
+                if (!NetArena.cover(kind, x - 1, z))
+                  stroke(b, x, 103.04f, z, x, 103.04f, z + 1, .045f, color);
+                if (!NetArena.cover(kind, x + 1, z))
+                  stroke(b, x + 1, 103.04f, z, x + 1, 103.04f, z + 1, .045f, color);
+              }
             }
           }
-        }
       var gpu = new VertexBuffer(VertexBuffer.Usage.STATIC);
       gpu.bind();
       var mesh = b.buildOrThrow();
@@ -236,6 +195,49 @@ public final class NetScene {
       VertexBuffer.unbind();
       return gpu;
     }
+  }
+
+  private static void towerStage(BufferBuilder b, boolean frame, int color) {
+    for (int level = 0; level < VoraxArena.LEVELS; level++) {
+      float y = VoraxArena.height(level) + 1.025f;
+      for (int x = -30; x <= 30; x++)
+        for (int z = 204; z <= 277; z++)
+          if (VoraxArena.deck(level, x, z)) {
+            if (!frame) {
+              vertex(b, x, y, z, x, z);
+              vertex(b, x, y, z + 1, x, z + 1);
+              vertex(b, x + 1, y, z + 1, x + 1, z + 1);
+              vertex(b, x + 1, y, z, x + 1, z);
+            } else {
+              if (!VoraxArena.deck(level, x - 1, z)) stroke(b, x, y, z, x, y, z + 1, .045f, color);
+              if (!VoraxArena.deck(level, x + 1, z))
+                stroke(b, x + 1, y, z, x + 1, y, z + 1, .045f, color);
+              if (!VoraxArena.deck(level, x, z - 1)) stroke(b, x, y, z, x + 1, y, z, .045f, color);
+              if (!VoraxArena.deck(level, x, z + 1))
+                stroke(b, x, y, z + 1, x + 1, y, z + 1, .045f, color);
+            }
+          }
+      if (frame)
+        for (int arc = 0; arc < 120; arc++) {
+          double a = arc * Math.PI / 60, c = (arc + 1) * Math.PI / 60;
+          stroke(
+              b,
+              (float) Math.cos(a) * 28.9f,
+              y + 2,
+              (float) Math.sin(a) * 28.9f + 246,
+              (float) Math.cos(c) * 28.9f,
+              y + 2,
+              (float) Math.sin(c) * 28.9f + 246,
+              .055f,
+              0xff587d92);
+        }
+    }
+    if (frame)
+      for (int rib = 0; rib < 12; rib++) {
+        double a = rib * Math.PI / 6;
+        float x = (float) Math.cos(a) * 28.9f, z = (float) Math.sin(a) * 28.9f + 246;
+        stroke(b, x, 97, z, x, 164, z, .075f, 0xffb04a73);
+      }
   }
 
   private static VertexBuffer buildArchitecture() {
@@ -369,6 +371,8 @@ public final class NetScene {
               z,
               .025f,
               tint);
+      } else if (i >= VoraxArena.FIRST_NODE) {
+        phaseNode(out, m, state, i, x, y, z, t);
       } else if (i == 3) {
         ring(out, m, x, y, z, 1.5f, .07f, state.getInt("disabled") == 7 ? 0xff87ffe3 : 0xff8b2c43);
         for (int r = 0; r < 3; r++) ring(out, m, x, y + r * .4f, z, 1.2f - r * .25f, .045f, tint);
@@ -428,10 +432,102 @@ public final class NetScene {
     buffers.endBatch(NetPolyMaterial.GLOW);
   }
 
+  private static void phaseNode(
+      VertexConsumer out,
+      Matrix4f m,
+      net.minecraft.nbt.CompoundTag s,
+      int index,
+      float x,
+      float y,
+      float z,
+      float time) {
+    int n = index - VoraxArena.FIRST_NODE;
+    double a = VoraxArena.angle(n / 3, n % 3);
+    float tx = (float) -Math.sin(a),
+        tz = (float) Math.cos(a),
+        rx = (float) Math.cos(a),
+        rz = (float) Math.sin(a);
+    long now = Minecraft.getInstance().level.getGameTime();
+    boolean arrival =
+        s.getInt("phaseNode") == index
+            && s.getLong("phaseAt") > 0
+            && now - s.getLong("phaseAt") < 20;
+    int tint = arrival ? 0xfff3a0ed : 0xff62e8eb;
+    // Two segmented vertical iris rails, a moving address cursor, and deck-mounted braces.
+    for (int layer = 0; layer < 2; layer++)
+      for (int j = 0; j < 48; j++) {
+        if (j % 12 >= 10) continue;
+        double q = j * Math.PI / 24, r = (j + 1) * Math.PI / 24;
+        float radius = layer == 0 ? 1.22f : 1.48f;
+        float depth = layer * .1f;
+        line(
+            out,
+            m,
+            x + tx * (float) Math.cos(q) * radius + rx * depth,
+            y + (float) Math.sin(q) * radius,
+            z + tz * (float) Math.cos(q) * radius + rz * depth,
+            x + tx * (float) Math.cos(r) * radius + rx * depth,
+            y + (float) Math.sin(r) * radius,
+            z + tz * (float) Math.cos(r) * radius + rz * depth,
+            .035f,
+            layer == 0 ? tint : 0x7058a6bf);
+      }
+    for (int side : new int[] {-1, 1}) {
+      line(
+          out,
+          m,
+          x + tx * side * 1.5f,
+          y - 1,
+          z + tz * side * 1.5f,
+          x + rx * 4 + tx * side,
+          y - 2.45f,
+          z + rz * 4 + tz * side,
+          .055f,
+          0xff7c9fa9);
+      line(
+          out,
+          m,
+          x + tx * side * 1.5f,
+          y + 1,
+          z + tz * side * 1.5f,
+          x + tx * side * 1.5f,
+          y - 1,
+          z + tz * side * 1.5f,
+          .065f,
+          tint);
+    }
+    float cursor = (float) Math.sin(time * 1.7 + n) * .65f;
+    line(
+        out, m, x - tx * .48f, y + cursor, z - tz * .48f, x + tx * .48f, y + cursor, z + tz * .48f,
+        .06f, tint);
+    for (int digit = 0; digit <= n / 3; digit++)
+      line(
+          out,
+          m,
+          x + tx * (digit * .2f - .4f),
+          y + 1.85f,
+          z + tz * (digit * .2f - .4f),
+          x + tx * (digit * .2f - .4f),
+          y + 2.05f,
+          z + tz * (digit * .2f - .4f),
+          .04f,
+          tint);
+    var landing = VoraxArena.landing(n);
+    ring(
+        out,
+        m,
+        (float) (landing.x + s.getInt("arenaX")),
+        (float) landing.y + .04f,
+        (float) landing.z,
+        arrival ? 2.4f : 1.1f,
+        .035f,
+        tint);
+  }
+
   private static void serpentVision(
       VertexConsumer out, Matrix4f m, net.minecraft.nbt.CompoundTag s, double now) {
     var mc = Minecraft.getInstance();
-    var pose = NetSerpent.pose(NetSerpent.clock(s, now));
+    var pose = NetSerpent.pose(s, now);
     var eye = pose.eye().add(s.getInt("arenaX"), 0, 0);
     var f = pose.forward();
     var right = f.cross(new Vec3(0, 1, 0)).normalize();

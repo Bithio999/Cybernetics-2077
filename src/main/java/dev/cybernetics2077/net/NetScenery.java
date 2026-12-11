@@ -53,7 +53,7 @@ public final class NetScenery {
     var p = new BlockPos.MutableBlockPos();
     for (int x = 0; x < 16; x++)
       for (int z = 0; z < 16; z++)
-        for (int y = 94; y <= 144; y++) {
+        for (int y = 94; y <= VoraxArena.TOP; y++) {
           p.set(at.getMinBlockX() + x, y, at.getMinBlockZ() + z);
           var old = chunk.getBlockState(p);
           var next = NetChunkGenerator.at(p.getX(), y, p.getZ());

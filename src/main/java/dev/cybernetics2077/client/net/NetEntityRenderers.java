@@ -108,7 +108,8 @@ public final class NetEntityRenderers {
                 net.minecraft.util.Mth.lerp(partial, e.yOld, e.getY()),
                 net.minecraft.util.Mth.lerp(partial, e.zOld, e.getZ()));
         NetAiGeometry.serpent(
-            dev.cybernetics2077.net.NetSerpent.clock(s, now),
+            s,
+            now,
             s.getInt("arenaX"),
             rendered,
             s.getLong("anchorUntil") > now,

@@ -8,14 +8,15 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class NetDeck {
   public static final int RAM = 8, QUEUE = 3;
-  private static final int[] COST = {0, 1, 2}, UPLOAD = {6, 8, 12};
-  private static final String[] NAME = {"Inspect", "Link / Sever", "Anchor"},
-      ICON = {"inspect", "link", "anchor"},
+  private static final int[] COST = {0, 1, 2, 2}, UPLOAD = {6, 8, 12, 12};
+  private static final String[] NAME = {"Inspect", "Link / Sever", "Anchor", "Phase Shift"},
+      ICON = {"inspect", "link", "anchor", "phase"},
       SUMMARY =
           {
             "Read the process's signed data",
             "Connect records or release an architecture seal",
-            "Preserve a process for 8 seconds"
+            "Preserve a process for 8 seconds",
+            "Teleport to a cyan phase node · 28m range · 5s recharge"
           };
 
   public static void reset(ServerPlayer p) {
@@ -37,7 +38,7 @@ public final class NetDeck {
   }
 
   public static boolean enqueue(ServerPlayer p, int tool) {
-    if (tool < 0 || tool > 2 || !available(p)) return false;
+    if (tool < 0 || tool > 3 || !available(p)) return false;
     var s = NetRuntime.data(p);
     long now = p.level().getGameTime();
     if (now < s.getLong("netUploadReady")) return false;
@@ -51,6 +52,7 @@ public final class NetDeck {
       NetNetwork.send(p);
       return false;
     }
+    if (tool == 3 && !NetPhase.valid(p, target, true)) return false;
     var queue = s.getList("netUploads", Tag.TAG_COMPOUND);
     if (queue.size() >= QUEUE
         || s.getFloat("netRam") < COST[tool]
@@ -58,7 +60,7 @@ public final class NetDeck {
     for (var raw : queue) {
       var q = (CompoundTag) raw;
       if (q.getInt("kind") == tool && q.getInt("target") == target) return false;
-      if (tool == 2 && q.getInt("kind") == 2) return false;
+      if ((tool == 2 || tool == 3) && q.getInt("kind") == tool) return false;
     }
     long start =
         queue.isEmpty()
@@ -107,6 +109,9 @@ public final class NetDeck {
       s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
       s.putString(
           "info", "LINK INTERRUPTED // Stay unseen and within 7 blocks for the whole upload.");
+    } else if (tool == 3) {
+      if (!NetPhase.shift(p, target))
+        s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
     } else if (NetEncounter.reachable(p, target)) NetEncounter.interact(p, tool, target);
     else {
       s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
@@ -129,7 +134,7 @@ public final class NetDeck {
     t.putInt("ramMax", RAM);
     t.putInt("queueLimit", QUEUE);
     var programs = new ListTag();
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < (s.getInt("kind") == 2 ? 4 : 3); i++) {
       var q = new CompoundTag();
       q.putInt("kind", i);
       q.putBoolean("net", true);
@@ -147,7 +152,8 @@ public final class NetDeck {
                       ? "Freeze ledger terms for 40 seconds"
                       : "Hold VORAX patrol for 8 seconds")
               : SUMMARY[i]);
-      q.putLong("readyAt", i == 2 ? s.getLong("anchorReady") : 0);
+      q.putLong(
+          "readyAt", i == 2 ? s.getLong("anchorReady") : i == 3 ? s.getLong("phaseReady") : 0);
       if (s.getBoolean("done")) q.putString("blocked", "ARCHITECTURE SECURED");
       programs.add(q);
     }

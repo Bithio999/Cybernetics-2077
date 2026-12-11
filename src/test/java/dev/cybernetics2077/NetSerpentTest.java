@@ -7,31 +7,6 @@ import org.junit.jupiter.api.Test;
 
 class NetSerpentTest {
   @Test
-  void arcLengthPatrolIsContinuousAndClimbsWithoutSpeedSpikes() {
-    double min = 100, max = -100, slow = 100, fast = 0;
-    for (int i = 0; i < SerpentPath.PERIOD; i++) {
-      var p = SerpentPath.pose(i);
-      var next = SerpentPath.pose(i + 1);
-      min = Math.min(min, p.eye().y());
-      max = Math.max(max, p.eye().y());
-      double speed = p.eye().distanceTo(next.eye());
-      slow = Math.min(speed, slow);
-      fast = Math.max(speed, fast);
-      assertEquals(1, p.forward().length(), .00001);
-      for (int segment = 0; segment < 24; segment++) {
-        double gap =
-            SerpentPath.segment(i, segment).distanceTo(SerpentPath.segment(i, segment + 1));
-        assertTrue(gap > .55 && gap < .9, "Detached/compressed vertebra: " + gap);
-      }
-    }
-    assertTrue(max - min > 11);
-    assertTrue(fast / slow < 1.03, "Nonconstant patrol speed");
-    assertTrue(
-        SerpentPath.pose(-.001).eye().distanceTo(SerpentPath.pose(SerpentPath.PERIOD - .001).eye())
-            < .000001);
-  }
-
-  @Test
   void heldClockIsContinuousAtBothEdges() {
     for (int now = 200; now <= 360; now++)
       assertEquals(200, SerpentPath.clock(now, 0, 0, 200, 360), .0001);
@@ -51,11 +26,25 @@ class NetSerpentTest {
   }
 
   @Test
-  void levelRoutesProvideDistinctHeightsAndAnUnderpass() {
-    assertEquals(96, NetArena.floor(2, -12, 228));
-    assertEquals(108, NetArena.floor(2, -20, 251));
-    assertEquals(104, NetArena.floor(2, 18, 269));
-    assertEquals(108, NetArena.floor(2, 0, 250));
-    assertEquals(100, NetArena.baseFloor(250));
+  void pursuitCurvesAndFixedLengthBodyStaySmoothAndInsideTheShaft() {
+    var a = new SerpentPath.Point(0, 103, 230);
+    var b = new SerpentPath.Point(15, 107, 233);
+    var c = new SerpentPath.Point(15, 153, 255);
+    var d = new SerpentPath.Point(0, 157, 263);
+    var trail = new java.util.ArrayList<SerpentPath.Point>();
+    for (int i = 0; i <= 400; i++) {
+      var at = SerpentPath.bezier(a, b, c, d, i / 400.0);
+      assertTrue(Math.hypot(at.x(), at.z() - 246) <= 18.5);
+      assertTrue(at.y() >= 103 && at.y() <= 157);
+      if (i > 0) assertTrue(at.distanceTo(SerpentPath.bezier(a, b, c, d, (i - 1) / 400.0)) < .3);
+      trail.addFirst(at);
+    }
+    var body = SerpentPath.chain(trail, 80);
+    for (int i = 1; i < body.length; i++)
+      assertEquals(.72, body[i].distanceTo(body[i - 1]), .000001);
+    assertTrue(body[4].distanceTo(body[0]) > 2, "Body collapsed");
+    var another = SerpentPath.chain(trail, 90);
+    assertEquals(0, body[0].distanceTo(another[0]), .000001);
+    assertTrue(body[12].distanceTo(another[12]) > .05, "No traveling snake wave");
   }
 }

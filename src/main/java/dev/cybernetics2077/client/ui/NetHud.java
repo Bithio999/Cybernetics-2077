@@ -81,13 +81,23 @@ public final class NetHud {
                         : "INSPECT LEDGER + OFFERS · COMPARE RECIPIENT, SEAL AND FEE")
                     : s.getInt("disabled") == 7
                         ? "REACH THE UPPER CACHE → LINK UNSEEN TO EXTRACT"
-                        : "USE COVER → CLIMB → INSPECT + LINK SEALS UNSEEN";
+                        : "PHASE SHIFT BETWEEN DECKS → LINK SEALS UNSEEN";
         float tw = c.width(guide, 11, false);
         c.body(guide, (w - tw) / 2, h - 105, 11, yellow);
         if (kind == 2) {
           c.rect(w - 254, 63, 180, 3, 0x503f2937);
           c.rect(w - 254, 63, s.getInt("alarm") * 1.8f, 3, red);
-          c.text("TRACE " + s.getInt("alarm") + "% · COVER BREAKS SIGHT", w - 254, 72, 9, cyan);
+          c.text(
+              "TRACE "
+                  + s.getInt("alarm")
+                  + "% · "
+                  + (s.getLong("snakeAlertUntil") > now
+                      ? "VORAX SEARCHING NEAR LAST SIGHTING"
+                      : "COVER BREAKS SIGHT"),
+              w - 254,
+              72,
+              9,
+              cyan);
         }
         String info = s.getString("info");
         if (!info.equals(lastInfo)) {

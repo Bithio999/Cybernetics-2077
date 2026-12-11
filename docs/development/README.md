@@ -1,5 +1,7 @@
 # Developer notes
 
+[VORAX hunting shaft and Phase Shift — 0.42.0](VORAX-SHAFT-0.42.0.md)
+
 [Net recovery and temporal feedback — 0.41.1](NET-AND-TEMPORAL-FIXES-0.41.1.md)
 
 [Forbidden architecture rework — 0.41.0](FORBIDDEN-REWORK-0.41.0.md)

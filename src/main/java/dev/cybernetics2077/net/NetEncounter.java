@@ -34,12 +34,12 @@ public final class NetEncounter {
 
   public static Vec3 position(CompoundTag s, int i, double now) {
     if (s.getInt("kind") == 2 && i == NetSerpent.HEAD)
-      return NetSerpent.pose(NetSerpent.clock(s, now)).eye().add(s.getInt("arenaX"), 0, 0);
+      return NetSerpent.pose(s, now).eye().add(s.getInt("arenaX"), 0, 0);
     return NetArena.node(s.getInt("kind"), i, s.getInt("arenaX"));
   }
 
   public static NetSerpent.Pose serpent(ServerPlayer p) {
-    var pose = NetSerpent.pose(NetSerpent.clock(state(p), p.level().getGameTime()));
+    var pose = NetSerpent.pose(state(p), p.level().getGameTime());
     return new NetSerpent.Pose(pose.eye().add(origin(p), 0, 0), pose.forward());
   }
 
@@ -54,7 +54,11 @@ public final class NetEncounter {
       case 0 -> "MEMORY " + letter(i);
       case 1 -> i == 0 ? "INTAKE" : i == 4 ? "SIGNED LEDGER" : "CONTRACT " + letter(i);
       default ->
-          i == 4 ? "VORAX // PATROL HEAD" : i == 3 ? "ARCHITECTURE CACHE" : "SEAL " + letter(i);
+          i >= 5
+              ? "PHASE NODE " + ((i - 5) / 3 + 1) + "." + ((i - 5) % 3 + 1)
+              : i == 4
+                  ? "VORAX // PATROL HEAD"
+                  : i == 3 ? "ARCHITECTURE CACHE" : "SEAL " + letter(i);
     };
   }
 
@@ -71,9 +75,9 @@ public final class NetEncounter {
 
   public static void start(ServerPlayer p) {
     var s = state(p);
-    if (s.getBoolean("encounterStarted") && s.getInt("layoutVersion") == 3) return;
+    if (s.getBoolean("encounterStarted") && s.getInt("layoutVersion") == 4) return;
     s.putBoolean("encounterStarted", true);
-    s.putInt("layoutVersion", 3);
+    s.putInt("layoutVersion", 4);
     s.putLong("snakeHoldStart", -1);
     s.putLong("snakePaused", 0);
     s.putLong("encounterStart", p.level().getGameTime());
@@ -90,6 +94,17 @@ public final class NetEncounter {
     s.putInt("inspected", -1);
     s.putInt("inspectedMask", 0);
     s.putString("verified", "");
+    for (String key :
+        new String[] {
+          "snakeCurve",
+          "snakeNext",
+          "snakeTrail",
+          "snakeAlertUntil",
+          "snakeLeg",
+          "phaseReady",
+          "phaseAt"
+        }) s.remove(key);
+    if (kind(p) == ForbiddenKind.VORAX) NetSerpent.tick(p);
     round(p);
   }
 
@@ -164,7 +179,7 @@ public final class NetEncounter {
           "INTRUSION DETECTED. YOU HAVE NO AUTHORIZED EXIT.",
           "INFILTRATE // Avoid the serpent's vision. Inspect and Link three seals at different"
               + " heights while unseen. Anchor VORAX's head to freeze its patrol. Then reach the"
-              + " upper cache.");
+              + " upper cache. Use Phase Shift on cyan nodes to travel between decks.");
     }
   }
 
@@ -229,6 +244,15 @@ public final class NetEncounter {
         || !reachable(p, index)) return;
     long n = p.level().getGameTime();
     int k = kind(p).ordinal();
+    if (tool == 3) {
+      NetPhase.shift(p, index);
+      return;
+    }
+    if (k == 2 && index >= VoraxArena.FIRST_NODE && tool != 0) {
+      s.putString("info", "PHASE NODE // Use Phase Shift to travel to this deck.");
+      NetNetwork.send(p);
+      return;
+    }
     if (tool == 0) {
       if (k == 1 && index >= 1 && index <= 3 && p.distanceToSqr(node(p, index)) > 100) {
         s.putString("info", "CONTRACT SEALED // Approach within 10 blocks to read the fine print.");
@@ -272,7 +296,7 @@ public final class NetEncounter {
           s.putString(
               "info",
               "PATROL HELD // 8 seconds. Its cone still sees in the held direction. Use cover,"
-                  + " bridges or stairs to reach a seal unseen.");
+                  + " Phase Shift to reach a seal unseen.");
       }
     } else if (tool == 1) {
       if (k == 0) {
@@ -333,7 +357,7 @@ public final class NetEncounter {
                 "info",
                 s.getInt("disabled") == 7
                     ? "CACHE READY // Get within 7 blocks and break sight before extracting."
-                    : "CACHE LOCKED // Inspect and Link the lower, bridge and upper seals.");
+                    : "CACHE LOCKED // Inspect and Link the three elevated seals.");
         } else if ((s.getInt("disabled") & 1 << index) != 0)
           s.putString("info", "This seal is already released.");
         else if ((s.getInt("inspectedMask") & 1 << index) == 0)
@@ -349,8 +373,8 @@ public final class NetEncounter {
               "ARCHITECTURE SEAL COMPROMISED.",
               s.getInt("disabled") == 7
                   ? "CACHE UNLOCKED // Reach the upper terrace and Link the cache while unseen."
-                  : "SEAL RELEASED // Follow the stairs and catwalk to the remaining levels. Anchor"
-                        + " the patrol to create a crossing window.");
+                  : "SEAL RELEASED // Phase Shift to the remaining decks. Anchor"
+                      + " the patrol to create a crossing window.");
         }
       }
     }
@@ -395,15 +419,17 @@ public final class NetEncounter {
             + offer.getInt("fee");
       }
       case VORAX ->
-          index == 4
-              ? "VORAX // moving 3D vision cone // Anchor: hold patrol 8s // cover and decks block"
-                    + " sight"
-              : index == 3
-                  ? "UPPER CACHE // Release three seals; Link unseen within 7 blocks"
-                  : name(2, index)
-                      + " // "
-                      + new String[] {"LOWER COURT", "HIGH CATWALK", "UPPER TERRACE"}[index]
-                      + " // Inspect, then Link unseen within 7 blocks";
+          index >= VoraxArena.FIRST_NODE
+              ? name(2, index) + " // PHASE SHIFT // 2 RAM · 28m range · 5s recharge"
+              : index == 4
+                  ? "VORAX // moving 3D vision cone // Anchor: hold patrol 8s // cover and decks"
+                        + " block sight"
+                  : index == 3
+                      ? "UPPER CACHE // Release three seals; Link unseen within 7 blocks"
+                      : name(2, index)
+                          + " // "
+                          + new String[] {"DECK 2", "DECK 3", "DECK 4"}[index]
+                          + " // Inspect, then Link unseen within 7 blocks";
     };
   }
 
@@ -476,7 +502,9 @@ public final class NetEncounter {
             "TERMS REVISED // Previous inspections expired. Read the ledger and contracts again.");
       }
     } else {
+      NetSerpent.tick(p);
       boolean spotted = spotted(p);
+      if (spotted) NetSerpent.notice(p);
       int alarm = Math.clamp(s.getInt("alarm") + (spotted ? 3 : n % 2 == 0 ? -1 : 0), 0, 100);
       s.putInt("alarm", alarm);
       if (alarm >= 100 && n >= s.getLong("alarmReady")) {
@@ -486,8 +514,8 @@ public final class NetEncounter {
         s.putLong("flashUntil", n + 8);
         s.putString(
             "info",
-            "TRACE STRIKE // Break sight behind cover or beneath the bridge. Anchor VORAX head"
-                + " before crossing its patrol.");
+            "TRACE STRIKE // Break sight behind cover or Phase Shift between decks. Anchor VORAX"
+                + " head before crossing its patrol.");
       }
     }
   }
