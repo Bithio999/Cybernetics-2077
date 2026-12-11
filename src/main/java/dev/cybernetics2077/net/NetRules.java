@@ -3,7 +3,10 @@ package dev.cybernetics2077.net;
 /** World positions and bounded progression shared by server generation, effects and tests. */
 public final class NetRules {
   public static final int FLOOR = 96, WALL = 128, ARENA = 240;
-  public static final int BREACH_TICKS = 120, WINDOW_TICKS = 600;
+  public static final int BREACH_TICKS = 120,
+      WINDOW_TICKS = 600,
+      CROSS_TICKS = 80,
+      CROSS_TRANSFER = 48;
   public static final int[] RELAY_X = {-24, 24, -24}, RELAY_Z = {24, 52, 82};
 
   public static int arenaOrigin(int x) {
@@ -15,7 +18,7 @@ public final class NetRules {
     int origin = arenaOrigin(x);
     if (origin != 0) {
       x -= origin;
-      return (long) x * x + (long) (z - ARENA) * (z - ARENA) <= 42 * 42;
+      return NetArena.contains(NetArena.kind(origin), x, z);
     }
 
     return Math.abs(x) <= 44 && z >= 64 && z <= 144;

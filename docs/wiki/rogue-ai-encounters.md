@@ -2,40 +2,51 @@
 
 [The Net](the-net.md) · [Forbidden Cyberware](forbidden-cyberware.md)
 
-Hold **V** to select and upload the Net quickhacks.
+Hold **V**, aim at a process, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. The guide on your HUD explains your next action; scanner feedback explains rejected uploads.
 
-Complete three objectives to secure a typed component. Components stay secured until you disconnect, then arrive in your physical inventory. Physical combat cannot complete these encounters.
+## PALINODE — the broken archive
 
-## PALINODE — the helpful archive
+Cross stepped islands and narrow bridges to restore three memories. Watch the light and listen to the chimes: the sequences grow from **3 to 4 to 5 fragments**, spread among six archive stations.
 
-Watch the four-node replay. **Inspect** each node to read its recorded step. **Anchor the source**, then **Link the remaining three nodes in order** after the replay ends.
+1. Watch the replay. The first round shows practice step numbers when inspected.
+2. **Inspect the first fragment**, then **Anchor** it. Preservation lasts **44 seconds**.
+3. **Link** the remaining fragments in their replay order.
 
-Restore three fragments. A wrong connection costs **8 integrity**; unanchored memories eventually rewind.
+Later rounds require remembering the sequence. Wrong links cost **12 integrity** and reset the links to the preserved source. If you lose the sequence, wait for its replay. Falling costs integrity and returns you to the entrance. Jump up the stepped bridges as you advance.
 
-**Reward:** [PALINODE Component](palinode-component.md), used for the Temporal Echo Regulator.
+**Reward:** [PALINODE Component](palinode-component.md), for the Temporal Echo Regulator.
 
-![PALINODE source preservation](../images/net-0.37.0/palinode-archive.png)
+![Broken archive gallery](../images/net-0.39.0/palinode-gallery.png)
 
-## MERCATOR — the deceptive broker
+## MERCATOR — the contract vaults
 
-Select **INTAKE (A)** with Link, then Link the endpoint whose **verified beneficiary is YOU**. Inspect reveals the signed destination; MERCATOR's spoken claims can be false.
+Three separate bays contain contracts; the signed ledger stands at the far end. Complete **three transfers**.
 
-The first transaction is honest. For later transactions, **Anchor the signed LEDGER (D)** before linking A to the verified return endpoint. Unanchored terms can change, so inspect them again.
+1. **Inspect the ledger** to learn its required recipient, seal and maximum fee.
+2. Visit the bays and **Inspect their contracts within 10 blocks**. Only one satisfies every condition. MERCATOR's spoken recommendation can be false.
+3. **Anchor the ledger** to freeze its terms for **40 seconds**.
+4. **Link INTAKE** near the entrance, then **Link your verified contract**.
 
-Complete three transactions. A siphon costs **15 integrity**; a valid transaction repairs **5 integrity**.
+Both the ledger and chosen contract must have been read. Accepting a bad contract costs **22 integrity**; a valid transfer repairs **5**. Unfrozen terms change after **45 seconds**, invalidating previous inspections.
 
-**Reward:** [MERCATOR Component](mercator-component.md), used for the Distributed Pain Matrix.
+**Reward:** [MERCATOR Component](mercator-component.md), for the Distributed Pain Matrix.
 
-![MERCATOR signed ledger](../images/net-0.37.0/mercator-signed-ledger.png)
+![Separate contract vaults](../images/net-0.39.0/mercator-vaults.png)
 
-## VORAX — the hostile predictor
+## VORAX — the surveillance gauntlet
 
-**Inspect** to find the active prediction node. **Anchor** that node to freeze the next attack at your current position, then move out of its warning area.
+Reach the far architecture cache through alternating cover banks. Three watchers sweep **32-block detection cones**. Solid cover blocks their sight. Remaining exposed fills your trace; a full trace costs **25 integrity**. Breaking sight lets trace fall.
 
-Evading the committed attack exposes the prediction for **3.5 seconds**. Use **Link / Sever** on that node before it closes. Cut three threads; VORAX adapts between attempts.
+For each watcher:
 
-Standing in a cross or circular prediction costs **18 integrity**. Evading without anchoring avoids damage but does not expose a thread.
+1. **Inspect** its process.
+2. **Anchor** its sweep for **8 seconds**. Its cone changes color and holds its direction.
+3. Move behind it and within **7 blocks**, then use **Link / Sever**. The upload takes **1.6 seconds**.
 
-**Reward:** [VORAX Component](vorax-component.md), used for the Predatory Motor Lattice.
+Severed watchers stop detecting you. After all three are disabled, approach the **architecture cache within 7 blocks** and Link it to extract. Disabling watchers alone does not award the component.
 
-![VORAX prediction network](../images/net-0.37.0/vorax-exposed-thread.png)
+**Reward:** [VORAX Component](vorax-component.md), for the Predatory Motor Lattice.
+
+![Cover and surveillance](../images/net-0.39.0/vorax-surveillance.png)
+
+Components remain secured until disconnect, then arrive in your physical inventory. Physical combat cannot complete these encounters. Each link has an **8-minute encounter limit**.

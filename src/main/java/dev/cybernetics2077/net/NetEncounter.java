@@ -6,13 +6,8 @@ import net.minecraft.nbt.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.*;
 
-/**
- * Per-link encounter processes. Tools submit intent; server-owned nodes, timing and routes decide
- * it.
- */
+/** Authoritative spatial encounters. Nothing is awarded by damaging an AI or guessing packets. */
 public final class NetEncounter {
-  public static final int[] NODE_X = {-12, 12, -12, 12}, NODE_Z = {230, 230, 252, 252};
-
   public static CompoundTag state(ServerPlayer p) {
     return p.getData(NetContent.SESSION.get()).data;
   }
@@ -29,75 +24,24 @@ public final class NetEncounter {
     return state(p).getInt("arenaX");
   }
 
+  public static int count(ServerPlayer p) {
+    return NetArena.count(kind(p).ordinal());
+  }
+
   public static Vec3 node(ServerPlayer p, int i) {
-    return new Vec3(origin(p) + NODE_X[i] + .5, 98, NODE_Z[i] + .5);
+    return NetArena.node(kind(p).ordinal(), i, origin(p));
   }
 
-  public static void start(ServerPlayer p) {
-    var s = state(p);
-    if (s.getBoolean("encounterStarted")) return;
-    s.putBoolean("encounterStarted", true);
-    long n = p.level().getGameTime();
-    s.putLong("encounterStart", n);
-    s.putLong("attackAt", n + 100);
-    for (String key : new String[] {"impactAt", "exposedUntil", "flashUntil", "badFlowUntil"})
-      s.putLong(key, 0);
-    s.putInt("predictionNode", 0);
-    s.putInt("pattern", 0);
-    s.putInt("offerVersion", 0);
-    s.putBoolean("pinnedAttack", false);
-    s.putString("verified", "");
-    s.putDouble("lastX", p.getX());
-    s.putDouble("lastZ", p.getZ());
-    s.putInt("progress", 0);
-    s.putInt("route", 0);
-    s.putInt("sourceNode", -1);
-    s.putInt("anchorNode", -1);
-    s.putInt("inspected", -1);
-    s.putLong("anchorReady", 0);
-    s.putLong("anchorUntil", 0);
-    s.putLong("rewriteAt", n + 240);
-    s.putLong("demoUntil", n + 80);
-    order(p);
-    switch (kind(p)) {
-      case PALINODE ->
-          say(
-              p,
-              "I remember the sequence. Help me preserve it.",
-              "Watch the replay. Inspect nodes, anchor the recorded source, then link its route.");
-      case MERCATOR ->
-          say(
-              p,
-              "A complimentary repair. Link INTAKE to a RETURN endpoint.",
-              "Inspect the signed ledger before trusting a transaction.");
-      case VORAX ->
-          say(
-              p,
-              "PATTERN ACQUISITION STARTED.",
-              "Inspect its prediction. Anchor that node, evade the committed attack, then sever the"
-                  + " exposed thread.");
-    }
+  public static String name(int kind, int i) {
+    return switch (kind) {
+      case 0 -> "MEMORY " + letter(i);
+      case 1 -> i == 0 ? "INTAKE" : i == 4 ? "SIGNED LEDGER" : "CONTRACT " + letter(i);
+      default -> i == 3 ? "ARCHITECTURE CACHE" : "WATCHER " + letter(i);
+    };
   }
 
-  private static void order(ServerPlayer p) {
-    var s = state(p);
-    var list = new ArrayList<>(List.of(0, 1, 2, 3));
-    Collections.shuffle(
-        list,
-        new Random(
-            p.getUUID().getLeastSignificantBits()
-                ^ s.getLong("connected")
-                ^ s.getInt("progress") * 71L));
-    s.putIntArray("order", list.stream().mapToInt(i -> i).toArray());
-    s.putInt(
-        "goodNode",
-        1
-            + (int)
-                Math.floorMod(
-                    p.getUUID().getMostSignificantBits()
-                        + s.getInt("progress")
-                        + s.getInt("offerVersion"),
-                    2));
+  public static String letter(int i) {
+    return String.valueOf((char) ('A' + i));
   }
 
   public static void say(ServerPlayer p, String speech, String info) {
@@ -107,13 +51,136 @@ public final class NetEncounter {
     NetNetwork.send(p);
   }
 
+  public static void start(ServerPlayer p) {
+    var s = state(p);
+    if (s.getBoolean("encounterStarted") && s.getInt("layoutVersion") == 2) return;
+    s.putBoolean("encounterStarted", true);
+    s.putInt("layoutVersion", 2);
+    s.putLong("encounterStart", p.level().getGameTime());
+    s.putInt("progress", 0);
+    s.putInt("alarm", 0);
+    s.putInt("disabled", 0);
+    s.putLong("impactAt", 0);
+    s.putLong("exposedUntil", 0);
+    s.putBoolean("pinnedAttack", false);
+    s.putLong("alarmReady", 0);
+    s.putLong("anchorReady", 0);
+    s.putInt("anchorNode", -1);
+    s.putLong("anchorUntil", 0);
+    s.putInt("inspected", -1);
+    s.putInt("inspectedMask", 0);
+    s.putString("verified", "");
+    round(p);
+  }
+
+  private static void round(ServerPlayer p) {
+    var s = state(p);
+    long n = p.level().getGameTime();
+    int progress = s.getInt("progress");
+    s.putInt("route", 0);
+    s.putInt("sourceNode", -1);
+    s.putInt("inspectedMask", 0);
+    s.putInt("inspected", -1);
+    s.putString("verified", "");
+    s.putLong("anchorUntil", 0);
+    var random =
+        new Random(
+            p.getUUID().getLeastSignificantBits()
+                ^ s.getLong("connected")
+                ^ progress * 7919L
+                ^ s.getInt("offerVersion") * 31L);
+    if (kind(p) == ForbiddenKind.PALINODE) {
+      var ids = new ArrayList<>(List.of(0, 1, 2, 3, 4, 5));
+      Collections.shuffle(ids, random);
+      if (progress == 0) {
+        ids.remove(Integer.valueOf(0));
+        ids.addFirst(0);
+      }
+      int len = 3 + progress;
+      s.putInt("sequenceLength", len);
+      s.putIntArray("order", ids.subList(0, len).stream().mapToInt(i -> i).toArray());
+      s.putLong("demoStart", n + 40);
+      s.putLong("demoUntil", n + 40 + len * 24);
+      say(
+          p,
+          progress == 0
+              ? "Let us restore one small memory first. Follow the light and its chimes."
+              : "This fragment is longer. Listen, watch, then hold its beginning.",
+          "WATCH // "
+              + len
+              + " memories will light in order. Inspect the first, Anchor it, then Link the others"
+              + " in sequence.");
+    } else if (kind(p) == ForbiddenKind.MERCATOR) {
+      int good = 1 + random.nextInt(3),
+          seal = 1 + random.nextInt(5),
+          budget = progress == 0 ? 3 : 2;
+      s.putInt("goodNode", good);
+      s.putInt("requiredSeal", seal);
+      s.putInt("budget", budget);
+      var offers = new ListTag();
+      for (int i = 1; i <= 3; i++) {
+        var offer = new CompoundTag();
+        offer.putInt("recipient", i == good || i == (good % 3) + 1 ? 0 : 1);
+        offer.putInt(
+            "fee", i == good ? random.nextInt(budget + 1) : i == (good % 3) + 1 ? budget + 2 : 0);
+        offer.putInt("seal", i == good || i == (good % 3) + 1 ? seal : seal % 5 + 1);
+        offers.add(offer);
+      }
+      s.put("offers", offers);
+      s.putLong("rewriteAt", n + 900);
+      s.putLong("offerExpiry", n + 900);
+      say(
+          p,
+          progress == 0
+              ? "Three offers. Every one of them promises an excellent return."
+              : "My preferred contract is "
+                  + letter(good % 3 + 1)
+                  + ". There is no need to trouble yourself with the small print.",
+          "READ // Inspect the signed ledger and compare recipient, seal and fee in the three"
+              + " contract bays. Anchor the ledger to lock its terms.");
+    } else {
+      say(
+          p,
+          "INTRUSION DETECTED. YOU HAVE NO AUTHORIZED EXIT.",
+          "INFILTRATE // Stay behind solid cover. Inspect a watcher, Anchor its sweep, then reach"
+              + " its blind side within 7 blocks and Sever. Disable all three, then reach the"
+              + " cache.");
+    }
+  }
+
+  public static boolean visible(
+      net.minecraft.world.level.Level l,
+      Vec3 eye,
+      Vec3 at,
+      net.minecraft.world.entity.Entity viewer) {
+    return l.clip(
+                new net.minecraft.world.level.ClipContext(
+                    eye,
+                    at,
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                    net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    viewer))
+            .getType()
+        == HitResult.Type.MISS;
+  }
+
+  public static boolean reachable(ServerPlayer p, int i) {
+    return i >= 0
+        && i < count(p)
+        && p.getEyePosition().distanceTo(node(p, i)) <= 29
+        && visible(p.level(), p.getEyePosition(), node(p, i), p);
+  }
+
   public static int targeted(ServerPlayer p) {
-    Vec3 eye = p.getEyePosition(), end = eye.add(p.getLookAngle().scale(28));
+    var eye = p.getEyePosition();
+    var end = eye.add(p.getLookAngle().scale(28));
     int found = -1;
     double nearest = 29;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < count(p); i++) {
       var v = node(p, i);
-      var hit = new AABB(v.x - 1.15, 97, v.z - 1.15, v.x + 1.15, 100.5, v.z + 1.15).clip(eye, end);
+      var hit =
+          new AABB(v.x - 1.15, v.y - 1, v.z - 1.15, v.x + 1.15, v.y + 2.5, v.z + 1.15)
+              .clip(eye, end);
       if (hit.isPresent() && eye.distanceTo(hit.get()) < nearest) {
         nearest = eye.distanceTo(hit.get());
         found = i;
@@ -122,32 +189,15 @@ public final class NetEncounter {
     return found;
   }
 
-  public static boolean visible(
-      net.minecraft.world.level.Level level,
-      net.minecraft.world.phys.Vec3 eye,
-      net.minecraft.world.phys.Vec3 at,
-      net.minecraft.world.entity.Entity viewer) {
-    return level
-            .clip(
-                new net.minecraft.world.level.ClipContext(
-                    eye,
-                    at,
-                    net.minecraft.world.level.ClipContext.Block.COLLIDER,
-                    net.minecraft.world.level.ClipContext.Fluid.NONE,
-                    viewer))
-            .getType()
-        == net.minecraft.world.phys.HitResult.Type.MISS;
-  }
-
-  public static boolean reachable(ServerPlayer p, int i) {
-    return i >= 0
-        && i < 4
-        && p.getEyePosition().distanceTo(node(p, i)) <= 29
-        && visible(p.level(), p.getEyePosition(), node(p, i), p);
-  }
-
   public static void tool(ServerPlayer p, int tool) {
     NetDeck.enqueue(p, tool);
+  }
+
+  public static double heading(ServerPlayer p, int i) {
+    var s = state(p);
+    return s.getInt("anchorNode") == i && s.getLong("anchorUntil") > p.level().getGameTime()
+        ? s.getDouble("frozenHeading")
+        : NetArena.heading(i, p.level().getGameTime());
   }
 
   public static void interact(ServerPlayer p, int tool, int index) {
@@ -156,102 +206,145 @@ public final class NetEncounter {
         || !NetRuntime.inNet(p)
         || !inside(p)
         || s.getBoolean("done")
-        || index < 0
-        || index > 3
-        || p.getEyePosition().distanceTo(node(p, index)) > 29) return;
+        || !reachable(p, index)) return;
     long n = p.level().getGameTime();
-    p.serverLevel()
-        .playSound(
-            null,
-            p.blockPosition(),
-            net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
-            net.minecraft.sounds.SoundSource.PLAYERS,
-            .22f,
-            tool == 2 ? .7f : 1.5f);
+    int k = kind(p).ordinal();
     if (tool == 0) {
+      if (k == 1 && index >= 1 && index <= 3 && p.distanceToSqr(node(p, index)) > 100) {
+        s.putString("info", "CONTRACT SEALED // Approach within 10 blocks to read the fine print.");
+        NetNetwork.send(p);
+        return;
+      }
       s.putInt("inspected", index);
+      s.putInt("inspectedMask", s.getInt("inspectedMask") | 1 << index);
       s.putString("verified", inspection(p, index));
       s.putString("info", "INSPECT // " + inspection(p, index));
-      NetNetwork.send(p);
-      return;
-    }
-    if (tool == 2) {
+    } else if (tool == 2) {
       if (n < s.getLong("anchorReady")) {
         s.putString("info", "Anchor is recharging.");
         NetNetwork.send(p);
         return;
       }
-      s.putInt("anchorNode", index);
-      s.putLong("anchorUntil", n + 160);
-      s.putLong("anchorReady", n + 240);
-      s.putDouble("frozenX", p.getX());
-      s.putDouble("frozenZ", p.getZ());
-      if (kind(p) == ForbiddenKind.PALINODE) {
-        var order = s.getIntArray("order");
-        if (order.length == 4 && index == order[0]) {
+      if (k == 0 && index != s.getIntArray("order")[0])
+        s.putString("info", "Anchor the first memory from the replay.");
+      else if (k == 1 && index != 4)
+        s.putString("info", "Anchor the signed ledger at the far end to lock the contract terms.");
+      else if (k == 2 && (index == 3 || (s.getInt("disabled") & 1 << index) != 0))
+        s.putString("info", "This process has no active sweep.");
+      else {
+        s.putDouble("frozenHeading", heading(p, index));
+        s.putInt("anchorNode", index);
+        s.putLong("anchorUntil", n + (k == 0 ? 880 : k == 1 ? 800 : 160));
+        s.putLong("anchorReady", n + 240);
+        if (k == 0) {
           s.putInt("route", 1);
           s.putInt("sourceNode", index);
-          s.putString("info", "Source preserved. Link the remaining recorded nodes in order.");
-        } else s.putString("info", "This is not the recorded source. Inspect the replay order.");
-      } else
-        s.putString(
-            "info",
-            kind(p) == ForbiddenKind.MERCATOR
-                ? "Node anchored. The signed LEDGER is node D."
-                : "Prediction frozen at your current position. Move before it fires.");
-      NetNetwork.send(p);
-      return;
-    }
-    if (tool != 1) return;
-    if (kind(p) == ForbiddenKind.PALINODE) {
-      var order = s.getIntArray("order");
-      int route = s.getInt("route");
-      if (n < s.getLong("demoUntil")) {
-        s.putString("info", "Watch the original sequence finish first.");
-      } else if (order.length != 4
-          || n >= s.getLong("anchorUntil")
-          || s.getInt("anchorNode") != order[0])
-        s.putString("info", "Anchor the recorded source before rebuilding.");
-      else if (route > 0 && route < 4 && index == order[route]) {
-        s.putInt("route", route + 1);
-        if (route == 3) advance(p);
-        else s.putString("info", "Link preserved. Continue the recorded route.");
+          s.putString(
+              "info",
+              "PRESERVED // 44 seconds. Link the remaining memories in their replay order.");
+        } else if (k == 1)
+          s.putString(
+              "info",
+              "TERMS LOCKED // 40 seconds. Inspect a matching contract, Link INTAKE, then that"
+                  + " contract.");
+        else
+          s.putString(
+              "info",
+              "SWEEP FROZEN // Reach the watcher's blind side, then Sever within 7 blocks. Cover"
+                  + " still blocks vision.");
+      }
+    } else if (tool == 1) {
+      if (k == 0) {
+        var order = s.getIntArray("order");
+        int route = s.getInt("route");
+        if (n < s.getLong("demoUntil"))
+          s.putString("info", "Watch the replay finish before linking.");
+        else if (n >= s.getLong("anchorUntil") || s.getInt("anchorNode") != order[0])
+          s.putString("info", "Anchor the first memory before rebuilding its route.");
+        else if (route > 0 && route < order.length && index == order[route]) {
+          s.putInt("route", route + 1);
+          s.putString(
+              "info",
+              "MEMORY " + (route + 1) + " / " + order.length + " // Continue the sequence.");
+          if (route + 1 == order.length) advance(p);
+        } else {
+          NetRuntime.damage(p, 12);
+          s.putInt("route", 1);
+          s.putString(
+              "info",
+              "SEQUENCE BROKEN // Source retained. Start its links again, or wait for a replay.");
+        }
+      } else if (k == 1) {
+        int proof = s.getInt("inspectedMask");
+        if (index == 0) {
+          s.putInt("sourceNode", 0);
+          s.putString("info", "INTAKE SELECTED // Link the contract matching the signed ledger.");
+        } else if (index == 4)
+          s.putString(
+              "info", "The ledger records terms. Choose a contract in one of the three bays.");
+        else if ((proof & 1 << 4) == 0 || (proof & 1 << index) == 0)
+          s.putString("info", "Read both the signed ledger and this contract before accepting.");
+        else if (s.getInt("anchorNode") != 4 || n >= s.getLong("anchorUntil"))
+          s.putString("info", "Terms are live. Anchor the signed ledger first.");
+        else if (s.getInt("sourceNode") != 0)
+          s.putString("info", "Select INTAKE at the entrance, then this contract.");
+        else if (index == s.getInt("goodNode")) {
+          NetRuntime.repair(p, 5);
+          advance(p);
+        } else {
+          NetRuntime.damage(p, 22);
+          s.putInt("sourceNode", -1);
+          s.putLong("badFlowUntil", n + 40);
+          say(
+              p,
+              "You accepted exactly what was written.",
+              "CONTRACT PENALTY // Compare all three fields: YOU, matching seal, fee within budget."
+                  + " Spoken recommendations are unverified.");
+        }
       } else {
-        NetRuntime.damage(p, 8);
-        s.putInt("route", 1);
-        s.putString("info", "Sequence mismatch. Source retained; rebuild its route.");
+        if (index == 3) {
+          if (s.getInt("disabled") == 7 && p.distanceToSqr(node(p, 3)) <= 49) complete(p);
+          else
+            s.putString(
+                "info",
+                s.getInt("disabled") == 7
+                    ? "CACHE UNLOCKED // Approach within 7 blocks to extract."
+                    : "CACHE LOCKED // Sever the three watcher processes first.");
+        } else if ((s.getInt("disabled") & 1 << index) != 0)
+          s.putString("info", "This watcher is already severed.");
+        else if ((s.getInt("inspectedMask") & 1 << index) == 0)
+          s.putString("info", "Inspect the watcher before severing its process.");
+        else if (s.getInt("anchorNode") != index || n >= s.getLong("anchorUntil"))
+          s.putString("info", "Anchor its sweep before approaching the blind side.");
+        else {
+          var v = node(p, index);
+          double angle = NetArena.angle(p.getX() - v.x, p.getZ() - v.z, heading(p, index));
+          if (p.distanceToSqr(v) > 49 || angle < Math.toRadians(100))
+            s.putString("info", "SEVER REJECTED // Move behind this watcher and within 7 blocks.");
+          else {
+            s.putInt("disabled", s.getInt("disabled") | 1 << index);
+            s.putInt("progress", Integer.bitCount(s.getInt("disabled")));
+            s.putLong("anchorUntil", 0);
+            s.putInt("alarm", Math.max(0, s.getInt("alarm") - 25));
+            say(
+                p,
+                "SURVEILLANCE PROCESS LOST.",
+                s.getInt("disabled") == 7
+                    ? "CACHE UNLOCKED // Reach the far chamber and Link the architecture cache."
+                    : "WATCHER SEVERED // Use cover to approach the next process.");
+          }
+        }
       }
-    } else if (kind(p) == ForbiddenKind.MERCATOR) {
-      if (index == 0) {
-        s.putInt("sourceNode", 0);
-        s.putString("info", "INTAKE selected. Link it to a verified RETURN endpoint.");
-      } else if (s.getInt("sourceNode") != 0) s.putString("info", "Select INTAKE (A) first.");
-      else if (s.getInt("progress") > 0
-          && (s.getInt("anchorNode") != 3 || s.getLong("anchorUntil") <= n))
-        s.putString("info", "Anchor the signed LEDGER (D) before accepting revised terms.");
-      else if (index == s.getInt("goodNode")) {
-        NetRuntime.repair(p, 5);
-        advance(p);
-      } else if (index == 1 || index == 2) {
-        NetRuntime.damage(p, 15);
-        s.putInt("sourceNode", -1);
-        s.putLong("badFlowUntil", n + 40);
-        say(
-            p,
-            "The transfer completed exactly as signed.",
-            "Verified flow went to MERCATOR. Inspect the beneficiary, then choose your RETURN"
-                + " endpoint.");
-      }
-    } else {
-      if (n < s.getLong("exposedUntil") && index == s.getInt("predictionNode")) {
-        s.putInt("route", s.getInt("route") | (1 << index));
-        s.putLong("exposedUntil", 0);
-        advance(p);
-      } else
-        s.putString(
-            "info",
-            "Prediction is shielded. Anchor its node and evade the committed attack first.");
     }
+    if (tool >= 0 && tool <= 2)
+      p.serverLevel()
+          .playSound(
+              null,
+              p.blockPosition(),
+              net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+              net.minecraft.sounds.SoundSource.PLAYERS,
+              .22f,
+              tool == 2 ? .7f : 1.5f);
     NetNetwork.send(p);
   }
 
@@ -259,160 +352,132 @@ public final class NetEncounter {
     var s = state(p);
     return switch (kind(p)) {
       case PALINODE -> {
-        int[] order = s.getIntArray("order");
         int step = 0;
+        var order = s.getIntArray("order");
         for (int i = 0; i < order.length; i++) if (order[i] == index) step = i + 1;
-        yield "NODE "
-            + letter(index)
-            + " // recorded step "
-            + step
-            + (step == 1 ? " // SOURCE" : "");
+        yield name(0, index)
+            + (step == 1 ? " // SOURCE // Anchor to preserve" : " // memory fragment")
+            + (s.getInt("progress") == 0 && step > 0 ? " // practice step " + step : "");
       }
-      case MERCATOR ->
-          index == 0
-              ? "A // INTAKE // outgoing transfer"
-              : index == 3
-                  ? "D // SIGNED LEDGER // anchor to preserve terms"
-                  : letter(index)
-                      + " // verified beneficiary: "
-                      + (index == s.getInt("goodNode") ? "YOU // RETURN" : "MERCATOR // SIPHON");
+      case MERCATOR -> {
+        if (index == 0) yield "INTAKE // Link to begin a transfer";
+        if (index == 4)
+          yield "SIGNED TERMS // recipient YOU // seal "
+              + s.getInt("requiredSeal")
+              + " // fee at most "
+              + s.getInt("budget")
+              + " // Anchor to freeze";
+        var offer = s.getList("offers", 10).getCompound(index - 1);
+        yield name(1, index)
+            + " // recipient "
+            + (offer.getInt("recipient") == 0 ? "YOU" : "MERCATOR")
+            + " // seal "
+            + offer.getInt("seal")
+            + " // fee "
+            + offer.getInt("fee");
+      }
       case VORAX ->
-          letter(index)
-              + (index == s.getInt("predictionNode")
-                  ? " // ACTIVE PREDICTION // anchor before commitment"
-                  : " // dormant prediction process");
+          index == 3
+              ? "ARCHITECTURE CACHE // Unlock by severing three watchers"
+              : name(2, index)
+                  + " // 32-block cone // solid cover blocks sight // Anchor freezes sweep for 8s"
+                  + " // Sever from behind within 7 blocks";
     };
-  }
-
-  public static String letter(int index) {
-    return String.valueOf((char) ('A' + index));
   }
 
   private static void advance(ServerPlayer p) {
     var s = state(p);
-    int progress = s.getInt("progress") + 1;
-    s.putInt("progress", progress);
-    s.putInt("sourceNode", -1);
-    s.putLong("anchorUntil", 0);
-    if (progress >= 3) {
-      s.putBoolean("done", true);
-      s.putBoolean("recovered", true);
-      s.putInt("pendingComponents", s.getInt("pendingComponents") | (1 << kind(p).ordinal()));
-      s.putInt("completedSignals", s.getInt("completedSignals") | (1 << kind(p).ordinal()));
-      say(
-          p,
-          switch (kind(p)) {
-            case PALINODE -> "I remember. Take this record of what we restored.";
-            case MERCATOR -> "A binding settlement. You have earned your share.";
-            case VORAX -> "PREDICTION MODEL INVALIDATED. ARCHITECTURE RELEASED.";
-          },
-          "COMPONENT SECURED // Use the exit at the far end, or open your uplink to return to the"
-              + " chair.");
-      NetProjection.checkpoint(p);
-      return;
-    }
-    order(p);
-    s.putInt("route", kind(p) == ForbiddenKind.VORAX ? s.getInt("route") : 0);
-    long n = p.level().getGameTime();
-    s.putLong("demoUntil", n + 80);
-    s.putLong("rewriteAt", n + 240);
-    if (kind(p) == ForbiddenKind.PALINODE)
-      say(
-          p,
-          "Another fragment. Watch how it was connected.",
-          "Inspect the new record. Anchor its source, then rebuild the route.");
-    else if (kind(p) == ForbiddenKind.MERCATOR)
-      say(
-          p,
-          "A modest revision. The RETURN endpoint is "
-              + letter(s.getInt("goodNode") == 1 ? 2 : 1)
-              + ". No further inspection is necessary.",
-          "Unverified claim. Inspect endpoints; anchor LEDGER (D); link INTAKE (A) to your verified"
-              + " RETURN.");
-    else {
-      s.putInt(
-          "predictionNode", (s.getInt("predictionNode") + 1 + (p.getX() > origin(p) ? 1 : 0)) % 4);
-      s.putLong("attackAt", n + 60);
-      say(
-          p,
-          "RESPONSE PATTERN UPDATED.",
-          "A new prediction thread is active. Inspect its node before anchoring.");
-    }
+    s.putInt("progress", s.getInt("progress") + 1);
+    if (s.getInt("progress") >= 3) complete(p);
+    else round(p);
+  }
+
+  private static void complete(ServerPlayer p) {
+    var s = state(p);
+    if (s.getBoolean("done")) return;
+    s.putBoolean("done", true);
+    s.putBoolean("recovered", true);
+    s.putInt("pendingComponents", s.getInt("pendingComponents") | 1 << kind(p).ordinal());
+    s.putInt("completedSignals", s.getInt("completedSignals") | 1 << kind(p).ordinal());
+    say(
+        p,
+        switch (kind(p)) {
+          case PALINODE -> "The archive is whole. This architecture belongs to you.";
+          case MERCATOR -> "A binding settlement. You have earned your share.";
+          case VORAX -> "SURVEILLANCE NETWORK OFFLINE. ARCHITECTURE EXTRACTED.";
+        },
+        "COMPONENT SECURED // Use the exit or K uplink to return to your physical body.");
+    NetProjection.checkpoint(p);
   }
 
   public static void tick(ServerPlayer p) {
     var s = state(p);
     if (!s.getBoolean("encounterStarted") || s.getBoolean("done")) return;
     long n = p.level().getGameTime();
-    if (n - s.getLong("encounterStart") >= 7200) {
+    if (n - s.getLong("encounterStart") >= 9600) {
       NetRuntime.fail(p, "LINK LIMIT REACHED // NEURAL FEEDBACK");
       return;
     }
     if (kind(p) == ForbiddenKind.PALINODE) {
-      if (n > s.getLong("demoUntil") + 200 && n >= s.getLong("anchorUntil")) {
+      if (n >= s.getLong("demoUntil") + 900 && n >= s.getLong("anchorUntil")) {
         s.putInt("route", 0);
         s.putInt("sourceNode", -1);
-        s.putLong("demoUntil", n + 80);
-        s.putString("info", "The unanchored memory rewound. Inspect, then preserve the source.");
+        s.putLong("demoStart", n + 30);
+        s.putLong("demoUntil", n + 30 + s.getInt("sequenceLength") * 24);
+        s.putString(
+            "info", "MEMORY REPLAY // Follow the light and chimes, then Anchor its first memory.");
+      }
+      long start = s.getLong("demoStart");
+      if (n >= start && n < s.getLong("demoUntil") && (n - start) % 24 == 0) {
+        var order = s.getIntArray("order");
+        int i = (int) ((n - start) / 24);
+        if (i < order.length) {
+          var v = node(p, order[i]);
+          p.serverLevel()
+              .playSound(
+                  null,
+                  v.x,
+                  v.y,
+                  v.z,
+                  net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(),
+                  net.minecraft.sounds.SoundSource.BLOCKS,
+                  .8f,
+                  .7f + i * .15f);
+        }
       }
     } else if (kind(p) == ForbiddenKind.MERCATOR) {
-      if (s.getInt("progress") > 0
-          && n >= s.getLong("rewriteAt")
-          && n >= s.getLong("anchorUntil")) {
+      if (n >= s.getLong("rewriteAt") && n >= s.getLong("anchorUntil")) {
         s.putInt("offerVersion", s.getInt("offerVersion") + 1);
-        order(p);
-        s.putLong("rewriteAt", n + 240);
-        s.putInt("sourceNode", -1);
-        s.putString("verified", "");
-        s.putString("info", "Terms changed. Inspect again, then anchor the LEDGER.");
+        round(p);
+        s.putString(
+            "info",
+            "TERMS REVISED // Previous inspections expired. Read the ledger and contracts again.");
       }
     } else {
-      if (n >= s.getLong("attackAt")) {
-        p.serverLevel()
-            .playSound(
-                null,
-                p.blockPosition(),
-                net.minecraft.sounds.SoundEvents.BEACON_POWER_SELECT,
-                net.minecraft.sounds.SoundSource.HOSTILE,
-                .5f,
-                .65f);
-        s.putLong("attackAt", n + 120);
-        s.putLong("impactAt", n + 40);
-        s.putLong("exposedUntil", 0);
-        s.putInt("pattern", s.getInt("progress") % 2 + 1);
-        boolean pinned =
-            s.getLong("anchorUntil") > n && s.getInt("anchorNode") == s.getInt("predictionNode");
-        double dx = (p.getX() - s.getDouble("lastX")) * 20,
-            dz = (p.getZ() - s.getDouble("lastZ")) * 20;
-        s.putDouble(
-            "aimX",
-            pinned
-                ? s.getDouble("frozenX")
-                : Math.clamp(p.getX() + dx, origin(p) - 30, origin(p) + 30));
-        s.putDouble("aimZ", pinned ? s.getDouble("frozenZ") : Math.clamp(p.getZ() + dz, 210, 272));
-        s.putBoolean("pinnedAttack", pinned);
+      boolean spotted = false;
+      for (int i = 0; i < 3; i++) {
+        if ((s.getInt("disabled") & 1 << i) != 0) continue;
+        var v = node(p, i);
+        double dx = p.getX() - v.x, dz = p.getZ() - v.z;
+        if (Math.hypot(dx, dz) <= 32
+            && NetArena.angle(dx, dz, heading(p, i)) < Math.toRadians(32)
+            && visible(p.level(), v.add(0, .6, 0), p.getEyePosition(), p)) {
+          spotted = true;
+          break;
+        }
       }
-      if (s.getLong("impactAt") > 0 && n >= s.getLong("impactAt")) {
-        double dx = p.getX() - s.getDouble("aimX"), dz = p.getZ() - s.getDouble("aimZ");
-        boolean hit =
-            s.getInt("pattern") == 1
-                ? Math.abs(dx) < 1.8 && Math.abs(dz) < 22 || Math.abs(dz) < 1.8 && Math.abs(dx) < 22
-                : dx * dx + dz * dz < 25;
-        s.putLong("impactAt", 0);
+      int alarm = Math.clamp(s.getInt("alarm") + (spotted ? 3 : n % 2 == 0 ? -1 : 0), 0, 100);
+      s.putInt("alarm", alarm);
+      if (alarm >= 100 && n >= s.getLong("alarmReady")) {
+        NetRuntime.damage(p, 25);
+        s.putInt("alarm", 55);
+        s.putLong("alarmReady", n + 60);
         s.putLong("flashUntil", n + 8);
-        if (hit) {
-          NetRuntime.damage(p, 18);
-          s.putString("info", "Prediction connected. Change your response after anchoring.");
-        } else if (s.getBoolean("pinnedAttack")) {
-          s.putLong("exposedUntil", n + 70);
-          s.putString(
-              "info",
-              "PREDICTION EXPOSED // Sever node " + letter(s.getInt("predictionNode")) + " now.");
-        } else
-          s.putString("info", "Attack evaded. Anchor the active prediction to expose its thread.");
+        s.putString(
+            "info",
+            "TRACE STRIKE // Break line of sight behind solid cover. Freeze a sweep before crossing"
+                + " its route.");
       }
-      s.putDouble("lastX", p.getX());
-      s.putDouble("lastZ", p.getZ());
     }
   }
 

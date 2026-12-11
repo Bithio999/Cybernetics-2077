@@ -28,7 +28,7 @@ public final class NetReach {
         (mc.level.getGameTime() + e.getPartialTick() - NetClient.state.getLong("crossStart")) / 80f;
     float f = java.lang.Math.clamp(q / .34f, 0, 1);
     f = f * f * (3 - 2 * f);
-    float retreat = java.lang.Math.clamp((q - .84f) / .16f, 0, 1);
+    float retreat = java.lang.Math.clamp((q - .86f) / .14f, 0, 1);
     f *= 1 - retreat * retreat * (3 - 2 * retreat);
     var root = new Vector3f(-.36f, -1.6f + 1.0f * f, -.42f - .10f * f);
     var direction = new Vector3f(.10f, .88f, -.4f).normalize();

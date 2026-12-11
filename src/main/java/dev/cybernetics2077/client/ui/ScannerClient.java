@@ -135,7 +135,11 @@ public final class ScannerClient {
   }
 
   public static boolean available() {
-    return net() || installed || contract.getInt("stage") == 1;
+    if (net()) {
+      var p = Minecraft.getInstance().player;
+      return p != null && !dev.cybernetics2077.client.net.NetClient.locked(p);
+    }
+    return installed || contract.getInt("stage") == 1;
   }
 
   public static boolean active() {
@@ -537,30 +541,42 @@ public final class ScannerClient {
     var eye = mc.player.getEyePosition();
     var end = eye.add(mc.player.getLookAngle().scale(28));
     double closest = 29;
-    for (int i = 0; i < 4; i++) {
-      double x = s.getInt("arenaX") + dev.cybernetics2077.net.NetEncounter.NODE_X[i] + .5,
-          z = dev.cybernetics2077.net.NetEncounter.NODE_Z[i] + .5;
+    for (int i = 0; i < dev.cybernetics2077.net.NetArena.count(s.getInt("kind")); i++) {
+      double x = s.getInt("arenaX") + dev.cybernetics2077.net.NetArena.x(s.getInt("kind"), i) + .5,
+          z = dev.cybernetics2077.net.NetArena.z(s.getInt("kind"), i) + .5;
       var hit =
-          new net.minecraft.world.phys.AABB(x - 1.15, 97, z - 1.15, x + 1.15, 100.5, z + 1.15)
+          new net.minecraft.world.phys.AABB(
+                  x - 1.15,
+                  dev.cybernetics2077.net.NetArena.floor(
+                          s.getInt("kind"), (int) (x - s.getInt("arenaX")), (int) z)
+                      + 1,
+                  z - 1.15,
+                  x + 1.15,
+                  dev.cybernetics2077.net.NetArena.floor(
+                          s.getInt("kind"), (int) (x - s.getInt("arenaX")), (int) z)
+                      + 4.5,
+                  z + 1.15)
               .clip(eye, end);
       if (hit.isPresent()
           && eye.distanceTo(hit.get()) < closest
           && dev.cybernetics2077.net.NetEncounter.visible(
-              mc.level, eye, new net.minecraft.world.phys.Vec3(x, 98, z), mc.player)) {
+              mc.level,
+              eye,
+              dev.cybernetics2077.net.NetArena.node(s.getInt("kind"), i, s.getInt("arenaX")),
+              mc.player)) {
         closest = eye.distanceTo(hit.get());
         focus = -100 - i;
       }
     }
     if (focus <= -100) {
       int node = -100 - focus;
-      target.putString("name", "PROCESS " + dev.cybernetics2077.net.NetEncounter.letter(node));
+      target.putString("name", dev.cybernetics2077.net.NetEncounter.name(s.getInt("kind"), node));
       target.putString(
           "role",
-          s.getInt("kind") == 1
-              ? (node == 0 ? "INTAKE" : node == 3 ? "SIGNED LEDGER" : "TRANSFER ENDPOINT")
-              : s.getInt("kind") == 2
-                  ? (node == s.getInt("predictionNode") ? "ACTIVE PREDICTION" : "DORMANT PROCESS")
-                  : "ARCHIVE RECORD");
+          new String[] {"MEMORY RECONSTRUCTION", "SIGNED CONTRACT DATA", "SURVEILLANCE PROCESS"}
+              [s.getInt("kind")]);
+      if (s.getInt("kind") == 1 && node >= 1 && node <= 3)
+        target.putString("role", "SEALED CONTRACT // READ WITHIN 10 BLOCKS");
       target.putString("verified", s.getInt("inspected") == node ? s.getString("verified") : "");
       return;
     }
@@ -673,12 +689,10 @@ public final class ScannerClient {
     if (active() && focus <= -100) groups.computeIfAbsent(-100 - focus, i -> new ArrayList<>());
     for (var entry : groups.entrySet()) {
       int i = entry.getKey();
-      if (i < 0 || i > 3) continue;
+      if (i < 0 || i >= dev.cybernetics2077.net.NetArena.count(s.getInt("kind"))) continue;
       var at =
-          new net.minecraft.world.phys.Vec3(
-                  s.getInt("arenaX") + dev.cybernetics2077.net.NetEncounter.NODE_X[i] + .5,
-                  101,
-                  dev.cybernetics2077.net.NetEncounter.NODE_Z[i] + .5)
+          dev.cybernetics2077.net.NetArena.node(s.getInt("kind"), i, s.getInt("arenaX"))
+              .add(0, 3, 0)
               .subtract(worldCamera);
       var clip =
           new org.joml.Vector4f((float) at.x, (float) at.y, (float) at.z, 1)
@@ -693,7 +707,7 @@ public final class ScannerClient {
       g.pose().translate((clip.x + 1) * w / 2, labelY, 0);
       g.pose().scale(scale, scale, 1);
       var c = new CyberCanvas(g, 1);
-      String name = "PROCESS " + dev.cybernetics2077.net.NetEncounter.letter(i);
+      String name = dev.cybernetics2077.net.NetEncounter.name(s.getInt("kind"), i);
       c.glowText(name, -c.width(name, 22, true) / 2, -35, 22, CYAN);
       var queue = entry.getValue();
       double now = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false);

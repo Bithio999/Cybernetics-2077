@@ -16,7 +16,8 @@ import org.joml.Matrix4f;
 /** Four static GPU batches; surface detail is continuous shader work, never particle entities. */
 @EventBusSubscriber(modid = Cybernetics2077.ID, value = Dist.CLIENT)
 public final class NetScene {
-  private static VertexBuffer wall, floor, architecture;
+  private static VertexBuffer wall, floor, architecture, stageFloor, stageFrame;
+  private static int stageKind = -1, stageVertices;
   public static int lastVertices;
 
   private static VertexBuffer upload(boolean membrane) {
@@ -63,6 +64,11 @@ public final class NetScene {
     if (wall != null) wall.close();
     if (floor != null) floor.close();
     if (architecture != null) architecture.close();
+    if (stageFloor != null) stageFloor.close();
+    if (stageFrame != null) stageFrame.close();
+    stageFloor = stageFrame = null;
+    stageKind = -1;
+    stageVertices = 0;
     wall = floor = architecture = null;
     lastVertices = 0;
   }
@@ -119,11 +125,74 @@ public final class NetScene {
       float origin = state.getInt("arenaX");
       var shifted = new Matrix4f(view).translate(origin, 0, 0);
       var local = eye.subtract(origin, 0, 0);
-      draw(floor, NetMaterial.GRID, shifted, e.getProjectionMatrix(), 4, time, 0, local);
-      draw(architecture, NetMaterial.GRID, shifted, e.getProjectionMatrix(), 3, time, 0, local);
+      int kind = state.getInt("kind");
+      if (stageKind != kind) {
+        if (stageFloor != null) stageFloor.close();
+        if (stageFrame != null) stageFrame.close();
+        lastVertices -= stageVertices;
+        int before = lastVertices;
+        stageFloor = buildStage(kind, false);
+        stageFrame = buildStage(kind, true);
+        stageVertices = lastVertices - before;
+        stageKind = kind;
+      }
+      draw(stageFloor, NetMaterial.GRID, shifted, e.getProjectionMatrix(), 4, time, 0, local);
+      draw(stageFrame, NetMaterial.GRID, shifted, e.getProjectionMatrix(), 3, time, 0, local);
+      // On arrival the same membrane is still in front of the touching hand, facing back.
+      var boundary = new Matrix4f(shifted).translate(0, 0, 80);
+      var boundaryEye = local.subtract(0, 0, 80);
+      draw(
+          wall, NetMaterial.WALL, boundary, e.getProjectionMatrix(), 0, time, contact, boundaryEye);
+      draw(
+          wall, NetMaterial.GLOW, boundary, e.getProjectionMatrix(), 1, time, contact, boundaryEye);
+
       processes(e);
     }
     RenderSystem.setShaderColor(1, 1, 1, 1);
+  }
+
+  private static VertexBuffer buildStage(int kind, boolean frame) {
+    try (var memory = new ByteBufferBuilder(2 * 1024 * 1024)) {
+      var b =
+          new BufferBuilder(
+              memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+      int color = dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(kind).color;
+      for (int x = -28; x <= 28; x++)
+        for (int z = 204; z <= 277; z++) {
+          if (!NetArena.contains(kind, x, z)) continue;
+          float y = NetArena.floor(kind, x, z) + 1.025f;
+          if (!frame) {
+            vertex(b, x, y, z, x, z);
+            vertex(b, x, y, z + 1, x, z + 1);
+            vertex(b, x + 1, y, z + 1, x + 1, z + 1);
+            vertex(b, x + 1, y, z, x + 1, z);
+          } else {
+            if (!NetArena.contains(kind, x - 1, z)) stroke(b, x, y, z, x, y, z + 1, .035f, color);
+            if (!NetArena.contains(kind, x + 1, z))
+              stroke(b, x + 1, y, z, x + 1, y, z + 1, .035f, color);
+            if (!NetArena.contains(kind, x, z - 1)) stroke(b, x, y, z, x + 1, y, z, .035f, color);
+            if (!NetArena.contains(kind, x, z + 1))
+              stroke(b, x, y, z + 1, x + 1, y, z + 1, .035f, color);
+            if (NetArena.cover(kind, x, z)) {
+              if (!NetArena.cover(kind, x, z - 1))
+                stroke(b, x, 103.04f, z, x + 1, 103.04f, z, .045f, color);
+              if (!NetArena.cover(kind, x, z + 1))
+                stroke(b, x, 103.04f, z + 1, x + 1, 103.04f, z + 1, .045f, color);
+              if (!NetArena.cover(kind, x - 1, z))
+                stroke(b, x, 103.04f, z, x, 103.04f, z + 1, .045f, color);
+              if (!NetArena.cover(kind, x + 1, z))
+                stroke(b, x + 1, 103.04f, z, x + 1, 103.04f, z + 1, .045f, color);
+            }
+          }
+        }
+      var gpu = new VertexBuffer(VertexBuffer.Usage.STATIC);
+      gpu.bind();
+      var mesh = b.buildOrThrow();
+      lastVertices += mesh.drawState().vertexCount();
+      gpu.upload(mesh);
+      VertexBuffer.unbind();
+      return gpu;
+    }
   }
 
   private static VertexBuffer buildArchitecture() {
@@ -212,116 +281,139 @@ public final class NetScene {
     int origin = state.getInt("arenaX"), kind = state.getInt("kind");
     int color = dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(kind).color;
     int[] order = state.getIntArray("order");
-    int demo =
-        state.getLong("demoUntil") > now && order.length == 4
-            ? order[Math.clamp((int) ((now - (state.getLong("demoUntil") - 80)) / 20), 0, 3)]
-            : -1;
-    for (int i = 0; i < 4; i++) {
-      float x = origin + NetEncounter.NODE_X[i] + .5f, z = NetEncounter.NODE_Z[i] + .5f, y = 98.1f;
-      boolean anchored = state.getLong("anchorUntil") > now && state.getInt("anchorNode") == i,
-          exposed =
-              kind == 2
-                  && state.getLong("exposedUntil") > now
-                  && state.getInt("predictionNode") == i;
-      int tint = (color & 0xffffff) | 0xb0000000;
-      if (i == demo || anchored || exposed) tint = 0xffdcfaff;
-      for (int k = 0; k < 4; k++) {
-        double a = Math.PI / 2 * k + Math.PI / 4, b = a + Math.PI / 2;
-        float r = .78f;
-        line(
-            out,
-            m,
-            x + (float) Math.cos(a) * r,
-            y,
-            z + (float) Math.sin(a) * r,
-            x + (float) Math.cos(b) * r,
-            y,
-            z + (float) Math.sin(b) * r,
-            .025f,
-            tint);
-        line(
-            out,
-            m,
-            x + (float) Math.cos(a) * r,
-            y,
-            z + (float) Math.sin(a) * r,
-            x,
-            y + 1.2f,
-            z,
-            .018f,
-            tint);
-        line(
-            out,
-            m,
-            x + (float) Math.cos(a) * r,
-            y,
-            z + (float) Math.sin(a) * r,
-            x,
-            y - .7f,
-            z,
-            .018f,
-            tint);
+    int demo = -1;
+    long since = now - state.getLong("demoStart");
+    if (kind == 0
+        && since >= 0
+        && now < state.getLong("demoUntil")
+        && since % 24 < 16
+        && since / 24 < order.length) demo = order[(int) (since / 24)];
+    for (int i = 0; i < NetArena.count(kind); i++) {
+      var v = NetArena.node(kind, i, origin);
+      float x = (float) v.x, z = (float) v.z, y = (float) v.y;
+      boolean anchor = state.getInt("anchorNode") == i && state.getLong("anchorUntil") > now;
+      int tint = anchor || demo == i ? 0xffdfffff : (color & 0xffffff) | 0xd0000000;
+      if (kind == 0) {
+        // Fragmented archive pages, not the transaction cards or surveillance lenses.
+        for (int leaf = 0; leaf < 3; leaf++) {
+          float yy = y + leaf * .25f;
+          line(out, m, x - .8f, yy, z, x, yy + .2f, z + .3f, .045f, tint);
+          line(out, m, x, yy + .2f, z + .3f, x + .8f, yy, z, .045f, tint);
+        }
+        ring(out, m, x, y - .85f, z, 1.25f, .045f, tint);
+        if (i == demo) {
+          line(out, m, x, y, z, x, y + 6, z, .10f, tint);
+          ring(out, m, x, y, z, 1.7f, .08f, tint);
+        }
+      } else if (kind == 1) {
+        float width = i == 4 ? 1.3f : .85f;
+        line(out, m, x - width, y - .6f, z, x + width, y - .6f, z, .05f, tint);
+        line(out, m, x - width, y + 1.4f, z, x + width, y + 1.4f, z, .05f, tint);
+        line(out, m, x - width, y - .6f, z, x - width, y + 1.4f, z, .05f, tint);
+        line(out, m, x + width, y - .6f, z, x + width, y + 1.4f, z, .05f, tint);
+        for (int row = 0; row < 3; row++)
+          line(
+              out,
+              m,
+              x - width * .65f,
+              y + row * .3f,
+              z,
+              x + width * .65f,
+              y + row * .3f,
+              z,
+              .025f,
+              tint);
+      } else if (i == 3) {
+        ring(out, m, x, y, z, 1.5f, .07f, state.getInt("disabled") == 7 ? 0xff87ffe3 : 0xff8b2c43);
+        for (int r = 0; r < 3; r++) ring(out, m, x, y + r * .4f, z, 1.2f - r * .25f, .045f, tint);
+      } else {
+        boolean disabled = (state.getInt("disabled") & 1 << i) != 0;
+        if (disabled) tint = 0xff34474a;
+        ring(out, m, x, y, z, .85f, .07f, tint);
+        double heading =
+            anchor
+                ? state.getDouble("frozenHeading")
+                : NetArena.heading(i, now + e.getPartialTick().getGameTimeDeltaPartialTick(false));
+        float dx = (float) Math.sin(heading), dz = (float) Math.cos(heading);
+        line(out, m, x, y, z, x + dx * 1.3f, y, z + dz * 1.3f, .12f, tint);
+        if (!disabled) {
+          // The cone matches the server's angle/range and is clipped by solid cover.
+          Vec3 previous = null;
+          for (int ray = 0; ray < 24; ray++) {
+            double angle = heading + Math.toRadians(-32 + 64.0 * ray / 23);
+            var from = v.add(0, .6, 0);
+            var end = from.add(Math.sin(angle) * 32, 0, Math.cos(angle) * 32);
+            var hit =
+                mc.level.clip(
+                    new net.minecraft.world.level.ClipContext(
+                        from,
+                        end,
+                        net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                        net.minecraft.world.level.ClipContext.Fluid.NONE,
+                        mc.player));
+            var at = hit.getLocation();
+            if (previous != null) {
+              int fill = anchor ? 0x1868e7ef : 0x18f34662;
+              out.addVertex(m, x, 97.035f, z).setColor(fill);
+              out.addVertex(m, (float) previous.x, 97.035f, (float) previous.z).setColor(fill);
+              out.addVertex(m, (float) at.x, 97.035f, (float) at.z).setColor(fill);
+              out.addVertex(m, x, 97.035f, z).setColor(fill);
+            }
+            previous = at;
+
+            line(
+                out,
+                m,
+                x,
+                97.05f,
+                z,
+                (float) at.x,
+                97.05f,
+                (float) at.z,
+                ray == 0 || ray == 23 ? .045f : .012f,
+                anchor ? 0x6568e7ef : 0x65f34662);
+          }
+        }
       }
-      ring(out, m, x, 97.04f, z, 1.3f, .025f, (color & 0xffffff) | 0x70000000);
-      if (anchored)
-        for (int k = 0; k < 3; k++) ring(out, m, x, y - .4f + k * .4f, z, 1.05f, .035f, 0xc098f5eb);
-      if (i == demo)
-        ring(out, m, x, y + .3f, z, 1.6f + (float) Math.sin(t * 3) * .1f, .04f, 0xb0d8ffff);
+      if (anchor)
+        for (int r = 0; r < 3; r++) ring(out, m, x, y - .5f + r * .5f, z, 1.2f, .04f, 0xff8ef3ed);
     }
-    if (kind == 0 && order.length == 4) {
+    if (kind == 0 && order.length > 1) {
       int count =
           state.getLong("demoUntil") > now
-              ? Math.clamp((int) ((now - (state.getLong("demoUntil") - 80)) / 20) + 1, 0, 4)
+              ? Math.clamp((int) (since / 24) + 1, 0, order.length)
               : state.getInt("route");
-      for (int i = 1; i < count; i++) route(out, m, origin, order[i - 1], order[i], t, color);
+      for (int i = 1; i < count; i++) route(out, m, origin, kind, order[i - 1], order[i], t, color);
     }
-    if (kind == 1 && state.getInt("sourceNode") == 0) {
-      for (int i = 1; i <= 2; i++)
-        route(out, m, origin, 0, i, t, state.getLong("badFlowUntil") > now ? 0xffec4b6e : color);
-    }
-    if (kind == 2) {
-      boolean warning = state.getLong("impactAt") > now, flash = state.getLong("flashUntil") > now;
-      if (warning || flash) {
-        float x = (float) state.getDouble("aimX"), z = (float) state.getDouble("aimZ"), y = 97.045f;
-        int tint = warning ? 0xfff6cf80 : 0xffffffff;
-        if (state.getInt("pattern") == 1) {
-          rect(out, m, x - 1.8f, y, z - 22, x + 1.8f, z + 22, 0x38ffb65a);
-          rect(out, m, x - 22, y, z - 1.8f, x + 22, z + 1.8f, 0x38ffb65a);
-          for (float edge : new float[] {-1.8f, 1.8f}) {
-            rect(out, m, x + edge - .075f, y, z - 22, x + edge + .075f, z + 22, tint);
-            rect(out, m, x - 22, y, z + edge - .075f, x + 22, z + edge + .075f, tint);
-          }
-        } else {
-          ring(out, m, x, y, z, 5, .08f, tint);
-          ring(out, m, x, y, z, 4.75f, .025f, 0x70f6cf80);
-        }
-        // A bounded wire avatar marks the prediction, anchored in world coordinates.
-        for (float side : new float[] {-.3f, .3f}) {
-          line(out, m, x + side, 97.1f, z, x + side, 98.5f, z, .018f, 0x805ce7e6);
-          line(out, m, x + side, 98.45f, z, x - side, 98.45f, z, .018f, 0x805ce7e6);
-        }
-        ring(out, m, x, 98.7f, z, .22f, .02f, 0x805ce7e6);
-      }
-    }
+    if (kind == 1 && state.getInt("sourceNode") == 0)
+      for (int i = 1; i <= 3; i++)
+        route(
+            out,
+            m,
+            origin,
+            kind,
+            0,
+            i,
+            t,
+            state.getLong("badFlowUntil") > now ? 0xffec4b6e : color);
     buffers.endBatch(NetPolyMaterial.GLOW);
   }
 
   private static void route(
-      VertexConsumer b, Matrix4f m, int origin, int from, int to, float t, int color) {
-    float x = origin + NetEncounter.NODE_X[from] + .5f,
-        z = NetEncounter.NODE_Z[from] + .5f,
-        a = origin + NetEncounter.NODE_X[to] + .5f,
-        c = NetEncounter.NODE_Z[to] + .5f;
+      VertexConsumer b, Matrix4f m, int origin, int kind, int from, int to, float t, int color) {
+    var start = NetArena.node(kind, from, origin);
+    var end = NetArena.node(kind, to, origin);
+    float x = (float) start.x, z = (float) start.z, a = (float) end.x, c = (float) end.z;
     for (int k = 0; k < 24; k++) {
       float p = k / 24f, q = (k + 1) / 24f;
       line(
           b,
           m,
           x + (a - x) * p,
-          98.2f + (float) Math.sin(Math.PI * p) * 1.4f,
+          (float) (start.y + (end.y - start.y) * p) + .2f + (float) Math.sin(Math.PI * p) * 1.4f,
           z + (c - z) * p,
           x + (a - x) * q,
-          98.2f + (float) Math.sin(Math.PI * q) * 1.4f,
+          (float) (start.y + (end.y - start.y) * q) + .2f + (float) Math.sin(Math.PI * q) * 1.4f,
           z + (c - z) * q,
           .018f,
           (color & 0xffffff) | 0x70000000);
@@ -329,7 +421,7 @@ public final class NetScene {
     float p = (t * .5f) % 1;
     float px = x + (a - x) * p,
         pz = z + (c - z) * p,
-        y = 98.2f + (float) Math.sin(Math.PI * p) * 1.4f;
+        y = (float) (start.y + (end.y - start.y) * p) + .2f + (float) Math.sin(Math.PI * p) * 1.4f;
     line(b, m, px - .12f, y, pz, px + .12f, y, pz, .07f, 0xffe2ffff);
   }
 
@@ -386,6 +478,16 @@ public final class NetScene {
     b.addVertex(m, a, y, z).setColor(color);
     b.addVertex(m, a, y, c).setColor(color);
     b.addVertex(m, x, y, c).setColor(color);
+  }
+
+  @SubscribeEvent
+  public static void privateFog(ViewportEvent.RenderFog e) {
+    if (NetClient.inside() && NetClient.state.getBoolean("arena")) {
+      e.setNearPlaneDistance(48);
+      e.setFarPlaneDistance(90);
+      e.setFogShape(com.mojang.blaze3d.shaders.FogShape.SPHERE);
+      e.setCanceled(true);
+    }
   }
 
   @SubscribeEvent

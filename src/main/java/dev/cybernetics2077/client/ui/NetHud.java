@@ -9,7 +9,8 @@ import net.minecraft.nbt.CompoundTag;
 /** Quiet exploration HUD. The held scanner owns process data, RAM and quickhack controls. */
 public final class NetHud {
   private static String lastSpeech = "";
-  private static long spokenAt;
+  private static long spokenAt, informedAt;
+  private static String lastInfo = "";
 
   public static void render(GuiGraphics g, CompoundTag s) {
     var mc = Minecraft.getInstance();
@@ -37,7 +38,7 @@ public final class NetHud {
               ? (s.getBoolean("done")
                   ? "ARCHITECTURE SECURED"
                   : new String[] {
-                        "RESTORE THE ARCHIVE", "VERIFY THE TRANSFERS", "SEVER THE PREDICTIONS"
+                        "RESTORE THE ARCHIVE", "VERIFY THE CONTRACTS", "INFILTRATE THE NETWORK"
                       }
                       [Math.clamp(s.getInt("kind"), 0, 2)])
               : "THE BLACKWALL";
@@ -57,6 +58,44 @@ public final class NetHud {
           40,
           10,
           0xffa6bfc1);
+      if (arena && !s.getBoolean("done")) {
+        int kind = s.getInt("kind");
+        String guide =
+            kind == 0
+                ? (now < s.getLong("demoUntil")
+                    ? "WATCH THE REPLAY · " + s.getInt("sequenceLength") + " MEMORIES"
+                    : s.getLong("anchorUntil") > now
+                        ? "LINK THE REPLAY ORDER · "
+                            + s.getInt("route")
+                            + " / "
+                            + s.getInt("sequenceLength")
+                        : "INSPECT THE FIRST MEMORY → ANCHOR ITS SOURCE")
+                : kind == 1
+                    ? (s.getLong("anchorUntil") > now
+                        ? (s.getInt("sourceNode") == 0
+                            ? "LINK A VERIFIED CONTRACT"
+                            : "TERMS FROZEN → LINK INTAKE")
+                        : "INSPECT LEDGER + OFFERS · COMPARE RECIPIENT, SEAL AND FEE")
+                    : s.getInt("disabled") == 7
+                        ? "REACH THE ARCHITECTURE CACHE → LINK TO EXTRACT"
+                        : "INSPECT → ANCHOR SWEEP → FLANK → SEVER WITHIN 7 BLOCKS";
+        float tw = c.width(guide, 11, false);
+        c.body(guide, (w - tw) / 2, h - 105, 11, yellow);
+        if (kind == 2) {
+          c.rect(w - 254, 63, 180, 3, 0x503f2937);
+          c.rect(w - 254, 63, s.getInt("alarm") * 1.8f, 3, red);
+          c.text("TRACE " + s.getInt("alarm") + "% · COVER BREAKS SIGHT", w - 254, 72, 9, cyan);
+        }
+        String info = s.getString("info");
+        if (!info.equals(lastInfo)) {
+          lastInfo = info;
+          informedAt = now;
+        }
+        if (now - informedAt < 140) {
+          String line = c.fit(info, w * .78f, 10, false);
+          c.body(line, (w - c.width(line, 10, false)) / 2, h - 88, 10, 0xffb6d5d5);
+        }
+      }
       String speech = s.getString("speech");
       if (!speech.equals(lastSpeech)) {
         lastSpeech = speech;

@@ -128,6 +128,21 @@ public final class NetRuntime {
     t.putIntArray("order", s.getIntArray("order"));
     t.putDouble("aimX", s.getDouble("aimX"));
     t.putDouble("aimZ", s.getDouble("aimZ"));
+    for (String key :
+        new String[] {
+          "layoutVersion",
+          "inspectedMask",
+          "requiredSeal",
+          "budget",
+          "alarm",
+          "disabled",
+          "sequenceLength",
+          "memoryRound",
+          "instructionStep"
+        }) t.putInt(key, s.getInt(key));
+    for (String key : new String[] {"demoStart", "anchorUntil", "anchorReady", "offerExpiry"})
+      t.putLong(key, s.getLong(key));
+    t.putDouble("frozenHeading", s.getDouble("frozenHeading"));
     t.putFloat("integrity", s.contains("integrity") ? s.getFloat("integrity") : 100);
     t.putLong("time", p.level().getGameTime());
     t.putInt("cred", cred(p));
@@ -138,14 +153,14 @@ public final class NetRuntime {
     return t;
   }
 
-  private static int arena(ServerPlayer p) {
+  private static int arena(ServerPlayer p, int kind) {
     var used = new HashSet<Integer>();
     for (var l : p.server.getAllLevels())
       for (var other : l.players())
         if (other != p && active(other)) used.add(data(other).getInt("arenaX"));
     for (int i = 1; i <= 256; i++) {
       int x = 512 + i * 192;
-      if (!used.contains(x)) return x;
+      if (NetArena.kind(x) == kind && !used.contains(x)) return x;
     }
     return 0;
   }
@@ -166,7 +181,15 @@ public final class NetRuntime {
       return false;
     }
     var netLevel = p.server.getLevel(NetContent.NET);
-    int arenaX = arena(p);
+    int selection = data(p).getInt("selectedSignal") - 1,
+        known = data(p).getInt("discoveredSignals");
+    if (selection < 0 || selection > 2 || (known & (1 << selection)) == 0) {
+      var choices = new ArrayList<Integer>();
+      for (int i = 0; i < 3; i++) if ((known & (1 << i)) == 0) choices.add(i);
+      if (choices.isEmpty()) choices.addAll(List.of(0, 1, 2));
+      selection = choices.get(p.getRandom().nextInt(choices.size()));
+    }
+    int arenaX = arena(p, selection);
     if (netLevel == null || arenaX == 0) return false;
     terminal = NetrunningChair.root(p.level(), terminal);
     var s = data(p);
@@ -195,13 +218,6 @@ public final class NetRuntime {
     s.putString("verified", "");
     s.putString(
         "info", "The chair supplies the interface. Use the ingress terminal to authenticate.");
-    int selection = s.getInt("selectedSignal") - 1, known = s.getInt("discoveredSignals");
-    if (selection < 0 || selection > 2 || (known & (1 << selection)) == 0) {
-      var choices = new ArrayList<Integer>();
-      for (int i = 0; i < 3; i++) if ((known & (1 << i)) == 0) choices.add(i);
-      if (choices.isEmpty()) choices.addAll(List.of(0, 1, 2));
-      selection = choices.get(p.getRandom().nextInt(choices.size()));
-    }
     s.putInt("kind", selection);
     var body = NetContent.BODY.get().create(p.serverLevel());
     body.owner(p.getUUID());
@@ -389,7 +405,7 @@ public final class NetRuntime {
     if (!active(p) || !inNet(p) || p.distanceToSqr(Vec3.atCenterOf(pos)) > 36) return;
     var s = data(p);
     if (NetEncounter.inside(p)) {
-      if (pos.getX() == s.getInt("arenaX") && pos.getZ() == 268) finish(p, "NEURAL LINK CLOSED");
+      if (pos.getX() == s.getInt("arenaX") && pos.getZ() == 275) finish(p, "NEURAL LINK CLOSED");
       return;
     }
     if (pos.getX() == 0 && pos.getZ() == 116) {
@@ -471,7 +487,7 @@ public final class NetRuntime {
         || Math.abs(p.getZ() - 128) > 3
         || Math.abs(p.getY() - 97) > 2) return false;
     s.putLong("crossStart", n);
-    s.putLong("crossEnd", n + 80);
+    s.putLong("crossEnd", n + NetRules.CROSS_TICKS);
     s.putDouble("crossX", Math.clamp(p.getX(), -3.5, 3.5));
     p.stopUsingItem();
     p.serverLevel()
@@ -489,9 +505,14 @@ public final class NetRuntime {
     int x = s.getInt("arenaX");
     p.serverLevel().getChunk(x >> 4, 13);
     p.serverLevel().getChunk(x >> 4, 15);
-    p.teleportTo(p.serverLevel(), x + .5, 97, 212.5, Set.of(), 0, 0);
+    p.teleportTo(p.serverLevel(), x + s.getDouble("crossX"), 97, 210.1, Set.of(), 180, 0);
     p.setDeltaMovement(Vec3.ZERO);
     p.fallDistance = 0;
+    p.playNotifySound(
+        net.minecraft.sounds.SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
+        SoundSource.AMBIENT,
+        .65f,
+        .65f);
     s.putLong("rescueReady", p.level().getGameTime() + 40);
     var ai = NetContent.ROGUE.get().create(p.serverLevel());
     ai.owner(p.getUUID());
@@ -500,7 +521,6 @@ public final class NetRuntime {
     ai.setInvulnerable(true);
     p.serverLevel().addFreshEntity(ai);
     s.putUUID("rogue", ai.getUUID());
-    NetEncounter.start(p);
     NetNetwork.send(p);
   }
 
@@ -546,6 +566,12 @@ public final class NetRuntime {
     }
     if (NetEncounter.inside(p)) {
       int x = s.getInt("arenaX");
+      if (s.getLong("crossEnd") > n) {
+        p.teleportTo(p.serverLevel(), x + s.getDouble("crossX"), 97, 210.1, Set.of(), 180, 0);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.fallDistance = 0;
+      }
+
       if (p.getY() < 80 || Math.abs(p.getX() - x) > 58 || p.getZ() < 196 || p.getZ() > 284) {
         p.teleportTo(p.serverLevel(), x + .5, 97, 212.5, Set.of(), 0, 0);
         p.setDeltaMovement(Vec3.ZERO);
@@ -556,8 +582,11 @@ public final class NetRuntime {
         }
       }
       if (active(p)) {
-        NetDeck.tick(p);
-        NetEncounter.tick(p);
+        if (!breaching(p)) {
+          NetEncounter.start(p);
+          NetDeck.tick(p);
+          NetEncounter.tick(p);
+        }
       }
     } else {
       if (p.getY() < 80 || Math.abs(p.getX()) > 150 || p.getZ() < -65 || p.getZ() > 315) {
@@ -565,19 +594,11 @@ public final class NetRuntime {
         damage(p, 10);
       }
       if (s.getLong("crossEnd") > n) {
-        float q = (n - s.getLong("crossStart")) / 80f;
-        if (q >= .76f) beginArena(p);
+        if (n - s.getLong("crossStart") >= NetRules.CROSS_TRANSFER) beginArena(p);
         else {
-          float a = Math.clamp((q - .48f) / .52f, 0, 1);
-          a = a * a * (3 - 2 * a);
-          p.teleportTo(
-              p.serverLevel(),
-              s.getDouble("crossX"),
-              97,
-              125.9 + 5.2 * a,
-              Set.of(),
-              p.getYRot(),
-              p.getXRot());
+          // Hold contact. Transfer is a single relocation under the interference flash.
+          p.teleportTo(p.serverLevel(), s.getDouble("crossX"), 97, 125.9, Set.of(), 0, 0);
+          p.setDeltaMovement(Vec3.ZERO);
         }
       } else if (Math.abs(p.getZ() - 128) < 1.7 || p.getZ() > 128) {
         p.teleportTo(

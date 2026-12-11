@@ -80,13 +80,16 @@ public final class NetGameTests {
     var s = NetRuntime.data(p);
     s.putBoolean("arena", true);
     s.putInt("kind", kind.ordinal());
+    s.putInt("arenaX", 512 + (30 + kind.ordinal()) * 192);
+    for (int cx = (s.getInt("arenaX") - 32) >> 4; cx <= (s.getInt("arenaX") + 32) >> 4; cx++)
+      for (int cz = 12; cz <= 17; cz++) p.serverLevel().getChunk(cx, cz);
     p.teleportTo(p.serverLevel(), s.getInt("arenaX") + .5, 97, 241, Set.of(), 0, 0);
     NetEncounter.start(p);
   }
 
   static void tool(ServerPlayer p, int tool, int node) {
     var v = NetEncounter.node(p, node);
-    p.setPos(v.x, 97, v.z - 3);
+    p.setPos(v.x, v.y - 1, v.z - 2);
     NetEncounter.interact(p, tool, node);
   }
 
@@ -97,12 +100,16 @@ public final class NetGameTests {
         level != null && level.getChunkSource().getGenerator() instanceof NetChunkGenerator,
         "Dimension absent");
     for (int x : new int[] {704, 896, 1088}) {
-      level.getChunk(x >> 4, 15);
+      level.getChunk(x >> 4, 13);
       h.assertTrue(
-          level.getBlockState(new BlockPos(x, 96, 240)).is(Blocks.BLACK_CONCRETE),
+          level
+              .getBlockState(new BlockPos(x, NetArena.floor(NetArena.kind(x), 0, 210), 210))
+              .is(Blocks.BLACK_CONCRETE),
           "Private floor absent");
       h.assertTrue(
-          NetChunkGenerator.at(x, 97, 268).is(NetContent.TERMINAL.get()), "Private exit absent");
+          NetChunkGenerator.at(x, NetArena.floor(NetArena.kind(x), 0, 275) + 1, 275)
+              .is(NetContent.TERMINAL.get()),
+          "Private exit absent");
       h.assertTrue(NetChunkGenerator.at(x + 60, 96, 240).isAir(), "Arena floor unbounded");
     }
     h.assertTrue(NetChunkGenerator.at(500, 96, 500).isAir(), "Unbounded terrain");
@@ -356,7 +363,7 @@ public final class NetGameTests {
         h.assertTrue(s.getString("verified").contains("SOURCE"), "Inspection missing");
         s.putLong("anchorReady", 0);
         tool(p, 2, order[0]);
-        for (int i = 1; i < 4; i++) tool(p, 1, order[i]);
+        for (int i = 1; i < order.length; i++) tool(p, 1, order[i]);
         h.assertTrue(s.getInt("progress") == round + 1, "Valid route rejected");
       }
       tool(p, 1, 0);
@@ -384,18 +391,17 @@ public final class NetGameTests {
       var s = NetRuntime.data(p);
       for (int round = 0; round < 3; round++) {
         int good = s.getInt("goodNode");
+        tool(p, 1, 0);
+        tool(p, 1, good);
+        h.assertTrue(s.getInt("progress") == round, "Unread terms accepted");
+        tool(p, 0, 4);
         tool(p, 0, good);
-        h.assertTrue(s.getString("verified").contains("YOU"), "Signed beneficiary hidden");
-        if (round > 0) {
-          h.assertTrue(
-              s.getString("speech").contains(NetEncounter.letter(good == 1 ? 2 : 1)),
-              "Deceptive claim absent");
-          tool(p, 1, 0);
-          tool(p, 1, good);
-          h.assertTrue(s.getInt("progress") == round, "Unanchored revision accepted");
-          s.putLong("anchorReady", 0);
-          tool(p, 2, 3);
-        }
+        h.assertTrue(s.getString("verified").contains("YOU"), "Signed recipient hidden");
+        tool(p, 1, 0);
+        tool(p, 1, good);
+        h.assertTrue(s.getInt("progress") == round, "Live unanchored terms accepted");
+        s.putLong("anchorReady", 0);
+        tool(p, 2, 4);
         tool(p, 1, 0);
         tool(p, 1, good);
         h.assertTrue(s.getInt("progress") == round + 1, "Signed transaction rejected");
@@ -413,23 +419,20 @@ public final class NetGameTests {
     encounter(h, p, ForbiddenKind.VORAX);
     try {
       var s = NetRuntime.data(p);
-      for (int round = 0; round < 3; round++) {
-        int node = s.getInt("predictionNode");
+      for (int node = 0; node < 3; node++) {
         tool(p, 1, node);
-        h.assertTrue(s.getInt("progress") == round, "Shielded thread cut");
+        h.assertTrue(s.getInt("progress") == node, "Unprepared watcher severed");
+        tool(p, 0, node);
         s.putLong("anchorReady", 0);
         tool(p, 2, node);
-        s.putLong("attackAt", p.level().getGameTime());
-        NetEncounter.tick(p);
-        h.assertTrue(s.getBoolean("pinnedAttack"), "Anchor failed to freeze prediction");
-        p.setPos(p.getX() + 7, 97, p.getZ() + 7);
-        s.putLong("impactAt", p.level().getGameTime());
-        NetEncounter.tick(p);
-        h.assertTrue(
-            s.getLong("exposedUntil") > p.level().getGameTime(), "Evasion did not expose thread");
-        tool(p, 1, node);
-        h.assertTrue(s.getInt("progress") == round + 1, "Exposed thread not cut");
+        var v = NetEncounter.node(p, node);
+        double heading = NetEncounter.heading(p, node);
+        p.setPos(v.x - Math.sin(heading) * 4, 97, v.z - Math.cos(heading) * 4);
+        NetEncounter.interact(p, 1, node);
+        h.assertTrue(s.getInt("progress") == node + 1, "Anchored blind-side sever failed");
       }
+      h.assertTrue(!s.getBoolean("done"), "Reward released before extraction");
+      tool(p, 1, 3);
       h.assertTrue(
           s.getFloat("integrity") == 100 && s.getInt("pendingComponents") == 4,
           "Evasion caused damage/wrong reward");
@@ -449,10 +452,15 @@ public final class NetGameTests {
       p.setPos(s.getInt("arenaX"), 97, 200);
       NetEncounter.interact(p, 0, 3);
       h.assertTrue(s.getString("verified").isEmpty(), "Remote tool accepted");
+      int wrong = s.getInt("goodNode") % 3 + 1;
+      tool(p, 0, 4);
+      tool(p, 0, wrong);
+      s.putLong("anchorReady", 0);
+      tool(p, 2, 4);
       tool(p, 1, 0);
-      tool(p, 1, s.getInt("goodNode") == 1 ? 2 : 1);
+      tool(p, 1, wrong);
       h.assertTrue(
-          s.getFloat("integrity") == 85 && s.getInt("progress") == 0,
+          s.getFloat("integrity") == 78 && s.getInt("progress") == 0,
           "Siphon consequences missing");
     } finally {
       cleanup(p);
@@ -550,7 +558,7 @@ public final class NetGameTests {
 
   static void aim(ServerPlayer p, int node) {
     var v = NetEncounter.node(p, node);
-    p.setPos(v.x, 97, v.z - 5);
+    p.setPos(v.x, v.y - 1, v.z - 4);
     p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v);
   }
 
@@ -720,8 +728,68 @@ public final class NetGameTests {
           "Remaining spire has an incomplete shell");
     }
     h.assertTrue(
-        NetChunkGenerator.at(704 - 32, 120, 220).is(Blocks.SEA_LANTERN),
+        NetChunkGenerator.at(704, 96, 240).is(Blocks.BLACK_CONCRETE),
         "Courtyard cleanup altered private arena pillars");
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netContactTransfer")
+  public static void crossingHoldsContactThenTransfersWithHandStillActive(GameTestHelper h) {
+    var p = player(h);
+    linked(h, p);
+    try {
+      var s = NetRuntime.data(p);
+      long n = p.level().getGameTime();
+      s.putLong("window", n + 600);
+      p.setPos(.5, 97, 125.9);
+      h.assertTrue(NetRuntime.startCrossing(p), "Touch rejected");
+      s.putLong("crossStart", n - 30);
+      s.putLong("crossEnd", n + 50);
+      NetRuntime.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));
+      h.assertTrue(
+          Math.abs(p.getZ() - 125.9) < .001 && !s.getBoolean("arena"),
+          "Avatar walked into the membrane");
+      s.putLong("crossStart", n - 49);
+      s.putLong("crossEnd", n + 31);
+      NetRuntime.tick(new net.neoforged.neoforge.event.tick.PlayerTickEvent.Post(p));
+      h.assertTrue(
+          s.getBoolean("arena")
+              && Math.abs(p.getZ() - 210.1) < .001
+              && Math.abs(p.getYRot() - 180) < .01
+              && s.getLong("crossEnd") > n
+              && !s.getBoolean("encounterStarted"),
+          "Transfer lost wall contact or began encounter before releasing hand");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "netSurveillanceCover")
+  public static void realCoverStopsWatchersAndDetectionBuildsOnlyWithinTheirCone(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      var v = NetEncounter.node(p, 1);
+      long n = p.level().getGameTime();
+      s.putInt("disabled", 5);
+      s.putInt("anchorNode", 1);
+      s.putLong("anchorUntil", n + 1000);
+      s.putDouble("frozenHeading", Math.PI);
+      p.setPos(v.x, 97, v.z - 3);
+      NetEncounter.tick(p);
+      h.assertTrue(s.getInt("alarm") == 3, "Visible intruder did not build trace");
+      p.setPos(v.x, 97, v.z - 15);
+      NetEncounter.tick(p);
+      h.assertTrue(s.getInt("alarm") <= 3, "Watcher saw through a physical cover bank");
+      s.putInt("alarm", 0);
+      p.setPos(v.x, 97, v.z + 4);
+      NetEncounter.tick(p);
+      h.assertTrue(s.getInt("alarm") == 0, "Watcher saw behind its cone");
+    } finally {
+      cleanup(p);
+    }
     h.succeed();
   }
 }

@@ -38,17 +38,7 @@ public final class NetChunkGenerator extends FlatLevelSource {
 
   public static BlockState at(int x, int y, int z) {
     int origin = NetRules.arenaOrigin(x);
-    if (origin != 0) {
-      int local = x - origin;
-      if (y >= 94 && y <= 96 && NetRules.platform(x, z))
-        return y == 96
-            ? Blocks.BLACK_CONCRETE.defaultBlockState()
-            : Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-      if (y <= 96) return Blocks.AIR.defaultBlockState();
-      if (y == 97 && local == 0 && z == 268) return NetContent.TERMINAL.get().defaultBlockState();
-      x = local;
-      if (z < 196) return Blocks.AIR.defaultBlockState();
-    }
+    if (origin != 0) return NetArena.at(NetArena.kind(origin), x - origin, y, z);
     if (y < 94 || y > 144) return Blocks.AIR.defaultBlockState();
     if (y <= NetRules.FLOOR && NetRules.platform(x, z)) {
       if (y < 96) return Blocks.POLISHED_DEEPSLATE.defaultBlockState();

@@ -107,7 +107,7 @@ public final class NetClient {
     int w = g.guiWidth(), h = g.guiHeight();
     long t = mc.level.getGameTime();
     float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
-    dev.cybernetics2077.client.ui.NetHud.render(g, state);
+    if (state.getLong("crossEnd") <= t) dev.cybernetics2077.client.ui.NetHud.render(g, state);
     if (state.getLong("breachEnd") > t) {
       float p = Math.clamp((t + partial - state.getLong("breachStart")) / 120f, 0, 1);
       dev.cybernetics2077.client.ui.NetHud.prompt(

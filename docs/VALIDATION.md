@@ -1,5 +1,11 @@
 # Validation
 
+## Contact transfer and distinct encounters (NeoForge 0.39.0)
+
+**147 JVM tests, 286 standalone GameTests and native review with TaCZ/Tweaks pass.** New coverage checks distinct reachable topology, smooth watcher sweeps, real-cover detection, contact before/after relocation and delayed encounter start. Updated encounter regressions enforce longer anchored sequences, signed ledger/offer proofs and freezes, blind-side watcher severing and cache extraction. Recovery, physical-equipment isolation, queue, range and cover checks remain. Native review exercises the actual scanner upload path, all three spaces/completions, all typed rewards, original inventory return, resource reload and a static GPU budget below 150,000 vertices.
+
+[Implementation](development/NET-ENCOUNTERS-0.39.0.md) · [Results](review/results/net-encounters-0.39.0.json) · [Crossing clip and layouts](PREVIEWS.md#contact-transfer-and-distinct-ai-encounters-0390). The silent native clip is five seconds at 20 fps, 854×480. Software OpenGL is not a hardware or network-latency benchmark. Forge remains **0.20.0**, unchanged.
+
 ## Blackwall folds and courtyard (NeoForge 0.38.0)
 
 **145 JVM tests, 284 standalone GameTests, and native review with TaCZ/Tweaks pass.** The new regression checks existing-chunk removal of both foreground pillar footprints, retained spire shells/crowns and unchanged private-arena spires. Actual GLSL transform feedback samples 450 positions over 128 seconds: the crossing corridor has zero ambient displacement, vertices stay finite/bounded, movement occurs on all three axes, and event boundaries remain continuous. Native captures inspect all four faces of both remaining pillars, the open approach, 30 seconds of membrane motion, scanner uploads, crossing, all three encounters, return/fabrication, resource reload and the static mesh budget.

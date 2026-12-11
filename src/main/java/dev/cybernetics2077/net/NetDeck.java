@@ -14,7 +14,7 @@ public final class NetDeck {
       SUMMARY =
           {
             "Read the process's signed data",
-            "Connect a route or sever an exposed thread",
+            "Connect records or sever a frozen watcher",
             "Preserve a process for 8 seconds"
           };
 
@@ -60,7 +60,7 @@ public final class NetDeck {
     q.putInt("kind", tool);
     q.putInt("target", target);
     q.putLong("start", start);
-    q.putLong("finish", start + UPLOAD[tool]);
+    q.putLong("finish", start + upload(p, tool));
     q.putInt("cost", COST[tool]);
     q.putString("icon", ICON[tool]);
     q.putString("texture", "textures/gui/net/" + ICON[tool] + ".png");
@@ -97,6 +97,12 @@ public final class NetDeck {
     NetNetwork.send(p);
   }
 
+  private static int upload(ServerPlayer p, int tool) {
+    return NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.VORAX && tool == 1
+        ? 32
+        : UPLOAD[tool];
+  }
+
   public static CompoundTag snapshot(ServerPlayer p) {
     var s = NetRuntime.data(p);
     var t = new CompoundTag();
@@ -111,10 +117,18 @@ public final class NetDeck {
       q.putBoolean("net", true);
       q.putString("name", NAME[i]);
       q.putInt("cost", COST[i]);
-      q.putInt("uploadTicks", UPLOAD[i]);
+      q.putInt("uploadTicks", upload(p, i));
       q.putString("category", "NET TOOL");
       q.putString("texture", "textures/gui/net/" + ICON[i] + ".png");
-      q.putString("summary", SUMMARY[i]);
+      q.putString(
+          "summary",
+          i == 2
+              ? (NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.PALINODE
+                  ? "Preserve the source for 44 seconds"
+                  : NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.MERCATOR
+                      ? "Freeze ledger terms for 40 seconds"
+                      : "Freeze one watcher sweep for 8 seconds")
+              : SUMMARY[i]);
       q.putLong("readyAt", i == 2 ? s.getLong("anchorReady") : 0);
       if (s.getBoolean("done")) q.putString("blocked", "ARCHITECTURE SECURED");
       programs.add(q);

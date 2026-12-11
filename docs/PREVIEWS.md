@@ -1,5 +1,15 @@
 # Development preview archive
 
+## Contact transfer and distinct AI encounters — 0.39.0
+
+[Native crossing video](media/net-crossing-0.39.0.mp4) · [Before transfer](images/net-0.39.0/crossing-contact.png) · [Arrival with continued contact](images/net-0.39.0/crossing-arrival.png)
+
+The avatar holds still against the membrane, transfers once under interference, and arrives facing the reverse side with its hand still raised. The native capture is silent; the game also plays a transfer cue.
+
+[Archive islands](images/net-0.39.0/palinode-gallery.png) · [Archive scanner](images/net-0.39.0/palinode-scanner.png) · [Contract bays](images/net-0.39.0/mercator-vaults.png) · [Signed ledger](images/net-0.39.0/mercator-ledger.png) · [Surveillance route](images/net-0.39.0/vorax-cover-route.png) · [Watchers and cover](images/net-0.39.0/vorax-surveillance.png)
+
+PALINODE uses stepped memory islands and longer sequences; MERCATOR uses separated contract vaults with signed conditions; VORAX uses sweeping watchers, real cover, blind-side severing and a final cache. [Player guide](wiki/rogue-ai-encounters.md).
+
 ## Blackwall folds and open courtyard — 0.38.0
 
 [30-second native motion preview](media/blackwall-motion-0.38.0.mp4) · [Frontal view](images/net-0.38.0/blackwall-frontal.png) · [Oblique view](images/net-0.38.0/blackwall-oblique.png)

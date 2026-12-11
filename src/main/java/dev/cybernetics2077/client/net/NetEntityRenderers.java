@@ -73,6 +73,16 @@ public final class NetEntityRenderers {
     }
 
     @Override
+    public boolean shouldRender(
+        RogueAI e, net.minecraft.client.renderer.culling.Frustum f, double x, double y, double z) {
+      var p = Minecraft.getInstance().player;
+      return p != null
+          && (!NetClient.state.getBoolean("arena")
+              || Math.abs(e.getX() - NetClient.state.getInt("arenaX")) < 60)
+          && super.shouldRender(e, f, x, y, z);
+    }
+
+    @Override
     protected boolean shouldShowName(RogueAI e) {
       return false;
     }
