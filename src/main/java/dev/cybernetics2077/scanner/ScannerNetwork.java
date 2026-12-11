@@ -56,6 +56,9 @@ public final class ScannerNetwork {
         player
             .getData(Cybernetics2077.CYBERWARE)
             .getStackInSlot(CyberwareCategory.FACE.firstSlot());
+    if (stack.getItem() instanceof dev.cybernetics2077.forbidden.ForbiddenImplant f
+        && f.kind == dev.cybernetics2077.forbidden.ForbiddenKind.VORAX)
+      return dev.cybernetics2077.cyberware.CyberwareTier.FIVE;
     return stack.getItem() instanceof dev.cybernetics2077.cyberware.OpticsItem item
         ? item.tier()
         : stack.getItem() instanceof dev.cybernetics2077.cyberware.AugmentItem item
@@ -72,6 +75,7 @@ public final class ScannerNetwork {
             .getData(Cybernetics2077.CYBERWARE)
             .getStackInSlot(CyberwareCategory.FACE.firstSlot())
             .getItem();
+    if (item instanceof dev.cybernetics2077.forbidden.ForbiddenImplant) return 32;
     return item instanceof dev.cybernetics2077.cyberware.AugmentItem optic
         ? optic.augment().scanRange(tier.level)
         : tier.scanRange();

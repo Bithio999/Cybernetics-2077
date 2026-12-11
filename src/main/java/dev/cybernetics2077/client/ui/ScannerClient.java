@@ -154,6 +154,10 @@ public final class ScannerClient {
         : new ScannerMotion.Frame(0, 0, false);
   }
 
+  public static int focusedEntity() {
+    return focus;
+  }
+
   public static boolean outlined(Entity e) {
     return active() && frame.data() >= .98 && e.getId() == focus
         || dev.cybernetics2077.client.ui.AugmentClient.highlighted(e);
@@ -362,7 +366,15 @@ public final class ScannerClient {
       CyberCanvas c, ScannerMotion.Frame f, CompoundTag equipment, boolean deck) {
     c.dots(693, 97, 3, 5, 0x99ff323e);
     if (!deck) {
-      c.glowText(installed ? "OPTICAL LINK" : "CONTRACT LINK", 719, 108, 23, RED);
+      c.glowText(
+          equipment.getCompound("forbidden").getInt("kind") == 2
+                  && equipment.getCompound("forbidden").getBoolean("installed")
+              ? "VORAX // OPTICAL LINK"
+              : installed ? "OPTICAL LINK" : "CONTRACT LINK",
+          719,
+          108,
+          23,
+          RED);
       return;
     }
     float ram = equipment.getFloat("ram");
@@ -399,7 +411,7 @@ public final class ScannerClient {
     title.dots(181, 297, 3, 5, 0xb3cd3538);
     title.tracked("NEURAL INTERFACE v.01", 195, 293, 12, 0xb3ac3335, .7f);
     title.glowText(
-        deck ? "AVAILABLE QUICKHACKS:" : installed ? "OPTICAL SCANNER" : "CONTRACT SHARD",
+        chip ? "AVAILABLE PROGRAMS:" : installed ? "OPTICAL SCANNER" : "CONTRACT SHARD",
         200,
         315,
         26,
@@ -430,7 +442,7 @@ public final class ScannerClient {
       if (selected) c.rect(x + 5, y + 8, 3, 39, tint);
       String name =
           q.getString("name").toUpperCase(Locale.ROOT)
-              + (q.getBoolean("net") ? "" : " / T" + q.getInt("tier"));
+              + (q.getBoolean("net") || q.getBoolean("forbidden") ? "" : " / T" + q.getInt("tier"));
       c.text(c.fit(name, 255, 20, true), x + 23, y + 8, 20, tint);
       String status =
           !q.getString("blocked").isEmpty()
@@ -441,7 +453,7 @@ public final class ScannerClient {
       c.stroke(Geometry.panel(iconX, y + 5, 44, 47, 4), .75f, tint);
       c.image(texture(q), iconX + 5, y + 11, 34, 34, 0xffffffff);
       c.right("" + q.getInt("cost"), iconX - 18, y + 10, 28, tint);
-      c.text("RAM", iconX - 39, y + 38, 9, tint);
+      c.text(q.getBoolean("forbidden") ? "FREE" : "RAM", iconX - 39, y + 38, 9, tint);
     }
     var q = programs.getCompound(selectedProgram);
     float helpY = 379 + programs.size() * 65 + 14;
@@ -832,6 +844,16 @@ public final class ScannerClient {
           17,
           0xffc9dce3);
     if (effects.size() > 2) c.body("+" + (effects.size() - 2) + " more", 1410, 780, 13, MUTED);
+    var hunt = equipment().getCompound("forbidden");
+    if (has
+        && hunt.getInt("preyId") == focus
+        && hunt.getLong("preyEnd") > Minecraft.getInstance().level.getGameTime())
+      c.body(
+          "PURSUIT +" + hunt.getInt("preyHits") * 10 + "% / OTHERS DEAL +35%",
+          1410,
+          803,
+          13,
+          0xfff16b89);
     c.tracked("CYBERNETICS 2077 // OPTICAL DATA", 1412, 838, 12, 0xff3c7d93, 1.2f);
     c.g.pose().popPose();
   }

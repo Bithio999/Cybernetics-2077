@@ -187,7 +187,7 @@ public final class ForbiddenGameTests {
     var p = equipped(h, ForbiddenKind.MERCATOR);
     p.hurt(p.damageSources().generic(), 20);
     h.assertTrue(
-        Math.abs(p.getHealth() - 90) < .01 && Math.abs(ForbiddenRuntime.debt(p) - 10) < .01,
+        Math.abs(p.getHealth() - 92) < .01 && Math.abs(ForbiddenRuntime.debt(p) - 8) < .01,
         "Incorrect immediate/deferred split");
     p.getData(Cybernetics2077.CYBERWARE)
         .setStackInSlot(ForbiddenKind.MERCATOR.category.firstSlot(), ItemStack.EMPTY);
@@ -204,7 +204,7 @@ public final class ForbiddenGameTests {
             if (tick == 101) {
               try {
                 h.assertTrue(
-                    Math.abs(p.getHealth() - 80) < .02 && ForbiddenRuntime.debt(p) < .0001,
+                    Math.abs(p.getHealth() - 84) < .02 && ForbiddenRuntime.debt(p) < .0001,
                     "Debt erased/double-mitigated: hp="
                         + p.getHealth()
                         + " debt="
@@ -240,34 +240,116 @@ public final class ForbiddenGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "forbiddenPrediction")
-  public static void predictionEvadesOnceThenDoublesOnlyNextMeleeAndCannotResetBySwapping(
-      GameTestHelper h) {
+  static void mark(GameTestHelper h, ServerPlayer p, LivingEntity target) {
+    AugmentRuntime.state(p).scanUntil = p.level().getGameTime() + 12;
+    p.lookAt(
+        net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
+    h.assertTrue(
+        CyberwareRuntime.queue(p, target.getId(), ForbiddenRuntime.PURSUIT),
+        "Visible prey rejected");
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenPursuit")
+  public static void pursuitBuildsOnlySuccessfulDirectHitsAndCapsAtTen(GameTestHelper h) {
     var p = equipped(h, ForbiddenKind.VORAX);
     var mob = target(h, p);
     try {
-      p.hurt(mob.damageSources().mobAttack(mob), 20);
+      mark(h, p, mob);
       h.assertTrue(
-          p.getHealth() == 100 && ForbiddenRuntime.state(p).getBoolean("counter"),
-          "First attack not evaded");
-      long ready = ForbiddenRuntime.state(p).getLong("predictionReady");
-      p.hurt(mob.damageSources().mobAttack(mob), 20);
-      h.assertTrue(p.getHealth() == 80, "Cooldown allowed second dodge");
-      mob.hurt(p.damageSources().playerAttack(p), 10);
-      h.assertTrue(
-          mob.getHealth() == 980 && !ForbiddenRuntime.state(p).getBoolean("counter"),
-          "Counter not doubled/consumed");
+          dev.cybernetics2077.scanner.ScannerNetwork.installed(p)
+              && CyberwareRuntime.snapshot(p).getList("programs", 10).getCompound(0).getInt("cost")
+                  == 0,
+          "Pursuit requires a cyberdeck or RAM");
+      for (int i = 0; i < 12; i++) {
+        float before = mob.getHealth();
+        mob.invulnerableTime = 0;
+        mob.hurt(p.damageSources().playerAttack(p), 10);
+        h.assertTrue(
+            Math.abs(before - mob.getHealth() - (10 + Math.min(i, 10))) < .01,
+            "Stack applied to its own hit or cap failed at " + i);
+      }
+      h.assertTrue(ForbiddenRuntime.state(p).getInt("preyHits") == 10, "Hit cap failed");
+      var other = target(h, p);
+      other.hurt(p.damageSources().playerAttack(p), 10);
+      h.assertTrue(other.getHealth() == 990, "Bonus leaked to another target");
+      other.discard();
+      var dotKey =
+          net.minecraft.resources.ResourceKey.create(
+              net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+              Cybernetics2077.id("contagion"));
+      float beforeDot = mob.getHealth();
       mob.invulnerableTime = 0;
-      mob.hurt(p.damageSources().playerAttack(p), 10);
-      h.assertTrue(mob.getHealth() == 970, "Counter repeated");
-      var inv = p.getData(Cybernetics2077.CYBERWARE);
-      inv.setStackInSlot(ForbiddenKind.VORAX.category.firstSlot(), ItemStack.EMPTY);
-      ForbiddenRuntime.tick(p);
-      inv.setStackInSlot(
-          ForbiddenKind.VORAX.category.firstSlot(),
-          new ItemStack(ForbiddenContent.IMPLANTS.get(ForbiddenKind.VORAX).get()));
+      mob.hurt(
+          new net.minecraft.world.damagesource.DamageSource(
+              p.registryAccess()
+                  .registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                  .getHolderOrThrow(dotKey),
+              p,
+              p),
+          10);
       h.assertTrue(
-          ready == ForbiddenRuntime.state(p).getLong("predictionReady"), "Swap reset dodge timer");
+          Math.abs(beforeDot - mob.getHealth() - 10) < .01, "Pursuit amplified damage over time");
+      long ready = ForbiddenRuntime.state(p).getLong("preyReady");
+      p.getData(Cybernetics2077.CYBERWARE)
+          .setStackInSlot(ForbiddenKind.VORAX.category.firstSlot(), ItemStack.EMPTY);
+      ForbiddenRuntime.tick(p);
+      h.assertTrue(
+          ForbiddenRuntime.prey(p) == null
+              && ready == ForbiddenRuntime.state(p).getLong("preyReady"),
+          "Swap retained hunt/reset cooldown");
+    } finally {
+      clean(p, mob);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenFixation")
+  public static void fixationExemptsPreyButNotOtherDirectAttackers(GameTestHelper h) {
+    var p = equipped(h, ForbiddenKind.VORAX);
+    var mob = target(h, p);
+    var other = target(h, p);
+    try {
+      mark(h, p, mob);
+      p.hurt(mob.damageSources().mobAttack(mob), 10);
+      h.assertTrue(p.getHealth() == 90, "Prey damage was amplified/evaded");
+      p.invulnerableTime = 0;
+      p.hurt(other.damageSources().mobAttack(other), 10);
+      h.assertTrue(Math.abs(p.getHealth() - 76.5) < .01, "Fixation not applied");
+      p.invulnerableTime = 0;
+      p.hurt(p.damageSources().generic(), 10);
+      h.assertTrue(Math.abs(p.getHealth() - 66.5) < .01, "Environmental damage amplified");
+    } finally {
+      clean(p, mob);
+      other.discard();
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenPursuitSecurity")
+  public static void pursuitRejectsNoScannerRemoteDeadAndAlliedTargets(GameTestHelper h) {
+    var p = equipped(h, ForbiddenKind.VORAX);
+    var mob = target(h, p);
+    try {
+      h.assertTrue(!ForbiddenRuntime.designate(p, mob.getId()), "Unheld scanner accepted");
+      AugmentRuntime.state(p).scanUntil = p.level().getGameTime() + 12;
+      mob.setPos(p.position().add(40, 0, 0));
+      p.lookAt(
+          net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mob.getEyePosition());
+      h.assertTrue(!ForbiddenRuntime.designate(p, mob.getId()), "Remote prey accepted");
+      mob.setPos(p.position().add(2, 0, 0));
+      p.lookAt(
+          net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, mob.getEyePosition());
+      var board = h.getLevel().getScoreboard();
+      var team = board.addPlayerTeam("forbiddenAllies");
+      board.addPlayerToTeam(p.getScoreboardName(), team);
+      board.addPlayerToTeam(mob.getScoreboardName(), team);
+      h.assertTrue(!ForbiddenRuntime.designate(p, mob.getId()), "Allied prey accepted");
+      board.removePlayerTeam(team);
+      mob.setHealth(0);
+      h.assertTrue(!ForbiddenRuntime.designate(p, mob.getId()), "Dead prey accepted");
+      h.assertTrue(
+          ForbiddenRuntime.state(p).getLong("preyReady") == 0,
+          "Rejected activation spent cooldown");
     } finally {
       clean(p, mob);
     }
@@ -275,18 +357,117 @@ public final class ForbiddenGameTests {
   }
 
   @GameTest(template = "empty", batch = "forbiddenCooldownRecovery")
-  public static void predictionUsesTheSharedCyberwareCooldownRegistry(GameTestHelper h) {
+  public static void recoveryReducesRechargeButNeverForbiddenLiabilities(GameTestHelper h) {
     var p = equipped(h, ForbiddenKind.VORAX);
     var mob = target(h, p);
     try {
-      p.hurt(mob.damageSources().mobAttack(mob), 10);
+      mark(h, p, mob);
       long now = p.level().getGameTime();
       CyberwareCooldowns.reduce(p, .5);
       h.assertTrue(
-          ForbiddenRuntime.state(p).getLong("predictionReady") == now + 150,
-          "Cooldown recovery skipped Forbidden implant");
+          ForbiddenRuntime.state(p).getLong("preyReady") == now + 300
+              && ForbiddenRuntime.state(p).getLong("preyEnd") == now + 400,
+          "Recovery changed pursuit duration");
+      p.getData(Cybernetics2077.CYBERWARE)
+          .setStackInSlot(ForbiddenKind.VORAX.category.firstSlot(), ItemStack.EMPTY);
+      p.getData(Cybernetics2077.CYBERWARE)
+          .setStackInSlot(
+              ForbiddenKind.PALINODE.category.firstSlot(),
+              new ItemStack(ForbiddenContent.IMPLANTS.get(ForbiddenKind.PALINODE).get()));
+      ForbiddenRuntime.state(p).putBoolean("forbiddenCombat", false);
+      ForbiddenRuntime.combat(p, true);
+      CyberwareCooldowns.reduce(p, .5);
+      h.assertTrue(
+          ForbiddenRuntime.state(p).getLong("palReady") == now + 600
+              && ForbiddenRuntime.state(p).getLong("palBacklash") == now + 240,
+          "Recovery changed backlash");
     } finally {
       clean(p, mob);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenBurst")
+  public static void combatEntryBurstUsesSharedStrongestChronoAndHasDurableBacklash(
+      GameTestHelper h) {
+    var p = equipped(h, ForbiddenKind.PALINODE);
+    try {
+      ForbiddenRuntime.combat(p, true);
+      long now = p.level().getGameTime();
+      h.assertTrue(
+          ExpansionRuntime.temporalStrength(p) == 4 && ExpansionRuntime.personalStrength(p) == 4,
+          "75% field/owner pace wrong");
+      long ready = ForbiddenRuntime.state(p).getLong("palReady");
+      ForbiddenRuntime.combat(p, false);
+      ForbiddenRuntime.combat(p, true);
+      h.assertTrue(
+          ready == ForbiddenRuntime.state(p).getLong("palReady"), "Repeated entry reset cooldown");
+      ForbiddenRuntime.state(p).putLong("palReady", 0);
+      ForbiddenRuntime.combat(p, false);
+      ForbiddenRuntime.combat(p, true);
+      h.assertTrue(
+          ForbiddenRuntime.state(p).getLong("palEnd") == now + 120
+              && ForbiddenRuntime.state(p).getLong("palBacklash") == now + 240,
+          "A recovered cooldown postponed the existing liability");
+      ForbiddenRuntime.state(p).putLong("palEnd", now);
+      p.getData(Cybernetics2077.CYBERWARE)
+          .setStackInSlot(ForbiddenKind.PALINODE.category.firstSlot(), ItemStack.EMPTY);
+      p.hurt(p.damageSources().generic(), 20);
+      h.assertTrue(Math.abs(p.getHealth() - 75) < .01, "Removal erased backlash");
+    } finally {
+      p.discard();
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenHealing")
+  public static void mercatorArmorAndHealingPenaltyRemainCorrectAfterRemoval(GameTestHelper h) {
+    var p = equipped(h, ForbiddenKind.MERCATOR);
+    try {
+      ForbiddenRuntime.tick(p);
+      h.assertTrue(
+          p.getArmorValue() == 5 && p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 2,
+          "Base armor/toughness missing");
+      p.setHealth(50);
+      p.hurt(p.damageSources().generic(), 20);
+      float hp = p.getHealth();
+      p.getData(Cybernetics2077.CYBERWARE)
+          .setStackInSlot(ForbiddenKind.MERCATOR.category.firstSlot(), ItemStack.EMPTY);
+      p.heal(10);
+      h.assertTrue(Math.abs(p.getHealth() - hp - 7) < .01, "Debt healing penalty erased/doubled");
+      ForbiddenRuntime.tick(p);
+      h.assertTrue(
+          p.getArmorValue() == 0 && p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 0,
+          "Removed defenses lingered");
+    } finally {
+      p.discard();
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenMigration")
+  public static void legacyVoraxMovesToFaceWithoutLosingEitherImplant(GameTestHelper h) {
+    var p = AugmentGameTests.player(h);
+    var inv = p.getData(Cybernetics2077.CYBERWARE);
+    try {
+      inv.setStackInSlot(
+          CyberwareCategory.NERVOUS_SYSTEM.firstSlot(),
+          new ItemStack(ForbiddenContent.IMPLANTS.get(ForbiddenKind.VORAX).get()));
+      inv.setStackInSlot(
+          CyberwareCategory.FACE.firstSlot(),
+          new ItemStack(Cybernetics2077.augment(Augment.ORACLE, 5)));
+      ForbiddenRuntime.migrate(p);
+      h.assertTrue(
+          ForbiddenRuntime.installed(p) == ForbiddenKind.VORAX
+              && inv.getStackInSlot(CyberwareCategory.NERVOUS_SYSTEM.firstSlot()).isEmpty()
+              && p.getInventory().countItem(Cybernetics2077.augment(Augment.ORACLE, 5)) == 1,
+          "Migration lost equipment");
+      h.assertTrue(
+          ForbiddenFabrication.base(ForbiddenKind.VORAX)
+              == Cybernetics2077.augment(Augment.ORACLE, 5),
+          "Fabrication still uses Reflex Tuner");
+    } finally {
+      p.discard();
     }
     h.succeed();
   }
@@ -318,5 +499,73 @@ public final class ForbiddenGameTests {
           }
           h.succeed();
         });
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenBlockedHits")
+  public static void blockedHitsDoNotBuildAndExpiredPreyCannotGrantBonuses(GameTestHelper h) {
+    var p = equipped(h, ForbiddenKind.VORAX);
+    var mob = target(h, p);
+    try {
+      mark(h, p, mob);
+      mob.hurt(p.damageSources().playerAttack(p), 10);
+      mob.hurt(p.damageSources().playerAttack(p), 5);
+      h.assertTrue(
+          ForbiddenRuntime.state(p).getInt("preyHits") == 1, "Hurt-time-rejected hit built stacks");
+      ForbiddenRuntime.state(p).putLong("preyEnd", p.level().getGameTime());
+      mob.invulnerableTime = 0;
+      float hp = mob.getHealth();
+      mob.hurt(p.damageSources().playerAttack(p), 10);
+      h.assertTrue(
+          Math.abs(hp - mob.getHealth() - 10) < .01 && ForbiddenRuntime.prey(p) == null,
+          "Expired hunt retained damage bonus");
+    } finally {
+      clean(p, mob);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenFullMigration")
+  public static void fullInventoryMigrationWaitsWithoutDroppingOrActivatingOldEquipment(
+      GameTestHelper h) {
+    var p = AugmentGameTests.player(h);
+    var inv = p.getData(Cybernetics2077.CYBERWARE);
+    try {
+      for (int i = 0; i < 36; i++) p.getInventory().setItem(i, new ItemStack(Items.STONE, 64));
+      inv.setStackInSlot(
+          CyberwareCategory.NERVOUS_SYSTEM.firstSlot(),
+          new ItemStack(ForbiddenContent.IMPLANTS.get(ForbiddenKind.VORAX).get()));
+      inv.setStackInSlot(
+          CyberwareCategory.FACE.firstSlot(),
+          new ItemStack(Cybernetics2077.augment(Augment.ORACLE, 5)));
+      ForbiddenRuntime.migrate(p);
+      h.assertTrue(
+          ForbiddenRuntime.installed(p) == null
+              && !inv.getStackInSlot(CyberwareCategory.NERVOUS_SYSTEM.firstSlot()).isEmpty(),
+          "Full inventory lost/activated old item");
+      p.getInventory().setItem(0, ItemStack.EMPTY);
+      ForbiddenRuntime.migrate(p);
+      h.assertTrue(
+          ForbiddenRuntime.installed(p) == ForbiddenKind.VORAX
+              && p.getInventory().countItem(Cybernetics2077.augment(Augment.ORACLE, 5)) == 1,
+          "Migration failed after space freed");
+    } finally {
+      p.discard();
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", batch = "forbiddenRevival")
+  public static void secondHeartRevivalRespectsOutstandingMercatorHealingDebt(GameTestHelper h) {
+    var p = equipped(h, ForbiddenKind.MERCATOR);
+    try {
+      AugmentGameTests.equip(p, Augment.SECOND_HEART, 5, 0);
+      p.hurt(p.damageSources().generic(), 1000);
+      h.assertTrue(
+          p.isAlive() && Math.abs(p.getHealth() - 70) < .01 && ForbiddenRuntime.debt(p) > 0,
+          "Second Heart erased debt healing penalty: " + p.getHealth());
+    } finally {
+      p.discard();
+    }
+    h.succeed();
   }
 }

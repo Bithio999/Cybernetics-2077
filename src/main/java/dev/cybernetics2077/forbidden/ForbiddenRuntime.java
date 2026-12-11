@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.living.*;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Damage-only replay, conserved delayed damage, and a single durable prediction charge. */
+/** Combat-entry echoes, conserved delayed wounds and target-specific pursuit. */
 @EventBusSubscriber(modid = Cybernetics2077.ID)
 public final class ForbiddenRuntime {
   private record Echo(
@@ -50,6 +50,8 @@ public final class ForbiddenRuntime {
     for (int i = 0; i < inv.getSlots(); i++)
       if (inv.getStackInSlot(i).getItem() instanceof ForbiddenImplant item) {
         if (found != null) return null;
+        if (dev.cybernetics2077.cyberware.CyberwareCategory.forSlot(i) != item.category())
+          return null;
         found = item.kind;
       }
     return found;
@@ -83,32 +85,181 @@ public final class ForbiddenRuntime {
             .orElse(false);
   }
 
+  public static final int PURSUIT = 100;
+
+  /** Called by the shared combat detector, including threats before the first hit. */
+  public static void combat(ServerPlayer p, boolean combat) {
+    var s = state(p);
+    boolean entering = combat && !s.getBoolean("forbiddenCombat");
+    s.putBoolean("forbiddenCombat", combat);
+    long now = p.level().getGameTime();
+    if (entering
+        && installed(p) == ForbiddenKind.PALINODE
+        && now >= s.getLong("palReady")
+        && now >= s.getLong("palBacklash")) {
+      s.putLong("palEnd", now + 120);
+      s.putLong("palBacklash", now + 240);
+      s.putLong("palReady", ExpansionRuntime.cooldown(p, now + 1200));
+      ExpansionRuntime.chrono(p, .75, 120, false, "forbidden", 0);
+      pulse(p, p, 0);
+      CyberwareRuntime.broadcast(p);
+    }
+  }
+
+  public static boolean echoActive(ServerPlayer p) {
+    return installed(p) == ForbiddenKind.PALINODE
+        && p.level().getGameTime() < state(p).getLong("palEnd");
+  }
+
+  public static LivingEntity prey(ServerPlayer p) {
+    var s = state(p);
+    if (installed(p) != ForbiddenKind.VORAX
+        || !s.hasUUID("prey")
+        || s.getLong("preyEnd") <= p.level().getGameTime()
+        || !s.getString("preyDimension").equals(p.level().dimension().location().toString()))
+      return null;
+    var e = p.serverLevel().getEntity(s.getUUID("prey"));
+    return e instanceof LivingEntity living && CyberwareRuntime.canAttack(p, living)
+        ? living
+        : null;
+  }
+
+  public static boolean designate(ServerPlayer p, int id) {
+    var s = state(p);
+    long now = p.level().getGameTime();
+    if (installed(p) != ForbiddenKind.VORAX
+        || !CyberwareRuntime.usable(p)
+        || now < s.getLong("preyReady")
+        || dev.cybernetics2077.cyberware.AugmentRuntime.state(p).scanUntil <= now) return false;
+    var inspected = dev.cybernetics2077.scanner.ScannerNetwork.inspect(p, id);
+    var entity = p.serverLevel().getEntity(id);
+    if (!inspected.contains("id")
+        || !(entity instanceof LivingEntity target)
+        || p.distanceToSqr(target) > 32 * 32
+        || !dev.cybernetics2077.cyberware.AugmentRuntime.hostile(p, target)) return false;
+    s.putUUID("prey", target.getUUID());
+    s.putString("preyDimension", p.level().dimension().location().toString());
+    s.putLong("preyEnd", now + 400);
+    s.putLong("preyReady", ExpansionRuntime.cooldown(p, now + 600));
+    s.putInt("preyHits", 0);
+    CyberwareRuntime.broadcast(p);
+    return true;
+  }
+
+  /** Bonus uses the existing stack count; only a successful damaging hit earns a new stack. */
   @SubscribeEvent(priority = EventPriority.LOW)
-  public static void prediction(LivingIncomingDamageEvent event) {
-    if (event.getEntity().level().isClientSide || event.getAmount() <= 0) return;
-    if (event.getEntity() instanceof ServerPlayer p
-        && installed(p) == ForbiddenKind.VORAX
-        && direct(event.getSource())
-        && event.getSource().getEntity() != p) {
-      var s = state(p);
-      long now = p.level().getGameTime();
-      if (now >= s.getLong("predictionReady")) {
-        event.setCanceled(true);
-        s.putLong("predictionReady", ExpansionRuntime.cooldown(p, now + 300));
-        s.putBoolean("counter", true);
-        pulse(p, p, 2);
+  public static void pursuitDamage(LivingIncomingDamageEvent event) {
+    if (secondary()
+        || event.getEntity().level().isClientSide
+        || event.getAmount() <= 0
+        || !direct(event.getSource())) return;
+    if (event.getSource().getEntity() instanceof ServerPlayer p
+        && CyberwareRuntime.canAttack(p, event.getEntity())) {
+      combat(p, true);
+      if (prey(p) == event.getEntity())
+        event.setAmount(
+            event.getAmount() * (1 + Math.clamp(state(p).getInt("preyHits"), 0, 10) * .1f));
+    }
+    if (event.getEntity() instanceof ServerPlayer p && event.getSource().getEntity() != p)
+      combat(p, true);
+  }
+
+  public static void snapshot(ServerPlayer p, CompoundTag t) {
+    var s = state(p);
+    var kind = installed(p);
+    t.putBoolean("installed", kind != null);
+    if (kind != null) t.putInt("kind", kind.ordinal());
+    t.putFloat("debt", debt(p));
+    for (String key : new String[] {"palEnd", "palBacklash", "palReady", "preyEnd", "preyReady"})
+      t.putLong(key, s.getLong(key));
+    var target = prey(p);
+    if (target != null) {
+      t.putInt("preyId", target.getId());
+      t.putInt("preyHits", Math.clamp(s.getInt("preyHits"), 0, 10));
+      t.putString("preyName", target.getName().getString());
+    } else t.putInt("preyId", -1);
+    var reveals = new ListTag();
+    if (kind == ForbiddenKind.VORAX) {
+      boolean scanning =
+          dev.cybernetics2077.cyberware.AugmentRuntime.state(p).scanUntil > p.level().getGameTime();
+      if (!scanning && target == null) {
+        t.put("reveals", reveals);
         return;
       }
+      var found =
+          p.serverLevel()
+              .getEntitiesOfClass(
+                  LivingEntity.class,
+                  p.getBoundingBox().inflate(target == null ? 32 : 64),
+                  e ->
+                      e != p
+                          && ((scanning
+                                  && p.distanceToSqr(e) <= 32 * 32
+                                  && dev.cybernetics2077.cyberware.AugmentRuntime.hostile(p, e))
+                              || e == target && p.distanceToSqr(e) <= 64 * 64));
+      found.sort(
+          Comparator.<LivingEntity>comparingInt(e -> e == target ? 0 : 1)
+              .thenComparingDouble(p::distanceToSqr)
+              .thenComparingInt(Entity::getId));
+      for (var e : found.stream().limit(64).toList()) {
+        var n = new CompoundTag();
+        n.putBoolean("marked", e == target);
+        n.putInt("id", e.getId());
+        n.putFloat("hp", e.getHealth());
+        n.putFloat("maxHp", e.getMaxHealth());
+        n.putLong("until", p.level().getGameTime() + 12);
+        reveals.add(n);
+      }
     }
-    if (secondary()) return;
-    if (event.getSource().getEntity() instanceof ServerPlayer p
-        && installed(p) == ForbiddenKind.VORAX
-        && ExpansionRuntime.meleeSource(event.getSource())
-        && state(p).getBoolean("counter")
-        && CyberwareRuntime.canAttack(p, event.getEntity())) {
-      event.setAmount(event.getAmount() * 2);
-      state(p).putBoolean("counter", false);
-      pulse(p, event.getEntity(), 2);
+    t.put("reveals", reveals);
+  }
+
+  public static void addProgram(ServerPlayer p, ListTag programs) {
+    if (installed(p) != ForbiddenKind.VORAX) return;
+    var q = new CompoundTag();
+    q.putInt("kind", PURSUIT);
+    q.putInt("tier", 5);
+    q.putInt("cost", 0);
+    q.putBoolean("forbidden", true);
+    q.putString("icon", "predatory_motor_lattice");
+    q.putString("name", "Relentless Pursuit");
+    q.putString("category", "ROGUE AI");
+    q.putString(
+        "summary", "Mark prey: hits build +10% damage, up to +100%. Others deal +35% to you.");
+    q.putLong("readyAt", state(p).getLong("preyReady"));
+    programs.add(q);
+  }
+
+  /** Move legacy VORAX to Face and return an occupied optic to the ordinary inventory. */
+  public static void migrate(ServerPlayer p) {
+    var inv = p.getData(Cybernetics2077.CYBERWARE);
+    int face = dev.cybernetics2077.cyberware.CyberwareCategory.FACE.firstSlot();
+    for (int i = 0; i < inv.getSlots(); i++) {
+      if (i == face
+          || !(inv.getStackInSlot(i).getItem() instanceof ForbiddenImplant implant)
+          || implant.kind != ForbiddenKind.VORAX) continue;
+      var optic = inv.getStackInSlot(face);
+      // Preserve both items even when inventory is full: leave old equipment dormant until space
+      // exists.
+      if (!optic.isEmpty() && p.getInventory().getFreeSlot() < 0) {
+        if (!state(p).getBoolean("migrationNotice")) {
+          p.displayClientMessage(
+              net.minecraft.network.chat.Component.literal(
+                  "Predatory Optics migration: free one inventory slot to return your existing Face"
+                      + " implant."),
+              false);
+          state(p).putBoolean("migrationNotice", true);
+        }
+        return;
+      }
+      var old = inv.getStackInSlot(i);
+      inv.setStackInSlot(i, net.minecraft.world.item.ItemStack.EMPTY);
+      inv.setStackInSlot(face, old);
+      if (!optic.isEmpty()) p.getInventory().add(optic);
+      state(p).remove("counter");
+      state(p).remove("predictionReady");
+      CyberwareRuntime.broadcast(p);
+      return;
     }
   }
 
@@ -117,7 +268,7 @@ public final class ForbiddenRuntime {
     if (!secondary()
         && event.getAmount() > 0
         && event.getSource().getEntity() instanceof ServerPlayer p
-        && installed(p) == ForbiddenKind.PALINODE
+        && echoActive(p)
         && direct(event.getSource())
         && CyberwareRuntime.canAttack(p, event.getEntity()))
       AMOUNTS.put(event.getContainer(), event.getAmount());
@@ -132,6 +283,27 @@ public final class ForbiddenRuntime {
       event.setNewDamage(event.getOriginalDamage());
       AMOUNTS.remove(event.getContainer());
       return;
+    }
+    if (event.getNewDamage() > 0
+        && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+      if (event.getEntity() instanceof ServerPlayer victim) {
+        var s = state(victim);
+        long now = victim.level().getGameTime();
+        // Backlash is a durable liability, even after removing/disabling the implant.
+        if (now >= s.getLong("palEnd") && now < s.getLong("palBacklash"))
+          event.setNewDamage(event.getNewDamage() * 1.25f);
+        var hunted = prey(victim);
+        if (hunted != null
+            && direct(event.getSource())
+            && event.getSource().getEntity() != victim
+            && event.getSource().getEntity() != hunted)
+          event.setNewDamage(event.getNewDamage() * 1.35f);
+      }
+      if (!secondary()
+          && direct(event.getSource())
+          && event.getSource().getEntity() instanceof ServerPlayer attacker
+          && prey(attacker) == event.getEntity())
+        state(attacker).putInt("preyHits", Math.min(10, state(attacker).getInt("preyHits") + 1));
     }
     Float amount = AMOUNTS.remove(event.getContainer());
     if (amount != null
@@ -152,8 +324,9 @@ public final class ForbiddenRuntime {
         && installed(p) == ForbiddenKind.MERCATOR
         && event.getNewDamage() > 0
         && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-      float delayed = event.getNewDamage() * .5f;
-      event.setNewDamage(event.getNewDamage() - delayed);
+      float reduced = event.getNewDamage() * .8f;
+      float delayed = reduced * .5f;
+      event.setNewDamage(reduced - delayed);
       var list = state(p).getList("debt", Tag.TAG_COMPOUND);
       long end = p.level().getGameTime() + 100;
       CompoundTag part = null;
@@ -173,10 +346,54 @@ public final class ForbiddenRuntime {
   }
 
   public static void tick(ServerPlayer p) {
-    if (!p.isAlive() || NetRuntime.inNet(p)) return;
+    migrate(p);
+    if (p.level().getGameTime() % 10 == 0)
+      dev.cybernetics2077.scanner.ScannerNetwork.syncIfChanged(p);
     long now = p.level().getGameTime();
     var s = state(p);
-    if (installed(p) != ForbiddenKind.VORAX) s.putBoolean("counter", false);
+    var kind = installed(p);
+    var hunted = prey(p);
+    if (hunted == null) {
+      s.remove("prey");
+      s.putInt("preyHits", 0);
+      s.putLong("preyEnd", 0);
+    }
+    // ServerPlayer's velocity does not describe normal client-driven walking. Measure accepted
+    // positions.
+    double mx = p.getX() - s.getDouble("moveX"), mz = p.getZ() - s.getDouble("moveZ");
+    boolean continuous =
+        s.getLong("moveTick") == now - 1
+            && s.getString("moveDimension").equals(p.level().dimension().location().toString());
+    double chase =
+        hunted != null
+                && continuous
+                && mx * mx + mz * mz < 16
+                && mx * (hunted.getX() - p.getX()) + mz * (hunted.getZ() - p.getZ()) > .00001
+            ? .2
+            : 0;
+    s.putDouble("moveX", p.getX());
+    s.putDouble("moveZ", p.getZ());
+    s.putLong("moveTick", now);
+    s.putString("moveDimension", p.level().dimension().location().toString());
+    ExpansionRuntime.modifier(
+        p,
+        net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
+        "vorax_chase",
+        chase,
+        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    ExpansionRuntime.modifier(
+        p,
+        net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+        "mercator_armor",
+        kind == ForbiddenKind.MERCATOR ? 5 : 0,
+        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+    ExpansionRuntime.modifier(
+        p,
+        net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS,
+        "mercator_toughness",
+        kind == ForbiddenKind.MERCATOR ? 2 : 0,
+        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+    if (!p.isAlive() || NetRuntime.inNet(p)) return;
     var list = s.getList("debt", Tag.TAG_COMPOUND);
     var before = list.copy();
     float pay = 0;
@@ -261,6 +478,16 @@ public final class ForbiddenRuntime {
             .04);
   }
 
+  public static float healingFactor(ServerPlayer p) {
+    return debt(p) > 0 ? .7f : 1;
+  }
+
+  @SubscribeEvent(priority = EventPriority.LOWEST)
+  public static void healing(LivingHealEvent e) {
+    if (e.getEntity() instanceof ServerPlayer p && debt(p) > 0 && e.getAmount() > 0)
+      e.setAmount(e.getAmount() * .7f);
+  }
+
   @SubscribeEvent
   public static void tick(PlayerTickEvent.Post e) {
     if (e.getEntity() instanceof ServerPlayer p) tick(p);
@@ -270,7 +497,8 @@ public final class ForbiddenRuntime {
   public static void death(LivingDeathEvent e) {
     if (e.getEntity() instanceof ServerPlayer p && !e.isCanceled()) {
       state(p).remove("debt");
-      state(p).putBoolean("counter", false);
+      state(p).remove("prey");
+      state(p).putInt("preyHits", 0);
       ECHOES.remove(p);
     }
   }

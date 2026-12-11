@@ -1,5 +1,11 @@
 # Validation
 
+## Forbidden implant rework (NeoForge 0.41.0)
+
+**151 JVM tests, 296 standalone GameTests, 324 GameTests with TaCZ/Tweaks, and native review pass.** Regressions cover combat-entry echoes and target defenses, durable backlash, conserved debt, armor/toughness and healing/revival penalties, held-scanner authorization without a deck, successful versus blocked/DoT hits, capped target-specific progression, fixation, cooldown recovery and legacy Face-slot migration with a full inventory. Optional gun cases pass the native TaCZ pre-event and Living damage pipeline. Native review exercises actual scanner click/networking, accepted walking for chase speed, synchronized HUD, liability behavior and native dark tooltips at 640×360 and 320×240 GUI sizes.
+
+[Implementation](development/FORBIDDEN-REWORK-0.41.0.md) · [Results](review/results/forbidden-rework-0.41.0.json) · [Tooltip clip and captures](PREVIEWS.md#forbidden-implant-rework--0410). Native footage uses software OpenGL, not a hardware or multiplayer latency benchmark. Forge remains **0.20.0**, unchanged.
+
 ## Segmented VORAX and vertical infiltration (NeoForge 0.40.0)
 
 **151 JVM tests, 288 standalone GameTests and native review with TaCZ/Tweaks pass.** Coverage checks the constant-speed 3D patrol, stable segment spacing, pause/resume continuity, three-dimensional vision and real cover, patrol clearance against actual world collision, reachable height-separated seals, bridge headroom and interrupted-upload refunds. Native review uses actual scanner/network Inspect and Anchor on the moving head, completes all three encounters, verifies typed components and inventory return, and reloads resources within a 160,000-vertex static mesh budget.

@@ -190,7 +190,7 @@ All IDs use the `cybernetics2077:` namespace.
 | Netrunning Chair | `netrunning_chair` |
 | Temporal Echo Regulator | `temporal_echo_regulator` |
 | Distributed Pain Matrix | `distributed_pain_matrix` |
-| Predatory Motor Lattice | `predatory_motor_lattice` |
+| Predatory Optics | `predatory_motor_lattice` |
 | PALINODE Component | `palinode_component` |
 | MERCATOR Component | `mercator_component` |
 | VORAX Component | `vorax_component` |

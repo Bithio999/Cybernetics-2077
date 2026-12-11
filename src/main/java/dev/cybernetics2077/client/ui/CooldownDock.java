@@ -88,19 +88,26 @@ public final class CooldownDock {
     if (state.getInt("heartTier") > 0)
       automatic.add(timed("second_heart", "", false, 0, state.getLong("heartReady"), time));
     var forbidden = state.getCompound("forbidden");
-    if (forbidden.getInt("kind") == 2 && forbidden.getBoolean("installed"))
+    if (forbidden.getBoolean("installed") && forbidden.getInt("kind") != 1) {
+      boolean pal = forbidden.getInt("kind") == 0;
+      long end = forbidden.getLong(pal ? "palEnd" : "preyEnd");
+      long ready = forbidden.getLong(pal ? "palReady" : "preyReady");
+      boolean backlash = pal && end <= time && forbidden.getLong("palBacklash") > time;
       automatic.add(
           new Status(
-              "predatory_motor_lattice",
+              pal ? "temporal_echo_regulator" : "predatory_motor_lattice",
               "",
-              forbidden.getBoolean("counter") ? "x2" : remaining(forbidden.getLong("ready"), time),
-              forbidden.getBoolean("counter"),
-              forbidden.getLong("ready") > time,
+              backlash
+                  ? "FAULT"
+                  : end > time
+                      ? pal ? remaining(end, time) : "+" + forbidden.getInt("preyHits") * 10 + "%"
+                      : remaining(ready, time),
+              end > time || backlash,
+              ready > time,
               0,
               -1));
-    if (forbidden.getBoolean("installed")
-        && forbidden.getInt("kind") == 1
-        && forbidden.getFloat("debt") > .01)
+    }
+    if (forbidden.getFloat("debt") > .01)
       automatic.add(
           new Status(
               "distributed_pain_matrix",
@@ -110,6 +117,10 @@ public final class CooldownDock {
               false,
               0,
               -1));
+    if ((!forbidden.getBoolean("installed") || forbidden.getInt("kind") != 0)
+        && forbidden.getLong("palEnd") <= time
+        && forbidden.getLong("palBacklash") > time)
+      automatic.add(new Status("temporal_echo_regulator", "", "FAULT", true, false, 0, -1));
     if (actions.isEmpty() && automatic.isEmpty()) return;
     var layout = layout(g.guiWidth(), g.guiHeight(), actions.size(), automatic.size());
     CyberBatch.begin();

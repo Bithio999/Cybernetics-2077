@@ -178,6 +178,9 @@ public final class ExpansionRuntime {
     return switch (reason) {
       case "reflex" -> tier(e, REFLEX_TUNER) > 0 || tier(e, REVULSOR) > 0;
       case "synaptic" -> tier(e, SYNAPTIC_ACCELERATOR) > 0;
+      case "forbidden" ->
+          e instanceof ServerPlayer p
+              && dev.cybernetics2077.forbidden.ForbiddenRuntime.echoActive(p);
       case "kerenzikov" -> tier(e, KERENZIKOV) > 0;
       default -> false;
     };
@@ -199,7 +202,7 @@ public final class ExpansionRuntime {
     double strength = 1, personal = 1;
     long end = 0;
     String strongest = "";
-    for (String reason : new String[] {"reflex", "synaptic", "kerenzikov"}) {
+    for (String reason : new String[] {"reflex", "synaptic", "kerenzikov", "forbidden"}) {
       long until = x.getLong(reason + "End");
       boolean equipped = chronoEquipped(e, reason) && !disabled(e);
       if (until > now && !equipped) {
@@ -395,6 +398,8 @@ public final class ExpansionRuntime {
                   .size()
               > 0;
     if (combat) x.putLong("lastCombat", n);
+    if (e instanceof ServerPlayer p)
+      dev.cybernetics2077.forbidden.ForbiddenRuntime.combat(p, combat);
     refreshChrono(e);
     QuantumTuner.tick(e);
     int reflex = Math.max(tier(e, REFLEX_TUNER), tier(e, REVULSOR));

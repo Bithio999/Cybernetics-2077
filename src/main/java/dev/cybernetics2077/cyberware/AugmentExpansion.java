@@ -215,7 +215,7 @@ public final class AugmentExpansion {
     s.heartReady =
         ExpansionRuntime.finished(p, ExpansionRuntime.cooldown(p, now + (400 - 40 * t) * 20L));
     e.setCanceled(true);
-    p.setHealth(p.getMaxHealth());
+    p.setHealth(p.getMaxHealth() * dev.cybernetics2077.forbidden.ForbiddenRuntime.healingFactor(p));
     p.clearFire();
     p.invulnerableTime = Math.max(20, p.invulnerableTime);
     p.serverLevel()

@@ -1,5 +1,7 @@
 # Developer notes
 
+[Forbidden architecture rework — 0.41.0](FORBIDDEN-REWORK-0.41.0.md)
+
 [Player wiki](../wiki/index.md) · [Repository](../../README.md)
 
 ## Build the mod

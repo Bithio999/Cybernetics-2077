@@ -154,15 +154,7 @@ public final class CyberwareRuntime {
     var t = new CompoundTag();
     t.putInt("entity", p.getId());
     var forbidden = new CompoundTag();
-    var kind = dev.cybernetics2077.forbidden.ForbiddenRuntime.installed(p);
-    forbidden.putBoolean("installed", kind != null);
-    if (kind != null) {
-      forbidden.putInt("kind", kind.ordinal());
-      var fs = dev.cybernetics2077.forbidden.ForbiddenRuntime.state(p);
-      forbidden.putFloat("debt", dev.cybernetics2077.forbidden.ForbiddenRuntime.debt(p));
-      forbidden.putLong("ready", fs.getLong("predictionReady"));
-      forbidden.putBoolean("counter", fs.getBoolean("counter"));
-    }
+    dev.cybernetics2077.forbidden.ForbiddenRuntime.snapshot(p, forbidden);
     t.put("forbidden", forbidden);
     t.put("psychosis", dev.cybernetics2077.psychosis.CyberpsychosisRuntime.snapshot(p));
     t.putBoolean("deck", deck(p).getItem() instanceof CyberdeckItem);
@@ -173,6 +165,7 @@ public final class CyberwareRuntime {
             .anyMatch(q -> q.kind() == dev.cybernetics2077.deck.QuickhackKind.SHORT_CIRCUIT));
     var programs = new ListTag();
     for (var q : CyberdeckItem.programs(deck(p))) programs.add(programData(p, q));
+    dev.cybernetics2077.forbidden.ForbiddenRuntime.addProgram(p, programs);
     t.put("programs", programs);
     t.putInt("deckTier", deckTier(p).level);
     t.putInt("ramMax", AugmentRuntime.maxRam(p));
@@ -373,6 +366,8 @@ public final class CyberwareRuntime {
   }
 
   public static boolean queue(ServerPlayer p, int id, int kind) {
+    if (kind == dev.cybernetics2077.forbidden.ForbiddenRuntime.PURSUIT)
+      return dev.cybernetics2077.forbidden.ForbiddenRuntime.designate(p, id);
     var s = state(p);
     reconcileUploads(p);
     var program =

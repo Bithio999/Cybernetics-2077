@@ -142,13 +142,12 @@ public final class SandevistanGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "nativeTemporalClock", timeoutTicks = 200)
+  @GameTest(template = "empty", batch = "nativeTemporalClock", timeoutTicks = 600)
   public static void nativeMobAndProjectileTicksSlowWhileWorldTimeDoesNot(GameTestHelper h) {
     var p = runner(h, 5);
     // Arena fixtures are closer together than a temporal field's radius. Measure this clock
     // away from other fixtures so their stronger active fields cannot change the expected pace.
     p.setPos(p.getX() + 1024, 180, p.getZ() + 1024);
-    AugmentRuntime.action(p, 13);
     var center = new net.minecraft.world.level.ChunkPos(p.blockPosition());
     var alreadyForced =
         new it.unimi.dsi.fastutil.longs.LongOpenHashSet(h.getLevel().getForcedChunks());
@@ -162,9 +161,6 @@ public final class SandevistanGameTests {
                     "Waiting for forced chunk to tick entities"))
         .thenExecute(
             () -> {
-              h.assertTrue(
-                  Math.abs(Sandevistan.strength(p) - 2) < .0001,
-                  "Timing fixture did not activate Dynalar");
               var mob = EntityType.ZOMBIE.create(h.getLevel());
               mob.setPos(p.position().add(0, 0, 5));
               mob.setNoAi(true);
@@ -185,6 +181,12 @@ public final class SandevistanGameTests {
                               "Waiting for native entity activation"))
                   .thenExecute(
                       () -> {
+                        // Chunk generation is asynchronous. Start the finite battery only after
+                        // both entities are ticking, so warmup cannot consume the measured field.
+                        AugmentRuntime.action(p, 13);
+                        h.assertTrue(
+                            Math.abs(Sandevistan.strength(p) - 2) < .0001,
+                            "Timing fixture did not activate Dynalar");
                         long start = h.getLevel().getGameTime();
                         int mobStart = mob.tickCount, arrowStart = arrow.tickCount;
                         double arrowZ = arrow.getZ();

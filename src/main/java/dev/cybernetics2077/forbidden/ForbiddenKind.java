@@ -11,7 +11,7 @@ public enum ForbiddenKind {
       35,
       Augment.SYNAPTIC_ACCELERATOR,
       0xff72dce8,
-      "Direct attacks echo once after a short delay for 50% damage."),
+      "Combat entry: 75% slow and 50% attack echoes for 6s. Afterwards: +25% damage taken for 6s."),
   MERCATOR(
       "distributed_pain_matrix",
       "MERCATOR",
@@ -19,15 +19,15 @@ public enum ForbiddenKind {
       40,
       Augment.PAIN_EDITOR,
       0xffedbf70,
-      "Half of incoming damage is spread over 5 seconds."),
+      "20% damage reduction. Half the remainder is deferred over 5s. Debt reduces healing by 30%."),
   VORAX(
       "predatory_motor_lattice",
       "VORAX",
-      CyberwareCategory.NERVOUS_SYSTEM,
+      CyberwareCategory.FACE,
       35,
-      Augment.REFLEX_TUNER,
+      Augment.ORACLE,
       0xfff16b89,
-      "Evade one attack every 15 seconds. Your next melee hit deals double damage.");
+      "Designate prey for 20s. Hits build up to +100% damage; other attackers deal +35% damage.");
   public final String id, ai, description;
   public final CyberwareCategory category;
   public final int capacity, color;

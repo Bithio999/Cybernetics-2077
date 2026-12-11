@@ -40,6 +40,12 @@ public final class AugmentClient {
       if (mark.getInt("id") == entity.getId() && mark.getLong("until") > m.level.getGameTime())
         return true;
     }
+    for (var raw : CyberwareClient.own().getCompound("forbidden").getList("reveals", 10)) {
+      var n = (net.minecraft.nbt.CompoundTag) raw;
+      if (n.getInt("id") == entity.getId()
+          && n.getLong("until") > m.level.getGameTime()
+          && (ScannerClient.active() || n.getBoolean("marked"))) return true;
+    }
     return false;
   }
 

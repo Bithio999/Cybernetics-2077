@@ -241,6 +241,17 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
         if (row.visible && row.isHovered())
           g.renderTooltip(
               font, CyberwareCatalogue.offers().get(row.offer).item().getDefaultInstance(), mx, my);
+    if (fab)
+      for (var row : forbiddenRows)
+        if (row.visible && row.isHovered())
+          g.renderTooltip(
+              font,
+              dev.cybernetics2077.forbidden.ForbiddenContent.IMPLANTS
+                  .get(dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(row.index))
+                  .get()
+                  .getDefaultInstance(),
+              mx,
+              my);
   }
 
   @Override
@@ -441,7 +452,7 @@ public final class RipperdocScreen extends AbstractContainerScreen<RipperdocMenu
             getY() + 17,
             8,
             ServiceStyle.MUTED);
-        if (isHovered()) setTooltip(Tooltip.create(Component.literal(k.description)));
+
       } finally {
         CyberBatch.flush(g);
       }

@@ -22,7 +22,34 @@ public final class ForbiddenImplant extends CyberwareItem {
   public void appendHoverText(ItemStack s, TooltipContext c, List<Component> lines, TooltipFlag f) {
     super.appendHoverText(s, c, lines, f);
     lines.add(Component.literal("FORBIDDEN").withColor(kind.color & 0xffffff));
-    lines.add(Component.literal(kind.description).withStyle(net.minecraft.ChatFormatting.AQUA));
+    String[] effects =
+        switch (kind) {
+          case PALINODE ->
+              new String[] {
+                "Combat entry: 75% time slow for 6s.",
+                "Direct hits echo for 50% damage after 0.4s.",
+                "Recharge: 60s.",
+                "DOWNSIDE // +25% damage taken for 6s afterwards."
+              };
+          case MERCATOR ->
+              new String[] {
+                "+5 armor / +2 toughness / 20% damage reduction.",
+                "Half the remaining damage is paid over 5s.",
+                "DOWNSIDE // Healing reduced 30% while debt remains.",
+                "Removing this implant does not erase debt."
+              };
+          case VORAX ->
+              new String[] {
+                "Scanner: reveal enemies within 32 blocks.",
+                "Relentless Pursuit: mark prey for 20s. Recharge: 30s.",
+                "Hits build +10% damage each, up to +100%.",
+                "+20% movement speed toward prey.",
+                "DOWNSIDE // Other attackers deal +35% damage."
+              };
+        };
+    for (String effect : effects)
+      lines.add(
+          Component.literal(effect).withColor(effect.startsWith("DOWNSIDE") ? 0xf16b89 : 0xb8c7d7));
     lines.add(
         Component.literal("One Forbidden implant at a time.")
             .withStyle(net.minecraft.ChatFormatting.GRAY));

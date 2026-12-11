@@ -1,5 +1,13 @@
 # Development preview archive
 
+## Forbidden implant rework — 0.41.0
+
+[Animated dark tooltip](media/forbidden-tooltip-0.41.0.mp4) · [PALINODE tooltip](images/forbidden-0.41.0/palinode-dark-tooltip.png) · [MERCATOR tooltip](images/forbidden-0.41.0/mercator-dark-tooltip.png) · [VORAX tooltip](images/forbidden-0.41.0/vorax-dark-tooltip.png) · [Small UI](images/forbidden-0.41.0/vorax-tooltip-small.png)
+
+[Optical pursuit without a cyberdeck](images/forbidden-0.41.0/vorax-scanner-pursuit.png) · [Persistent prey marker and damage ramp](images/forbidden-0.41.0/vorax-marked-prey.png) · [Player guide](wiki/forbidden-cyberware.md).
+
+The dark card is the production item tooltip; its surrounding stage is a native review screen. Text stays fixed while scanlines and occasional edge tears animate. The silent clip contains 60 native frames at 20 fps, 1280×720. Software OpenGL is not a hardware performance benchmark.
+
 ## Segmented VORAX and vertical infiltration — 0.40.0
 
 [12-second native patrol preview](media/vorax-serpent-0.40.0.mp4) · [Vertical layout](images/net-0.40.0/vorax-surveillance.png) · [Snake profile](images/net-0.40.0/vorax-serpent-profile.png) · [Bridge view](images/net-0.40.0/vorax-serpent-bridge.png) · [Patrol held through the scanner](images/net-0.40.0/vorax-patrol-held.png)

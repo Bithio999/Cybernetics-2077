@@ -1,0 +1,75 @@
+{
+  "version": "0.41.0",
+  "platform": "Minecraft 1.21.1 / NeoForge 21.1.248 / Java 21",
+  "jvmTests": {
+    "tests": 151,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "standaloneGameTests": {
+    "passed": 296,
+    "failures": 0
+  },
+  "optionalGameTests": {
+    "passed": 324,
+    "failures": 0,
+    "mods": [
+      "TaCZ 1.2.0-hotfix",
+      "TaCZ Tweaks 3.0.0-alpha.12",
+      "Kotlin for Forge 5.13.0",
+      "YACL 3.8.2"
+    ],
+    "newCases": [
+      "Native gun pre-event plus Living damage builds pursuit once per successful hit",
+      "Native gun hit echoes once without repeating gun pre-event bonuses"
+    ]
+  },
+  "nativeClient": {
+    "passed": true,
+    "optionalMods": [
+      "TaCZ 1.2.0-hotfix",
+      "TaCZ Tweaks 3.0.0-alpha.12",
+      "Kotlin for Forge 5.13.0",
+      "YACL 3.8.2"
+    ],
+    "checks": [
+      "Actual held scanner and click/network pursuit without deck or RAM",
+      "10, 11 and 12 damage from the first three hits; synchronized prey marker and damage ramp",
+      "Actual forward movement grants +20% chase speed using accepted server positions",
+      "MERCATOR armor/toughness, deferred wounds and healing liability",
+      "PALINODE field strength, normal owner pace and persistent liability after swap",
+      "Native dark tooltips at 640x360 and 320x240 GUI sizes",
+      "60 animated tooltip frames exported and decoded"
+    ],
+    "resolution": "1280x720; small-UI capture 960x720",
+    "renderer": "Software OpenGL; not a hardware or multiplayer latency benchmark"
+  },
+  "animation": {
+    "path": "docs/media/forbidden-tooltip-0.41.0.mp4",
+    "seconds": 3,
+    "frames": 60,
+    "fps": 20,
+    "audio": false,
+    "source": "Production native tooltip on a review screen; no reference footage redistributed"
+  },
+  "validationNotes": [
+    "An earlier standalone run timed out in the existing native temporal-clock fixture. Its battery now starts after asynchronous chunk/entity activation, with a longer warmup and unchanged pace/displacement assertions. Full standalone and optional reruns passed.",
+    "An earlier optional run failed the existing Clairvoyant enemy-selection fixture. The complete optional rerun passed without changing that fixture."
+  ],
+  "forge": {
+    "version": "0.20.0",
+    "changed": false,
+    "jarSHA256": "95aa30a182e2c4046d9390da2a0c0d824f328c59204d45249541775eba580b4a"
+  },
+  "productionArtifact": {
+    "path": "releases/Cybernetics2077-NeoForge-1.21.1-0.41.0.jar",
+    "sha256": "86abbf62554297e6a5bbb51c71f65a39383ee3e2152d19f80045832ac53c8dc0",
+    "releaseVerifier": "pass"
+  },
+  "wiki": {
+    "strictBuild": "pass",
+    "linksAndNavigation": "pass",
+    "pages": 164
+  }
+}

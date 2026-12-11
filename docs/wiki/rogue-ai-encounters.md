@@ -47,7 +47,7 @@ Release the seals in any order:
 
 Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**. Its cone still detects you in the held direction. Use that window to cross behind it, climb, or duck under the bridge. The body and cone turn cyan while held, then resume smoothly. Anchor has a **12-second recharge**.
 
-**Reward:** [VORAX Component](vorax-component.md), for the Predatory Motor Lattice.
+**Reward:** [VORAX Component](vorax-component.md), for the Predatory Optics.
 
 ![Terraces, high bridge and lower route](../images/net-0.40.0/vorax-surveillance.png)
 
