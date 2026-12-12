@@ -37,6 +37,8 @@ Low-tier loadouts are common among variants. The initial loadout-tier roll is **
 
 ## Damaged cybernetic parts
 
+![Damaged cybernetic parts, tiers 1–5](../images/damaged-parts-0.44.3.png)
+
 Defeating a variant drops **one damaged cybernetic part, Tier 1–5**. The actual equipped implants determine its tier: a higher **average tier** or **implant count** improves the chances of better salvage. Looting does not multiply these parts. Normal mobs do not drop them, and `doMobLoot=false` disables the drop.
 
 Examples, rounded:

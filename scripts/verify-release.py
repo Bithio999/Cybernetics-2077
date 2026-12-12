@@ -264,6 +264,10 @@ with PortZip(jar) as z:
     advancement = json.loads(z.read(next(iter(unlocks))))
     assert advancement['rewards']['recipes'] == ['cybernetics2077:cybernetics_bench']
     lang = json.loads(z.read('assets/cybernetics2077/lang/en_us.json'))
+    if not forge:
+        part_audit=json.loads((root/'art/inventory-icons/damaged-parts-export-report.json').read_text())
+        assert part_audit['sourceArtworkChanged'] is False and len(part_audit['sprites'])==5
+        part_rows={e['tier']:e for e in part_audit['sprites']}
     for tier in range(1,6):
         part=f'damaged_cybernetic_part_tier_{tier}'
         assert lang['item.cybernetics2077.'+part].endswith(f'Tier {tier}')
@@ -271,6 +275,9 @@ with PortZip(jar) as z:
         assert model['textures']['layer0']=='cybernetics2077:item/'+part
         png=z.read(f'assets/cybernetics2077/textures/item/{part}.png')
         assert struct.unpack('>II',png[16:24])==sprite_size
+        if not forge:
+            assert part_rows[tier]['canvas']==[32,32] and part_rows[tier]['bounds']==[4,5,28,26]
+            assert hashlib.sha256(png).hexdigest()==part_rows[tier]['sha256'], 'Salvage icon differs from normalized export: '+part
     for original, prefix, title in (
         ('optical_scanner', 'kiroshi_optics', 'Basic Kiroshi Optics'),
         ('cyberdeck_tier_1', 'militech_paraline', 'Militech Paraline'),

@@ -49,6 +49,7 @@ Number,Name,Category,Texture
 40,Kiroshi “Sentry” Optics,Face,kiroshi_sentry_optics
 41,Kiroshi “Stalker” Optics,Face,kiroshi_stalker_optics
 42,Kiroshi “The Oracle” Optics,Face,kiroshi_oracle_optics
+146,Predatory Optics,Face,predatory_motor_lattice
 43,Bionic Joints,Skeleton,bionic_joints
 44,Dense Marrow,Skeleton,dense_marrow
 45,Epimorphic Skeleton,Skeleton,epimorphic_skeleton
@@ -77,7 +78,6 @@ Number,Name,Category,Texture
 68,Deep-field Visual Interface,Nervous System,deep_field_visual_interface
 69,Kerenzikov,Nervous System,kerenzikov
 70,NeoFiber,Nervous System,neofiber
-146,Predatory Optics,Face,predatory_motor_lattice
 71,Reflex Tuner,Nervous System,reflex_tuner
 72,Revulsor,Nervous System,revulsor
 73,Stabber,Nervous System,stabber

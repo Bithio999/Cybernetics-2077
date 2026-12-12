@@ -17,6 +17,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.pagesizes import A3
 ROOT=Path(__file__).resolve().parents[2]
+VERSION=re.search(r"^version = '([^']+)'",(ROOT/'build.gradle').read_text(),re.M)[1]
 ASSET=ROOT/'src/main/resources/assets/cybernetics2077'
 OUT=ROOT/'docs/images/icon-index'
 DOWNLOAD=ROOT/'docs/wiki/assets'
@@ -39,7 +40,8 @@ for icon,title in [('mantis_claws_tier_1','Physical Mantis Blades'),('thermal_ma
 for icon in ['gorilla_arms','thermal_gorilla_arms','electrical_gorilla_arms','toxic_gorilla_arms']:add(icon,'arms')
 for icon in ['monowire','thermal_monowire','electrical_monowire','toxic_monowire']:add(icon,'arms')
 for icon in ['short_circuit_tier_1','overheat','contagion','reboot_optics','cripple_movement','synapse_burnout','weapon_glitch','cyberware_malfunction','suicide','system_collapse','cyberpsychosis','detonate_grenade']:add(icon,'quickhacks')
-for icon in ['temporal_echo_regulator','predatory_motor_lattice']:add(icon,'nervous_system')
+add('temporal_echo_regulator','nervous_system')
+add('predatory_motor_lattice','face')
 add('distributed_pain_matrix','integumentary_system')
 used={e['icon'] for e in entries}
 for p in (ASSET/'textures/item').glob('*.png'):
@@ -98,7 +100,7 @@ for page,groups in enumerate(pages,1):
             pdf.drawImage(ImageReader(str(icon)),ix,H-iy-96,96,96,mask='auto')
             for line,s in enumerate(wrap(e['name'])):text(x+CW/2,top+152+line*20,s,18,INK,center=True)
         y+=math.ceil(len(rows)/5)*(CH+GAP)
-    text(M,H-26,'Current 0.33.0 artwork · exact item textures · use the #number to identify an icon',15,MUTED)
+    text(M,H-26,f'Current {VERSION} artwork · exact item textures · use the #number to identify an icon',15,MUTED)
     filename=f'sheet-{page:02d}.png';fig.savefig(OUT/filename,dpi=100,facecolor=BG);fig.clear();pdf.restoreState();pdf.showPage()
     records.append({'sheet':page,'file':filename,'first':min(e['number'] for e in subset),'last':max(e['number'] for e in subset),'count':len(subset),'categories':groups})
 pdf.save()
@@ -110,9 +112,10 @@ for e in entries:
     data=base64.b64encode((ASSET/'textures/item'/(e['icon']+'.png')).read_bytes()).decode()
     cards.append(f'<article data-number="{e["number"]}" data-search="{html.escape(str(e["number"])+" "+e["name"]+" "+category_names[e["category"]],quote=True)}"><b>#{e["number"]:03d}</b><img src="data:image/png;base64,{data}" alt="{html.escape(e["name"],quote=True)}"><h2>{html.escape(e["name"])}</h2><small>{html.escape(category_names[e["category"]])}</small></article>')
 pagehtml='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cybernetics 2077 — Numbered Icons</title><style>*{box-sizing:border-box}body{margin:0;background:#0b141c;color:#e6e7df;font:16px system-ui,sans-serif}header{position:sticky;top:0;padding:18px 24px;background:#0b141cf5;border-bottom:1px solid #39545e;z-index:1}h1{margin:0 0 10px;font-size:24px;color:#8cdbd2}header p{margin:8px 0;color:#9eafb5}input{width:min(600px,100%);padding:12px;border:1px solid #6a9397;border-radius:4px;background:#14232d;color:#fff;font:inherit}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:24px;max-width:1500px;margin:auto}article{background:#14232d;padding:14px;min-height:220px;display:flex;flex-direction:column;align-items:center;text-align:center}b{align-self:flex-start;color:#8cdbd2;font-size:22px}img{width:96px;height:96px;image-rendering:pixelated;margin:8px}h2{font-size:16px;font-weight:600;margin:8px 0;overflow-wrap:anywhere}small{color:#9eafb5}article[hidden]{display:none}</style><header><h1>CYBERNETICS 2077 / NUMBERED ICONS</h1><p>All 152 item sprites. One entry per implant/program design; utility tiers are shown separately.</p><input id="search" type="search" placeholder="Find a name, category or #number" aria-label="Search icons"><p id="count">152 icons</p></header><main>'''+''.join(cards)+r'''</main><script>const cards=[...document.querySelectorAll('article')];document.querySelector('#search').addEventListener('input',e=>{const q=e.target.value.toLowerCase().trim(),number=/^#?\d+$/.test(q)?String(Number(q.replace('#',''))):null;let n=0;for(const card of cards){card.hidden=number!==null?card.dataset.number!==number:!card.dataset.search.toLowerCase().includes(q);if(!card.hidden)n++}document.querySelector('#count').textContent=n+' icons';});</script></html>'''
+pagehtml=pagehtml.replace('All 152 item sprites.',f'All {len(entries)} item sprites.').replace('>152 icons<',f'>{len(entries)} icons<')
 (DOWNLOAD/'icon-reference.html').write_text(pagehtml)
-(OUT/'index.json').write_text(json.dumps({'version':'0.35.0','entries':entries,'sheets':records},indent=2,ensure_ascii=False)+'\n')
-print('152 unique icons; 5 numbered/name-labelled PNG sheets; 5-page PDF; self-contained searchable HTML; CSV.')
+(OUT/'index.json').write_text(json.dumps({'version':VERSION,'entries':entries,'sheets':records},indent=2,ensure_ascii=False)+'\n')
+print(f'{len(entries)} unique icons; {len(pages)} numbered/name-labelled PNG sheets; PDF; self-contained searchable HTML; CSV.')
 
 from zipfile import ZipFile, ZIP_DEFLATED
 with ZipFile(DOWNLOAD/'icon-reference.zip','w',ZIP_DEFLATED) as archive:

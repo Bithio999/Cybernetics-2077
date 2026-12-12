@@ -1,5 +1,11 @@
 # Validation
 
+## Damaged-part icon alignment (NeoForge 0.44.3)
+
+All five tiers have the same audited 24×21 visible bounds on 32×32 textures. The native client renders all five actual item models at inventory and enlarged sizes; the capture was read back. The clean production build, 152 JVM tests, release verifier, current numbered gallery and strict wiki checks pass. Gameplay server suites are not repeated for this asset-only change.
+
+[Implementation](development/DAMAGED-PART-ICONS-0.44.3.md) · [Native capture](images/damaged-parts-0.44.3.png) · [Export audit](../art/inventory-icons/damaged-parts-export-report.json). Forge remains **0.20.0**, unchanged.
+
 ## MERCATOR delivery recovery (NeoForge 0.44.2)
 
 Successful deliveries restore **15 integrity**, capped at the existing 100 maximum. The player wiki matches. The clean production build, 152 JVM tests, all 43 focused Net server checks, release verifier and strict wiki checks pass. No new visual/client review was needed for this numeric balance change. Forge remains **0.20.0**, unchanged.

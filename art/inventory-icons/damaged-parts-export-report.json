@@ -1,0 +1,87 @@
+{
+  "source": "atlas.png",
+  "sourceArtworkChanged": false,
+  "pixelFilter": "Point",
+  "sprites": [
+    {
+      "tier": 1,
+      "canvas": [
+        32,
+        32
+      ],
+      "bounds": [
+        4,
+        5,
+        28,
+        26
+      ],
+      "binaryAlpha": true,
+      "opaqueColors": 16,
+      "sha256": "a2d3a40970c08fac65d58e6ac3c6a7a688d125e5bed6b97f9b47db910daafe2e"
+    },
+    {
+      "tier": 2,
+      "canvas": [
+        32,
+        32
+      ],
+      "bounds": [
+        4,
+        5,
+        28,
+        26
+      ],
+      "binaryAlpha": true,
+      "opaqueColors": 16,
+      "sha256": "d3bbcb5e31d9f8480100773f11cabd4781c5c390a47a1315d7f8d518bec6c677"
+    },
+    {
+      "tier": 3,
+      "canvas": [
+        32,
+        32
+      ],
+      "bounds": [
+        4,
+        5,
+        28,
+        26
+      ],
+      "binaryAlpha": true,
+      "opaqueColors": 15,
+      "sha256": "c8d2ed538eb4fbd1dbe015ae5508e857457149aa470b28685f32a2c54619f69d"
+    },
+    {
+      "tier": 4,
+      "canvas": [
+        32,
+        32
+      ],
+      "bounds": [
+        4,
+        5,
+        28,
+        26
+      ],
+      "binaryAlpha": true,
+      "opaqueColors": 17,
+      "sha256": "cfd8e50ce31fe2905281936b989a0a4aaef20ab69ecfadd488d48dbc94fbf535"
+    },
+    {
+      "tier": 5,
+      "canvas": [
+        32,
+        32
+      ],
+      "bounds": [
+        4,
+        5,
+        28,
+        26
+      ],
+      "binaryAlpha": true,
+      "opaqueColors": 17,
+      "sha256": "207e4b60e18a4443028dac4ecdbb7678c4a7aeed14fe927e12a9b33b6727e107"
+    }
+  ]
+}

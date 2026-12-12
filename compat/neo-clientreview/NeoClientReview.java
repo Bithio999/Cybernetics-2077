@@ -38,6 +38,11 @@ public final class NeoClientReview {
         return;
       }
       if (mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) return;
+      if (Boolean.getBoolean("cybernetics2077.salvageIconsReview")) {
+        if (mc.screen instanceof ReceivingLevelScreen) return;
+        SalvageIconsClientReview.tick(tick++, OUT);
+        return;
+      }
       if (Boolean.getBoolean("cybernetics2077.coverReview")) {
         if (mc.screen instanceof ReceivingLevelScreen) return;
         VoraxCoverClientReview.tick(tick++, OUT);

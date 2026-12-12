@@ -1,5 +1,10 @@
 # Development preview archive
 
+## Damaged-part icons — 0.44.3
+
+[All five tiers at native inventory size and enlarged size](images/damaged-parts-0.44.3.png). Actual registered item models captured in Minecraft. Each texture has identical 24×21 visible bounds on a 32×32 canvas. Original artwork and tier colours are retained; atlas label fragments no longer affect packing.
+
+
 ## VORAX cover access — 0.44.1
 
 [Relocated screens](images/vorax-cover-0.44.1/vorax-accessible-cover-overview.png) · [Outer-side shelter reached by real walking](images/vorax-cover-0.44.1/vorax-outer-shelter-first-person.png).

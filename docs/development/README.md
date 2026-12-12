@@ -1,5 +1,7 @@
 # Developer notes
 
+[Damaged-part icon alignment — 0.44.3](DAMAGED-PART-ICONS-0.44.3.md)
+
 [VORAX cover access — 0.44.1](VORAX-COVER-ACCESS-0.44.1.md)
 
 [Encounter routes, cover and tool feedback — 0.44.0](NET-ENCOUNTER-POLISH-0.44.0.md)

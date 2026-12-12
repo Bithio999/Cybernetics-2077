@@ -90,7 +90,13 @@
         2,
         1
       ],
-      "size": 32
+      "size": 32,
+      "contentCrop": [
+        15,
+        44,
+        123,
+        107
+      ]
     },
     {
       "name": "damaged_cybernetic_part_tier_2",
@@ -98,7 +104,13 @@
         3,
         1
       ],
-      "size": 32
+      "size": 32,
+      "contentCrop": [
+        16,
+        44,
+        123,
+        107
+      ]
     },
     {
       "name": "damaged_cybernetic_part_tier_3",
@@ -106,7 +118,13 @@
         4,
         1
       ],
-      "size": 32
+      "size": 32,
+      "contentCrop": [
+        16,
+        45,
+        123,
+        106
+      ]
     },
     {
       "name": "damaged_cybernetic_part_tier_4",
@@ -114,7 +132,13 @@
         5,
         1
       ],
-      "size": 32
+      "size": 32,
+      "contentCrop": [
+        17,
+        44,
+        122,
+        107
+      ]
     },
     {
       "name": "damaged_cybernetic_part_tier_5",
@@ -122,7 +146,13 @@
         6,
         1
       ],
-      "size": 32
+      "size": 32,
+      "contentCrop": [
+        16,
+        45,
+        123,
+        106
+      ]
     },
     {
       "name": "davids_sandevistan",

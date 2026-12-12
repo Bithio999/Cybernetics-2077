@@ -1,5 +1,5 @@
 {
-  "version": "0.35.0",
+  "version": "0.44.3",
   "entries": [
     {
       "icon": "axolotl",
@@ -302,6 +302,12 @@
       "number": 42
     },
     {
+      "icon": "predatory_motor_lattice",
+      "category": "face",
+      "name": "Predatory Optics",
+      "number": 146
+    },
+    {
       "icon": "bionic_joints",
       "category": "skeleton",
       "name": "Bionic Joints",
@@ -468,12 +474,6 @@
       "category": "nervous_system",
       "name": "NeoFiber",
       "number": 70
-    },
-    {
-      "icon": "predatory_motor_lattice",
-      "category": "nervous_system",
-      "name": "Predatory Motor Lattice",
-      "number": 146
     },
     {
       "icon": "reflex_tuner",
@@ -930,8 +930,8 @@
       "sheet": 2,
       "file": "sheet-02.png",
       "first": 31,
-      "last": 138,
-      "count": 33,
+      "last": 146,
+      "count": 34,
       "categories": [
         "arms",
         "face",
@@ -943,7 +943,7 @@
       "file": "sheet-03.png",
       "first": 56,
       "last": 147,
-      "count": 23,
+      "count": 22,
       "categories": [
         "hands",
         "nervous_system"
