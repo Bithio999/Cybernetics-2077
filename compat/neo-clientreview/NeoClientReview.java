@@ -43,6 +43,11 @@ public final class NeoClientReview {
         SalvageIconsClientReview.tick(tick++, OUT);
         return;
       }
+      if (Boolean.getBoolean("cybernetics2077.rogueModelsReview")) {
+        if (mc.screen instanceof ReceivingLevelScreen) return;
+        RogueModelsReview.tick(tick++, OUT);
+        return;
+      }
       if (Boolean.getBoolean("cybernetics2077.coverReview")) {
         if (mc.screen instanceof ReceivingLevelScreen) return;
         VoraxCoverClientReview.tick(tick++, OUT);

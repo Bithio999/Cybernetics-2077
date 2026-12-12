@@ -67,6 +67,8 @@ public final class NetEntityRenderers {
   }
 
   public static final class RogueRenderer extends EntityRenderer<RogueAI> {
+    private final RogueMesh.Batch batch = new RogueMesh.Batch();
+
     RogueRenderer(EntityRendererProvider.Context c) {
       super(c);
       shadowRadius = 0;
@@ -79,7 +81,8 @@ public final class NetEntityRenderers {
       return p != null
           && (!NetClient.state.getBoolean("arena")
               || Math.abs(e.getX() - NetClient.state.getInt("arenaX")) < 60)
-          && (e.kind() == 2 || super.shouldRender(e, f, x, y, z));
+          && (e.kind() == 2
+              || (e.shouldRender(x, y, z) && f.isVisible(e.getBoundingBox().inflate(2.4))));
     }
 
     @Override
@@ -95,35 +98,31 @@ public final class NetEntityRenderers {
     @Override
     public void render(
         RogueAI e, float yaw, float partial, PoseStack p, MultiBufferSource buffers, int light) {
-      if (e.kind() == 2
-          && NetClient.inside()
-          && NetClient.state.getBoolean("arena")
-          && !e.guardian()) {
-        var mc = Minecraft.getInstance();
-        var s = NetClient.state;
-        double now = mc.level.getGameTime() + partial;
-        var rendered =
-            new net.minecraft.world.phys.Vec3(
-                net.minecraft.util.Mth.lerp(partial, e.xOld, e.getX()),
-                net.minecraft.util.Mth.lerp(partial, e.yOld, e.getY()),
-                net.minecraft.util.Mth.lerp(partial, e.zOld, e.getZ()));
-        NetAiGeometry.serpent(
-            s,
-            now,
-            s.getInt("arenaX"),
-            rendered,
-            s.getLong("anchorUntil") > now,
-            s.getBoolean("spotted") ? 45 : 0,
-            p,
-            buffers);
-        return;
+      var mc = Minecraft.getInstance();
+      var s = NetClient.state;
+      double now = e.level().getGameTime() + (double) partial;
+      var rendered = e.getPosition(partial);
+      if (e.kind() == 2 && NetClient.inside() && s.getBoolean("arena") && !e.guardian()) {
+        VoraxModel.render(s, now, rendered, p, batch);
+      } else {
+        float t = e.tickCount + partial;
+        double height = 1.45 + Math.sin(t * .036) * .09;
+        p.pushPose();
+        p.translate(0, height, 0);
+        // The static avatars watch the runner. Their body yaw is often stale on a stationary mob.
+        var toPlayer = mc.player.getEyePosition(partial).subtract(rendered).subtract(0, height, 0);
+        if (toPlayer.horizontalDistanceSqr() > .01)
+          p.mulPose(Axis.YP.rotation((float) Math.atan2(-toPlayer.x, -toPlayer.z)));
+        p.mulPose(
+            Axis.XP.rotation(
+                (float)
+                    Math.clamp(Math.atan2(toPlayer.y, toPlayer.horizontalDistance()), -.68, .68)));
+        if (e.kind() == 0) NetAiGeometry.palinode(p, batch, s, now, t);
+        else if (e.kind() == 1) NetAiGeometry.mercator(p, batch, s, t);
+        else VoraxModel.isolated(p, batch, t);
+        p.popPose();
       }
-      float t = e.tickCount + partial;
-      p.pushPose();
-      p.translate(0, 1.45 + java.lang.Math.sin(t * .018) * .09, 0);
-      p.mulPose(Axis.YP.rotationDegrees(180 - yaw));
-      NetAiGeometry.render(e.kind(), t, e.phase() == 1 || e.phase() == 2, p, buffers);
-      p.popPose();
+      batch.draw(buffers);
       super.render(e, yaw, partial, p, buffers, light);
     }
   }

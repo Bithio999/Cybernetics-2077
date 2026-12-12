@@ -1,5 +1,11 @@
 # Development preview archive
 
+## Rogue AI models — 0.45.0
+
+[In-game motion](media/rogue-ai-0.45.0.mp4) · [PALINODE](images/net-0.45.0/palinode.png) · [Scanner view](images/net-0.45.0/palinode-scanner.png) · [MERCATOR carrying a packet symbol](images/net-0.45.0/mercator-packet.png) · [VORAX on patrol](images/net-0.45.0/vorax.png) · [VORAX under Anchor](images/net-0.45.0/vorax-held.png)
+
+Minecraft client captures at 1280×720. The silent 20 fps video uses the standalone mod. The screenshots include TaCZ and TaCZ Tweaks. The fixture arranges the camera and encounter states. Run the NeoForge client review with `-PcompatClientReview -PcompatRogueModelsReview` against a disposable review world.
+
 ## Damaged-part icons — 0.44.3
 
 [All five tiers at native inventory size and enlarged size](images/damaged-parts-0.44.3.png). Actual registered item models captured in Minecraft. Each texture has identical 24×21 visible bounds on a 32×32 canvas. Original artwork and tier colours are retained; atlas label fragments no longer affect packing.

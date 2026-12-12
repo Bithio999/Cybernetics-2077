@@ -1,5 +1,11 @@
 # Validation
 
+## Rogue AI models (NeoForge 0.45.0)
+
+All 154 JVM tests passed, including the PALINODE replay timings and VORAX’s local frame through vertical turns. The clean production JAR passed the release verifier. The native review checked for the correct tracked avatar in each arena before capture and covered the scanner, packet display, patrolling serpent and held serpent. The camera and packet state are arranged in a disposable single-player world. The model changes are client-side only. No server rules, collision shapes, encounter timing or rewards changed.
+
+[Native screenshots](PREVIEWS.md#rogue-ai-models--0450). The models reuse their geometry and submit the entire articulated avatar in a solid pass and an additive pass. The native captures use software OpenGL and do not measure hardware frame rates.
+
 ## Damaged-part icon alignment (NeoForge 0.44.3)
 
 All five tiers have the same audited 24×21 visible bounds on 32×32 textures. The native client renders all five actual item models at inventory and enlarged sizes; the capture was read back. The clean production build, 152 JVM tests, release verifier, current numbered gallery and strict wiki checks pass. Gameplay server suites are not repeated for this asset-only change.

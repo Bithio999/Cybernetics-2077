@@ -1,380 +1,350 @@
 package dev.cybernetics2077.client.net;
 
-import com.mojang.blaze3d.vertex.*;
+import static dev.cybernetics2077.client.net.RogueMesh.*;
+import static java.lang.Math.*;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.*;
-import net.minecraft.client.renderer.MultiBufferSource;
-import org.joml.Matrix4f;
+import net.minecraft.nbt.CompoundTag;
 import org.joml.Vector3f;
 
-/**
- * Three independent silhouettes, cached topology and articulated transforms. No particles/entities.
- */
+/** Floating memory iris and suspended clearing house. Local front is -Z. */
 final class NetAiGeometry {
-  private record Vertex(float x, float y, float z, int color) {}
+  private static final int ICE = 0xff77efff,
+      AZURE = 0xc235acfc,
+      AMBER = 0xfffca33e,
+      GOLD = 0xffffdc82;
+  private static final RogueMesh LEAF = leaf(),
+      SPLINTER = splinter(),
+      PRISM = prism(),
+      DIAL = dial(),
+      BANK = bank(),
+      PENDANT = pendant(),
+      VAULT = vault(),
+      BEAD = bead(),
+      SEAL = seal();
+  private static final RogueMesh[] SIGNS = {sign(0), sign(1), sign(2)};
 
-  private static final class Mesh {
-    final List<Vertex> solid = new ArrayList<>(), glow = new ArrayList<>();
-
-    void face(boolean light, int color, float... v) {
-      var out = light ? glow : solid;
-      for (int i = 0; i < 12; i += 3) out.add(new Vertex(v[i], v[i + 1], v[i + 2], color));
-    }
-
-    void box(float x, float y, float z, float a, float b, float c, int color) {
-      face(false, color, x, y, z, a, y, z, a, b, z, x, b, z);
-      face(false, color, a, y, c, x, y, c, x, b, c, a, b, c);
-      face(false, shade(color, .7f), x, y, c, x, y, z, x, b, z, x, b, c);
-      face(false, shade(color, .85f), a, y, z, a, y, c, a, b, c, a, b, z);
-      face(false, shade(color, 1.15f), x, b, z, a, b, z, a, b, c, x, b, c);
-      face(false, shade(color, .6f), x, y, c, a, y, c, a, y, z, x, y, z);
-    }
-
-    void beam(float x, float y, float z, float a, float b, float c, float width, int color) {
-      var dir = new Vector3f(a - x, b - y, c - z);
-      var side = new Vector3f(dir).cross(0, 1, 0);
-      if (side.lengthSquared() < .001) side.set(width, 0, 0);
-      else side.normalize(width);
-      var up = new Vector3f(dir).cross(side).normalize(width);
-      for (var v : new Vector3f[] {side, up})
-        face(
-            true, color, x + v.x, y + v.y, z + v.z, a + v.x, b + v.y, c + v.z, a - v.x, b - v.y,
-            c - v.z, x - v.x, y - v.y, z - v.z);
-    }
-
-    void rim(float x, float y, float z, float a, float b, float c, int color) {
-      beam(x, y, z, a, y, z, .012f, color);
-      beam(a, y, z, a, b, z, .012f, color);
-      beam(a, b, z, x, b, z, .012f, color);
-      beam(x, b, z, x, y, z, .012f, color);
-      beam(x, y, c, a, y, c, .012f, color);
-      beam(a, y, c, a, b, c, .012f, color);
-      beam(a, b, c, x, b, c, .012f, color);
-      beam(x, b, c, x, y, c, .012f, color);
-      beam(x, y, z, x, y, c, .012f, color);
-      beam(a, y, z, a, y, c, .012f, color);
-      beam(x, b, z, x, b, c, .012f, color);
-      beam(a, b, z, a, b, c, .012f, color);
-    }
-
-    void draw(PoseStack p, MultiBufferSource buffers) {
-      emit(solid, buffers.getBuffer(NetPolyMaterial.SOLID), p.last().pose());
-      emit(glow, buffers.getBuffer(NetPolyMaterial.GLOW), p.last().pose());
-    }
-  }
-
-  private static int shade(int c, float m) {
-    return c & 0xff000000
-        | Math.min(255, (int) ((c >> 16 & 255) * m)) << 16
-        | Math.min(255, (int) ((c >> 8 & 255) * m)) << 8
-        | Math.min(255, (int) ((c & 255) * m));
-  }
-
-  private static void emit(List<Vertex> list, VertexConsumer b, Matrix4f m) {
-    for (var v : list) b.addVertex(m, v.x, v.y, v.z).setColor(v.color);
-  }
-
-  private static Mesh page() {
-    var m = new Mesh();
-    m.box(-.5f, -.8f, -.06f, .5f, .8f, .06f, 0xff24434e);
-    m.rim(-.5f, -.8f, -.06f, .5f, .8f, .06f, 0xff8bcfd4);
-    for (int i = 0; i < 9; i++) {
-      float y = -.6f + i * .14f;
-      m.beam(-.36f, y, -.07f, i % 3 == 0 ? .15f : .36f, y, -.07f, .009f, 0xb06bd5df);
-    }
-    return m;
-  }
-
-  private static Mesh archive() {
-    var m = new Mesh();
-    m.box(-.2f, -1.1f, -.12f, .2f, .65f, .12f, 0xff345463);
-    m.rim(-.2f, -1.1f, -.12f, .2f, .65f, .12f, 0xff76c8d4);
-    // A serene, faceted mask above the unfolding archive, with a readable brow and eye slits.
-    m.box(-.31f, .67f, -.23f, .31f, 1.37f, .18f, 0xff77969f);
-    m.box(-.25f, .76f, -.25f, .25f, 1.29f, -.23f, 0xff163447);
-    m.beam(-.23f, 1.12f, -.26f, -.06f, 1.12f, -.26f, .018f, 0xffc7ffff);
-    m.beam(.06f, 1.12f, -.26f, .23f, 1.12f, -.26f, .018f, 0xffc7ffff);
-    m.beam(-.09f, .87f, -.26f, .09f, .87f, -.26f, .009f, 0xff91c4cf);
+  // Swept memory glass. Each plate curls out of the plane of the central prism.
+  private static RogueMesh leaf() {
+    var m = new RogueMesh();
+    var a = pt(-.16, .87, -.12);
+    var b = pt(-.48, 1.39, -.29);
+    var c = pt(-.38, 1.94, -.22);
+    var d = pt(.16, 2.48, .18);
+    var e = pt(.12, 2.03, -.04);
+    var f = pt(.54, 1.58, .02);
+    var g = pt(.39, 1.19, .04);
+    var h = pt(.12, .87, -.12);
+    var mid = pt(-.08, 1.51, -.49);
+    Vector3f[] rim = {a, b, c, d, e, f, g, h};
+    m.facet(0xff11294b, 0xff126ea7, a, b, mid);
+    m.facet(0xff114975, 0xff369ebb, b, c, mid);
+    m.facet(0xff4887b7, 0xffa3fdfa, c, d, mid);
+    m.facet(0xff8ae8ee, 0xff185184, d, e, mid);
+    m.facet(0xff152a59, 0xff1b628e, e, f, mid);
+    m.facet(0xff183b64, 0xff408cb1, f, g, mid);
+    m.facet(0xff151f48, 0xff206a98, g, h, mid);
+    m.facet(0xff284c87, 0xff5595b6, h, a, mid);
+    m.fan(0xff14274d, pt(.04, 1.52, .34), rim);
+    m.line(AZURE, .022, a, b, c, d);
+    m.line(ICE, .012, d, e, mid, h);
+    m.line(0x903dafdb, .012, f, g, h, a);
+    m.line(0xb57be5ff, .009, b, mid, c);
+    m.line(0x64a3bdff, .028, a, mid, d);
+    var edge = new Vector3f(f).lerp(g, .4f);
     for (int i = 0; i < 5; i++) {
-      float y = -1.4f - i * .13f;
-      m.beam(-.18f, y, 0, .18f, y, 0, .012f, 0x909fe2de);
+      float u = .18f + i * .132f;
+      var from = new Vector3f(mid).lerp(edge, u).add(0, 0, -.035f);
+      var to = new Vector3f(mid).lerp(f, u).add(0, 0, -.035f);
+      m.line(0xaa869bff, .009, from, to);
+    }
+    m.flare(0x7322cdff, -.08, 1.51, -.5, .38, .38);
+    // Printed parallel tracks and a punched index along the dark leading edge.
+    for (int i = 0; i < 8; i++) {
+      float v = .12f + i * .095f;
+      var start = new Vector3f(mid).lerp(b, v).add(0, 0, -.012f);
+      m.line(
+          i == 3 ? ICE : 0x925afcff,
+          .009,
+          start,
+          new Vector3f(start).add(.028f, -.047f * (i % 3 + 1), -.004f));
+    }
+    m.line(0xff9d8bff, .016, pt(.24, 1.11, .04), pt(.62, 1.56, .07), pt(.32, 1.92, .05));
+    m.line(ICE, .022, pt(-.12, .94, -.22), pt(.04, .94, -.22));
+    return m;
+  }
+
+  private static RogueMesh splinter() {
+    var m = new RogueMesh();
+    var a = pt(-.12, 1.56, .14);
+    var b = pt(.05, 1.24, .03);
+    var c = pt(.16, 1.71, .18);
+    var d = pt(.04, 2.12, .38);
+    m.fan(0xff494d97, pt(.02, 1.71, -.16), a, b, c, d);
+    m.fan(0xff162744, pt(.02, 1.69, .4), a, b, c, d);
+    m.line(0xd2819fff, .015, b, c, d, a);
+    m.line(ICE, .018, pt(0, 2.23, .4), pt(0, 2.4, .47));
+    return m;
+  }
+
+  private static RogueMesh prism() {
+    var m = new RogueMesh();
+    var top = pt(0, .78, 0);
+    var bottom = pt(0, -.78, 0);
+    for (int i = 0; i < 6; i++) {
+      var a = polar(.45, i * PI / 3, 0);
+      var b = polar(.45, (i + 1) * PI / 3, 0);
+      a.set(a.x, 0, a.y);
+      b.set(b.x, 0, b.y);
+      m.face(i % 2 == 0 ? 0xff7fefee : 0xff2585b0, top, a, b, top);
+      m.face(i % 2 == 0 ? 0xff355dae : 0xff192a64, bottom, a, b, bottom);
+      m.line(0xcc85ffff, .014, top, a, bottom);
+      m.line(0xffdcffff, .018, a, b);
     }
     return m;
   }
 
-  private static Mesh ledger() {
-    var m = new Mesh();
-    int brass = 0xff6b5136, glow = 0xffe9bd74;
-    for (float x : new float[] {-1, 1}) {
-      m.box(x - .10f, -1.6f, -.10f, x + .10f, 1.6f, .10f, brass);
-      m.rim(x - .1f, -1.6f, -.1f, x + .1f, 1.6f, .1f, glow);
-    }
-    for (float y : new float[] {-1.5f, 1.5f})
-      m.box(-1.15f, y - .12f, -.12f, 1.15f, y + .12f, .12f, brass);
-    for (int j = 0; j < 5; j++) {
-      float y = -1 + j * .5f;
-      m.beam(-.9f, y, 0, .9f, y, 0, .012f, 0xffad8b53);
-      for (int i = 0; i < 3; i++) {
-        float x = -.65f + i * .48f;
-        m.box(x - .08f, y - .09f, -.10f, x + .08f, y + .09f, .1f, 0xffbca479);
+  private static RogueMesh dial() {
+    var m = new RogueMesh();
+    for (int i = 0; i < 6; i++) {
+      double a = i * PI / 3;
+      m.arc(0xa06ddaff, .744, .014, -.38, a + .06, a + .89, 12);
+      m.arc(0x86518aca, 1.09, .013, -.28, a + .12, a + .61, 9);
+      m.arc(0x804999d9, 2.19, .009, .38, a + .19, a + .84, 14);
+      m.arc(0xbd8c99ff, 2.23, .018, .38, a + .19, a + .31, 3);
+      for (int j = 0; j < 8; j++) {
+        double angle = a + j * PI / 24;
+        m.line(
+            j == 0 ? ICE : 0x9064bdea,
+            .012,
+            polar(.81, angle, -.4),
+            polar(j == 0 ? .98 : .87, angle, -.4));
       }
     }
+    m.flare(0x904beaff, 0, 0, -.5, 1.05, 1.05);
+    m.flare(0x984ff9ff, 0, 0, -.51, 1.6, .085);
+    m.flare(0x714292ff, 0, 0, -.52, .09, 1.25);
     return m;
   }
 
-  private static Mesh contract() {
-    var m = new Mesh();
-    m.box(-.28f, -.4f, -.04f, .28f, .4f, .04f, 0xff2f2a27);
-    m.rim(-.28f, -.4f, -.04f, .28f, .4f, .04f, 0xffcfac6b);
-    for (int i = 0; i < 5; i++)
-      m.beam(-.18f, -.26f + i * .12f, -.05f, .15f, -.26f + i * .12f, -.05f, .008f, 0xffe6c582);
-    return m;
+  // The iris and the memory stations share a 16-tick flash and an 8-tick rest.
+  static int memoryAt(int[] order, double elapsed, double duration) {
+    if (elapsed < 0 || elapsed >= duration || elapsed % 24 >= 16) return -1;
+    int index = (int) (elapsed / 24);
+    return index < order.length ? order[index] : -1;
   }
 
-  private static Mesh skull() {
-    var m = new Mesh();
-    int shell = 0xff4b3544, red = 0xffff6987;
-    // Wedge-shaped predator head: broad rear armor narrows into a forward snout.
-    m.face(
-        false, shell, -.95f, .32f, .65f, .95f, .32f, .65f, .58f, .15f, -.85f, -.58f, .15f, -.85f);
-    m.face(
-        false,
-        0xff281c2c,
-        -.95f,
-        -.35f,
-        .65f,
-        -.58f,
-        -.22f,
-        -.85f,
-        .58f,
-        -.22f,
-        -.85f,
-        .95f,
-        -.35f,
-        .65f);
-    m.face(
-        false,
-        0xff352b39,
-        -.95f,
-        .32f,
-        .65f,
-        -.58f,
-        .15f,
-        -.85f,
-        -.58f,
-        -.22f,
-        -.85f,
-        -.95f,
-        -.35f,
-        .65f);
-    m.face(
-        false,
-        0xff684151,
-        .95f,
-        .32f,
-        .65f,
-        .95f,
-        -.35f,
-        .65f,
-        .58f,
-        -.22f,
-        -.85f,
-        .58f,
-        .15f,
-        -.85f);
-    m.face(
-        false,
-        0xff211a28,
-        -.58f,
-        .15f,
-        -.85f,
-        .58f,
-        .15f,
-        -.85f,
-        .58f,
-        -.22f,
-        -.85f,
-        -.58f,
-        -.22f,
-        -.85f);
-    m.beam(-.48f, .02f, -.87f, .48f, .02f, -.87f, .028f, red);
-    for (float side : new float[] {-1, 1}) {
-      m.beam(side * .9f, .3f, .6f, side * .55f, .16f, -.8f, .012f, 0xffae4c70);
-      for (int i = 0; i < 4; i++)
-        m.box(
-            side * .65f - .045f,
-            .31f + i * .03f,
-            .45f - i * .24f,
-            side * .65f + .045f,
-            .45f + i * .03f,
-            .54f - i * .24f,
-            0xffab7182);
-    }
-    return m;
-  }
-
-  private static Mesh jaw() {
-    var m = new Mesh();
-    m.box(-.1f, -.13f, -.65f, .1f, .13f, .5f, 0xff563847);
-    m.beam(0, 0, .5f, 0, 0, -.65f, .018f, 0xffff4c73);
-    m.beam(0, 0, -.65f, -.16f, .05f, -.9f, .018f, 0xffff9daf);
-    return m;
-  }
-
-  private static Mesh limb() {
-    var m = new Mesh();
-    m.box(-.055f, -.055f, 0, .055f, .055f, 1.1f, 0xff4c394c);
-    m.beam(0, -.07f, 0, 0, -.07f, 1.1f, .011f, 0xffe66a98);
-    m.rim(-.055f, -.055f, 0, .055f, .055f, .18f, 0xffa65683);
-    return m;
-  }
-
-  private static final Mesh PAGE = page(),
-      ARCHIVE = archive(),
-      LEDGER = ledger(),
-      CONTRACT = contract(),
-      SKULL = skull(),
-      JAW = jaw(),
-      LIMB = limb();
-
-  static void render(int kind, float t, boolean attack, PoseStack p, MultiBufferSource b) {
-    if (kind == 0) {
-      ARCHIVE.draw(p, b);
-      for (int side : new int[] {-1, 1})
-        for (int i = 0; i < 4; i++) {
-          p.pushPose();
-          p.translate(side * (.48 + i * .14), -.1, 0);
-          p.mulPose(
-              Axis.ZP.rotation(side * (.18f + i * .18f + (float) Math.sin(t * .012 + i) * .04f)));
-          p.mulPose(Axis.YP.rotation(side * (.3f + i * .14f)));
-          PAGE.draw(p, b);
-          p.popPose();
-        }
-    } else if (kind == 1) {
+  static void palinode(PoseStack p, Batch batch, CompoundTag s, double now, float t) {
+    double since = now - s.getLong("demoStart");
+    int[] order = s.getIntArray("order");
+    int memory = memoryAt(order, since, s.getLong("demoUntil") - s.getLong("demoStart"));
+    float beat = memory >= 0 ? (float) pow(sin(PI * (since % 24) / 16), 2) : 0;
+    p.pushPose();
+    p.mulPose(Axis.YP.rotation(t * .027f));
+    float size = 1 + .14f * beat;
+    p.scale(size, size, size);
+    batch.add(p, PRISM);
+    p.popPose();
+    p.pushPose();
+    p.mulPose(Axis.ZP.rotation(-t * .007f));
+    batch.add(p, DIAL, .86f + .35f * beat);
+    p.popPose();
+    for (int i = 0; i < 6; i++) {
+      float pulse = i == memory ? beat : 0;
       p.pushPose();
-      p.mulPose(Axis.YP.rotation(t * .004f));
-      LEDGER.draw(p, b);
+      p.mulPose(Axis.ZP.rotation((float) (i * PI / 3 + .12 * sin(t * .013))));
+      p.translate(0, .055 * sin(t * .055 + i * PI / 3) + pulse * .3, -pulse * .15);
+      p.mulPose(Axis.XP.rotation((float) (.16 * sin(t * .038 + i * PI / 3) - .31 * pulse)));
+      batch.add(p, LEAF, .78f + pulse * .95f);
       p.popPose();
       p.pushPose();
-      p.mulPose(Axis.YP.rotation((float) Math.PI / 2 - t * .003f));
-      p.scale(.78f, .78f, .78f);
-      LEDGER.draw(p, b);
+      p.mulPose(Axis.ZP.rotation((float) ((i + .5) * PI / 3 + .12 * sin(t * .013))));
+      p.translate(0, .14 * sin(t * .042 + i * PI / 3), .22);
+      batch.add(p, SPLINTER);
       p.popPose();
-      for (int i = 0; i < 6; i++) {
-        float a = i * (float) Math.PI / 3 + t * .005f;
-        p.pushPose();
-        p.translate(Math.cos(a) * 1.7, Math.sin(t * .018 + i) * .25, Math.sin(a) * 1.7);
-        p.mulPose(Axis.YP.rotation(-a));
-        CONTRACT.draw(p, b);
-        p.popPose();
-      }
-    } else {
-      p.mulPose(Axis.XP.rotation(-.15f));
-      SKULL.draw(p, b);
-      for (int side : new int[] {-1, 1}) {
-        p.pushPose();
-        p.translate(side * .6, -.25, -.45);
-        p.mulPose(
-            Axis.YP.rotation(
-                side * (.25f + (attack ? .32f : .08f) + (float) Math.sin(t * .025) * .04f)));
-        JAW.draw(p, b);
-        p.popPose();
-        for (int i = 0; i < 3; i++) {
-          p.pushPose();
-          p.translate(side * .68, -.2, .2 + i * .35);
-          p.mulPose(Axis.YP.rotation(side * (1.1f + i * .24f)));
-          p.mulPose(Axis.XP.rotation(.18f + (float) Math.sin(t * .035 + i) * .08f));
-          LIMB.draw(p, b);
-          p.translate(0, 0, 1.1);
-          p.mulPose(Axis.XP.rotation(.75f + (float) Math.sin(t * .03 + i) * .15f));
-          LIMB.draw(p, b);
-          p.popPose();
-        }
-      }
     }
   }
 
-  private static Mesh vertebra(int light) {
-    var m = new Mesh();
-    for (int side = 0; side < 8; side++) {
-      double a = side * Math.PI / 4, b = (side + 1) * Math.PI / 4;
-      float x = (float) Math.cos(a),
-          y = (float) Math.sin(a),
-          u = (float) Math.cos(b),
-          v = (float) Math.sin(b);
-      m.face(
-          false,
-          shade(0xff4a3048, .6f + side * .075f),
-          x,
-          y,
-          .32f,
-          u,
-          v,
-          .32f,
-          u * .88f,
-          v * .88f,
-          -.32f,
-          x * .88f,
-          y * .88f,
-          -.32f);
-      m.beam(x, y, .32f, u, v, .32f, .018f, light);
-      m.beam(x * .88f, y * .88f, -.32f, u * .88f, v * .88f, -.32f, .012f, light);
-      if (side % 2 == 0) m.beam(x, y, .32f, x * .88f, y * .88f, -.32f, .012f, light);
+  private static RogueMesh vault() {
+    var m = new RogueMesh();
+    Vector3f[] front = {
+      pt(.86, .18, -.55),
+      pt(.63, .98, -.55),
+      pt(0, 1.28, -.55),
+      pt(-.63, .98, -.55),
+      pt(-.86, .18, -.55),
+      pt(0, -1.23, -.55)
+    };
+    Vector3f[] waist = {
+      pt(1.15, .21, 0),
+      pt(.86, 1.21, 0),
+      pt(0, 1.62, 0),
+      pt(-.86, 1.21, 0),
+      pt(-1.15, .21, 0),
+      pt(0, -1.67, 0)
+    };
+    m.join(0xffbd7836, front, waist);
+    m.fan(0xff14131e, pt(0, .25, -.62), front);
+    m.fan(0xff6d3826, pt(0, .28, .96), waist);
+    for (int i = 0; i < 6; i++) {
+      m.line(0xc8f36d20, .015, waist[i], waist[(i + 1) % 6]);
+      var corner = new Vector3f(front[i]).lerp(waist[i], .49f);
+      var end = new Vector3f(front[(i + 1) % 6]).lerp(waist[(i + 1) % 6], .49f);
+      m.line(0x94ff9935, .012, corner, new Vector3f(corner).lerp(end, .66f));
+      m.line(GOLD, .016, front[i], front[(i + 1) % 6]);
     }
-    m.face(false, 0xffb36b8b, -.12f, .88f, .25f, 0, 1.48f, .4f, .12f, .88f, .25f, 0, .92f, -.25f);
-    m.beam(0, .98f, -.25f, 0, 1.48f, .4f, .018f, light);
+    for (int side = -1; side <= 1; side += 2) {
+      m.line(
+          AMBER,
+          .016,
+          pt(.51 * side, .81, -.59),
+          pt(.67 * side, .18, -.59),
+          pt(.17 * side, -.68, -.59));
+      for (int j = 0; j < 6; j++) {
+        double y = 1.08 - .113 * j, x = side * (.055 + .109 * j);
+        m.line(0xa9ffb545, .015, pt(x, y + .14, -.59), pt(x, y + .22, -.59));
+      }
+    }
+    for (int i = 0; i < 3; i++) {
+      double y = -.59 - i * .145;
+      m.line(GOLD, .019, pt(-.15 + i * .04, y, -.62), pt(.15 - i * .04, y, -.62));
+    }
+    m.flare(0x97ff750a, 0, -1.19, -.59, .44, .3);
+    m.flare(0x5fff822b, 0, .26, -.68, .94, 1);
     return m;
   }
 
-  private static final Mesh VERTEBRA = vertebra(0xffe25a85), HELD_VERTEBRA = vertebra(0xff72f5ed);
+  // One scale of the ledger. Long gold rails carry the moving dark ceramic counters.
+  private static RogueMesh bank() {
+    var m = new RogueMesh();
+    var a = pt(.74, .47, 0);
+    var b = pt(1.17, 1.26, 0);
+    var c = pt(2.74, 1.26, 0);
+    var d = pt(2.4, .87, 0);
+    var e = pt(1.35, .87, 0);
+    m.fan(0xff925020, pt(1.43, 1.13, -.28), a, b, c, d, e);
+    m.fan(0xff382330, pt(1.43, 1.13, .22), a, b, c, d, e);
+    m.line(GOLD, .022, b, c, d);
+    m.line(0x9dffae21, .021, pt(.79, .77, -.19), pt(1.11, 1.32, -.16), pt(1.22, 1.32, -.16));
+    m.flare(0xb5ff8e21, 1.31, .87, -.17, .35, .32);
+    m.flare(0xb5ff8e21, 2.34, .87, -.17, .35, .32);
+    m.line(AMBER, .016, a, e, d);
+    m.line(0xffefa45c, .022, pt(1.3, 1.34, 0), pt(2.42, 1.34, 0));
+    for (int i = 0; i < 9; i++) {
+      double x = 1.48 + .09 * i;
+      m.line(0xb5ffc560, .014, pt(x, 1.02, -.285), pt(x + .07, 1.1, -.285));
+    }
+    for (double x : new double[] {1.31, 2.34}) {
+      m.line(0xffb77039, .039, pt(x, .95, 0), pt(x, -.38, 0));
+      m.line(GOLD, .011, pt(x, .89, -.041), pt(x, -.38, -.041));
+    }
+    for (int i = 0; i < 3; i++)
+      m.line(0xff996640, .015, pt(1.31, .59 - i * .33, 0), pt(2.34, .59 - i * .33, 0));
+    return m;
+  }
 
-  static void serpent(
-      net.minecraft.nbt.CompoundTag session,
-      double now,
-      int origin,
-      net.minecraft.world.phys.Vec3 rendered,
-      boolean held,
-      float alarm,
-      PoseStack p,
-      MultiBufferSource b) {
-    double clock = dev.cybernetics2077.net.NetSerpent.clock(session, now);
-    var chain = dev.cybernetics2077.net.NetSerpent.chain(session, now);
-    for (int i = dev.cybernetics2077.net.NetSerpent.SEGMENTS - 1; i >= 0; i--) {
-      var at = chain[i];
-      var before = chain[Math.max(0, i - 1)];
-      var after = chain[Math.min(chain.length - 1, i + 1)];
-      var direction =
-          i == 0
-              ? dev.cybernetics2077.net.NetSerpent.pose(session, now).forward()
-              : before.subtract(after).normalize();
+  private static RogueMesh bead() {
+    var m = new RogueMesh();
+    var l = pt(-.12, 0, 0);
+    var r = pt(.12, 0, 0);
+    Vector3f[] edge = {pt(0, .155, 0), pt(0, 0, -.14), pt(0, -.155, 0), pt(0, 0, .14)};
+    m.fan(0xffffca7b, l, edge);
+    m.fan(0xffaf5f2e, r, edge);
+    m.line(0xbaffc958, .013, edge[0], edge[1], edge[2]);
+    return m;
+  }
+
+  private static RogueMesh pendant() {
+    var m = new RogueMesh();
+    // Suspended weight. Pivot is the bottom edge of the rail.
+    var a = pt(-.59, 0, 0);
+    var b = pt(.59, 0, 0);
+    var c = pt(.42, -.24, 0);
+    var d = pt(0, -.68, 0);
+    var e = pt(-.42, -.24, 0);
+    m.fan(0xffd58935, pt(0, -.19, -.37), a, b, c, d, e);
+    m.fan(0xff864433, pt(0, -.19, .37), a, b, c, d, e);
+    m.line(GOLD, .022, a, b);
+    m.line(AMBER, .013, c, d, e);
+    m.line(GOLD, .015, pt(-.42, -.168, -.219), pt(0, -.279, -.365), pt(.42, -.168, -.219));
+    m.flare(0x95ff8c1c, 0, -.25, -.38, .54, .074);
+    for (int j = -2; j <= 2; j++) {
+      double x = j * .128, y = -1.17 + abs(j) * .17;
+      m.line(0xb6fb8e41, .012, pt(x, -.32, 0), pt(x, y, 0));
+      m.line(GOLD, .027, pt(x, y, 0), pt(x, y - .089, 0));
+    }
+    return m;
+  }
+
+  private static RogueMesh seal() {
+    var m = new RogueMesh();
+    for (int i = 0; i < 4; i++) {
+      double a = i * PI / 2;
+      m.arc(0xb7f59543, .526, .014, 0, a + .075, a + 1.48, 12);
+      m.arc(GOLD, .569, .019, 0, a + .175, a + .41, 3);
+      for (int j = 0; j < 6; j++) {
+        double tick = a + .58 + j * .16;
+        m.line(AMBER, .009, polar(.565, tick, 0), polar(.6, tick, 0));
+      }
+    }
+    return m;
+  }
+
+  private static RogueMesh sign(int symbol) {
+    var m = new RogueMesh();
+    int sides = symbol == 1 ? 3 : 4;
+    double start = symbol == 2 ? PI / 4 : PI / 2;
+    int color =
+        switch (symbol) {
+          case 0 -> 0xff77e5e2;
+          case 1 -> 0xffeab965;
+          default -> 0xffe291d2;
+        };
+    m.arc(color, .379, .044, 0, start, start + 2 * PI, sides);
+    m.arc((color & 0xffffff) | 0x99000000, .285, .009, 0, start, start + 2 * PI, sides);
+    m.flare((color & 0xffffff) | 0x98000000, 0, 0, .01, .57, .57);
+    return m;
+  }
+
+  static void mercator(PoseStack p, Batch batch, CompoundTag s, float t) {
+    boolean carrying = s.getBoolean("carrying") && !s.getBoolean("done");
+    batch.add(p, VAULT);
+    p.pushPose();
+    p.translate(0, .23, -.7);
+    p.pushPose();
+    p.mulPose(Axis.ZP.rotation(-t * .012f));
+    batch.add(p, SEAL);
+    p.popPose();
+    if (carrying) batch.add(p, SIGNS[Math.floorMod(s.getInt("packetSymbol"), 3)]);
+    else {
+      p.mulPose(Axis.YP.rotation(t * .048f));
+      p.scale(1.42f, 2.52f, 1.42f);
+      batch.add(p, BEAD);
+    }
+    p.popPose();
+    float tilt = (float) (.091 * sin(.044 * t) + .026 * sin(.092 * t));
+    for (int side = -1; side <= 1; side += 2) {
       p.pushPose();
-      p.translate(origin + at.x - rendered.x, at.y - rendered.y, at.z - rendered.z);
-      p.mulPose(
-          new org.joml.Quaternionf()
-              .rotationTo(
-                  new Vector3f(0, 0, -1),
-                  new Vector3f((float) direction.x, (float) direction.y, (float) direction.z)));
-      if (i == 0) {
-        p.translate(0, 0, .87);
-        SKULL.draw(p, b);
-        for (int side : new int[] {-1, 1}) {
+      p.mulPose(Axis.ZP.rotation(tilt));
+      p.scale(side, 1, 1);
+      batch.add(p, BANK);
+      for (int j = 0; j < 3; j++) {
+        // A pause at each end makes the rows settle like a mechanical register.
+        double offset = .19 * tanh(3 * sin(t * .054 + side * j * 1.62 + side));
+        p.pushPose();
+        p.translate(1.825 + offset, .59 - j * .33, 0);
+        for (int k = -1; k <= 1; k++) {
           p.pushPose();
-          p.translate(side * .48, -.23, -.3);
-          p.mulPose(Axis.YP.rotation(side * (.24f + alarm * .002f)));
-          JAW.draw(p, b);
+          p.translate(k * .196, 0, 0);
+          batch.add(p, BEAD);
           p.popPose();
         }
-      } else {
-        float radius =
-            (float)
-                (.62
-                        * Math.pow(
-                            1 - i / (double) (dev.cybernetics2077.net.NetSerpent.SEGMENTS + 1), .55)
-                    + .06);
-        p.mulPose(Axis.ZP.rotation((float) Math.sin(clock * .025 - i * .2) * .12f));
-        p.scale(radius, radius, 1);
-        (held ? HELD_VERTEBRA : VERTEBRA).draw(p, b);
+        p.popPose();
       }
+      p.translate(1.825, -.38, 0);
+      p.mulPose(Axis.ZP.rotation(-side * tilt * .84f));
+      batch.add(p, PENDANT);
       p.popPose();
     }
   }

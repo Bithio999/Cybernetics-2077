@@ -66,7 +66,9 @@ public final class TrialsClientReview {
     NetNetwork.send(p);
   }
 
-  private static void stage(ServerPlayer p, int kind) {
+  static void stage(ServerPlayer p, int kind) {
+    var previous = NetRuntime.rogue(p);
+    if (previous != null) previous.discard();
     var s = NetRuntime.data(p);
     s.putInt("kind", kind);
     s.putInt("arenaX", 512 + (30 + kind) * 192);
@@ -80,8 +82,14 @@ public final class TrialsClientReview {
       }
     overview(p);
     NetEncounter.start(p);
-    var ai = NetRuntime.rogue(p);
-    if (ai != null) ai.kind(kind);
+    // Each arena is 192 blocks apart. Spawn the avatar in this arena, as beginArena does.
+    var ai = NetContent.ROGUE.get().create(p.serverLevel());
+    ai.kind(kind);
+    ai.owner(p.getUUID());
+    ai.setInvulnerable(true);
+    ai.moveTo(x + .5, 100, 244, 180, 0);
+    p.serverLevel().addFreshEntity(ai);
+    s.putUUID("rogue", ai.getUUID());
     NetNetwork.send(p);
   }
 

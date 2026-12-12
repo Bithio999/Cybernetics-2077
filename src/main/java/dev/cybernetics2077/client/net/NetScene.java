@@ -362,13 +362,12 @@ public final class NetScene {
     int origin = state.getInt("arenaX"), kind = state.getInt("kind");
     int color = dev.cybernetics2077.forbidden.ForbiddenKind.byIndex(kind).color;
     int[] order = state.getIntArray("order");
-    int demo = -1;
     long since = now - state.getLong("demoStart");
-    if (kind == 0
-        && since >= 0
-        && now < state.getLong("demoUntil")
-        && since % 24 < 16
-        && since / 24 < order.length) demo = order[(int) (since / 24)];
+    int demo =
+        kind == 0
+            ? NetAiGeometry.memoryAt(
+                order, since, state.getLong("demoUntil") - state.getLong("demoStart"))
+            : -1;
     for (int i = 0; i < NetEncounter.count(state); i++) {
       var v =
           NetEncounter.position(

@@ -14,7 +14,7 @@ final class NetPolyMaterial extends RenderStateShard {
         VertexFormat.Mode.QUADS,
         65536,
         false,
-        true,
+        false,
         RenderType.CompositeState.builder()
             .setShaderState(new ShaderStateShard(GameRenderer::getPositionColorShader))
             .setTransparencyState(glow ? LIGHTNING_TRANSPARENCY : TRANSLUCENT_TRANSPARENCY)

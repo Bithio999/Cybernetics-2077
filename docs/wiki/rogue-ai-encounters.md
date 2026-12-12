@@ -1,12 +1,14 @@
 # Rogue AI encounters
 
-[The Net](the-net.md) · [Forbidden Cyberware](forbidden-cyberware.md)
+[The Net](the-net.md) · [Forbidden Cyberware](forbidden-cyberware.md) · [Watch all three AIs in motion](../media/rogue-ai-0.45.0.mp4)
 
 Aim at a process and press **Use** for its usual action: Link objectives, Anchor gates or VORAX, and Phase Shift to cyan nodes. **Crouch + Use** on a PALINODE memory to Anchor the wave. You can also hold **V**, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. Aim at a process while holding the scanner to read its data automatically. The guide on your HUD explains your next action; a short central prompt shows the action, upload progress and its result. A chime and a green pulse confirm success; rejected or interrupted uploads explain what to change. Each AI has a **three-segment boss bar** that starts full and drains as you complete its three objectives. For VORAX, an empty bar unlocks the final cache; extract it to secure the architecture.
 
 ## PALINODE — repeat the memory
 
-**Watch the lights, then repeat their order.** Three rounds contain **4, 5 and 6 memories**. Each station has its own tone.
+**Watch the lights, then repeat their order.** Three rounds contain **4, 5 and 6 memories**. Each station has its own tone. One of PALINODE’s six glass panels opens in time with each light.
+
+![PALINODE’s memory panels and floating prism](../images/net-0.45.0/palinode.png)
 
 - Visit each memory and **Link within 5 blocks** in replay order.
 - A wrong link costs **18 integrity** and resets that sequence's links.
@@ -20,7 +22,9 @@ After playback, a corruption wave sweeps through the archive. Its **3-second war
 
 ## MERCATOR — match the packet
 
-**Carry the marked packet to the terminal with its matching symbol.** Complete **three deliveries**. Symbols are a diamond, triangle and square; their colours also differ.
+**Carry the marked packet to the terminal with its matching symbol.** Complete **three deliveries**. Look for a diamond, triangle or square. While you carry a packet, MERCATOR displays its symbol between the two moving counters.
+
+![MERCATOR displaying a square packet](../images/net-0.45.0/mercator-packet.png)
 
 1. **Link INTAKE** to collect your packet.
 2. Cross the timed gates and **Link the matching terminal within 5 blocks**. Later deliveries go farther into the arena.
@@ -35,6 +39,8 @@ The route starts with **one row of three gates**. A new row appears after each d
 ![Routing lanes and timed gates](../images/net-0.44.0/mercator-gate-row-3.png)
 
 ## VORAX — the segmented serpent
+
+![VORAX with its vision cone extending from the scanner](../images/net-0.45.0/vorax.png)
 
 A segmented serpent hunts through the open centre of a **five-deck cylindrical shaft**. Glowing rings and vertical accents outline its open sides. Walkways, gaps and thin cover screens rise **56 blocks** from the entrance to the top deck. Each screen has floor on both sides and room to walk around its ends.
 
@@ -52,10 +58,8 @@ Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**
 
 ![Five-deck cylindrical hunting shaft](../images/vorax-cover-0.44.1/vorax-accessible-cover-overview.png)
 
-![Segmented VORAX](../images/net-0.42.0/vorax-articulated-body.png)
+[See VORAX under Anchor](../images/net-0.45.0/vorax-held.png)
 
-[Watch the native patrol preview](../media/vorax-hunt-0.42.0.mp4).
-
-Components remain secured until disconnect, then arrive in your physical inventory. Physical combat cannot complete these encounters. Each link has an **8-minute encounter limit**.
+Physical combat cannot complete these encounters. Each link has an **8-minute encounter limit**.
 
 Secured components arrive after disconnecting. If your inventory is full, they stay saved and are delivered automatically when space opens. Collect held recovery items before reconnecting.
