@@ -177,13 +177,49 @@ public final class NetScene {
                 stroke(b, x, y, z + 1, x + 1, y, z + 1, .035f, color);
               if (NetArena.cover(kind, x, z)) {
                 if (!NetArena.cover(kind, x, z - 1))
-                  stroke(b, x, 103.04f, z, x + 1, 103.04f, z, .045f, color);
+                  stroke(
+                      b,
+                      x,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z,
+                      x + 1,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z,
+                      .045f,
+                      color);
                 if (!NetArena.cover(kind, x, z + 1))
-                  stroke(b, x, 103.04f, z + 1, x + 1, 103.04f, z + 1, .045f, color);
+                  stroke(
+                      b,
+                      x,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z + 1,
+                      x + 1,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z + 1,
+                      .045f,
+                      color);
                 if (!NetArena.cover(kind, x - 1, z))
-                  stroke(b, x, 103.04f, z, x, 103.04f, z + 1, .045f, color);
+                  stroke(
+                      b,
+                      x,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z,
+                      x,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z + 1,
+                      .045f,
+                      color);
                 if (!NetArena.cover(kind, x + 1, z))
-                  stroke(b, x + 1, 103.04f, z, x + 1, 103.04f, z + 1, .045f, color);
+                  stroke(
+                      b,
+                      x + 1,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z,
+                      x + 1,
+                      (kind == 0 ? y + 4 : 103.04f),
+                      z + 1,
+                      .045f,
+                      color);
               }
             }
           }
@@ -341,7 +377,12 @@ public final class NetScene {
       float x = (float) v.x, z = (float) v.z, y = (float) v.y;
       boolean anchor = state.getInt("anchorNode") == i && state.getLong("anchorUntil") > now;
       int tint = anchor || demo == i ? 0xffdfffff : (color & 0xffffff) | 0xd0000000;
-      if (kind == 0) {
+      if (kind == 0 && i == 6) {
+        line(out, m, x - .7f, y - .8f, z, x - .7f, y + .8f, z, .07f, 0xff72dce8);
+        line(out, m, x - .7f, y + .8f, z, x + .7f, y, z, .07f, 0xff72dce8);
+        line(out, m, x + .7f, y, z, x - .7f, y - .8f, z, .07f, 0xff72dce8);
+        ring(out, m, x, y - 1, z, 1.3f, .04f, 0xff72dce8);
+      } else if (kind == 0) {
         // Fragmented archive pages, not the transaction cards or surveillance lenses.
         for (int leaf = 0; leaf < 3; leaf++) {
           float yy = y + leaf * .25f;
@@ -354,23 +395,45 @@ public final class NetScene {
           ring(out, m, x, y, z, 1.7f, .08f, tint);
         }
       } else if (kind == 1) {
-        float width = i == 4 ? 1.3f : .85f;
-        line(out, m, x - width, y - .6f, z, x + width, y - .6f, z, .05f, tint);
-        line(out, m, x - width, y + 1.4f, z, x + width, y + 1.4f, z, .05f, tint);
-        line(out, m, x - width, y - .6f, z, x - width, y + 1.4f, z, .05f, tint);
-        line(out, m, x + width, y - .6f, z, x + width, y + 1.4f, z, .05f, tint);
-        for (int row = 0; row < 3; row++)
-          line(
-              out,
-              m,
-              x - width * .65f,
-              y + row * .3f,
-              z,
-              x + width * .65f,
-              y + row * .3f,
-              z,
-              .025f,
-              tint);
+        if (i >= 4 && i <= 6) {
+          boolean open = NetTrials.heldGate(state, now, i - 4);
+          int cycle =
+              Math.floorMod((int) (now - state.getLong("encounterStart") + (i - 4) * 80), 240);
+          boolean warning =
+              open
+                  && now >= state.getLong("anchorUntil")
+                  && cycle >= 90 - state.getInt("progress") * 20;
+          int gateColor = warning ? 0xffedbf70 : open ? 0xff72ead9 : 0xffed5778;
+          line(out, m, x - 2.6f, 97, z, x - 2.6f, 101.6f, z, .075f, gateColor);
+          line(out, m, x + 2.6f, 97, z, x + 2.6f, 101.6f, z, .075f, gateColor);
+          line(out, m, x - 2.6f, 101.6f, z, x + 2.6f, 101.6f, z, .07f, gateColor);
+          if (!open)
+            for (int row = 0; row < 8; row++)
+              line(
+                  out,
+                  m,
+                  x - 2.5f,
+                  97.1f + row * .55f,
+                  z - .03f,
+                  x + 2.5f,
+                  97.1f + row * .55f,
+                  z - .03f,
+                  .018f,
+                  0x90ed5778);
+        } else if (i == 7) {
+          for (int q = 0; q < 3; q++) {
+            float a = x - .8f + q * .55f;
+            line(out, m, a, y - .6f, z, a + .4f, y, z, .06f, 0xffe5986f);
+            line(out, m, a + .4f, y, z, a, y + .6f, z, .06f, 0xffe5986f);
+          }
+          ring(out, m, x, y - 1, z, 1.3f, .05f, 0xffe5986f);
+        } else {
+          int[] symbols = state.getIntArray("symbols");
+          int symbol =
+              i == 0 ? state.getInt("packetSymbol") : symbols.length == 3 ? symbols[i - 1] : i - 1;
+          packetSymbol(out, m, x, y, z, symbol, 1);
+          ring(out, m, x, y - 1, z, 1.15f, .035f, tint);
+        }
       } else if (i >= VoraxArena.FIRST_NODE) {
         phaseNode(out, m, state, i, x, y, z, t);
       } else if (i == 3) {
@@ -409,6 +472,21 @@ public final class NetScene {
       if (anchor)
         for (int r = 0; r < 3; r++) ring(out, m, x, y - .5f + r * .5f, z, 1.2f, .04f, 0xff8ef3ed);
     }
+    if (kind == 0 && !state.getBoolean("done") && now >= state.getLong("demoUntil")) {
+      double clock = NetTrials.waveClock(state, now);
+      int phase = NetPressure.wavePhase(clock, state.getInt("progress"));
+      double wave = NetPressure.waveZ(clock, state.getInt("progress"));
+      float z = (float) (Double.isFinite(wave) ? wave : 216),
+          y = NetArena.floor(0, 0, (int) z) + 1.05f;
+      if (phase < 160) {
+        int col = phase < 60 ? 0x90efb46b : 0xb0fa637d;
+        for (int row = 0; row < 9; row++)
+          line(out, m, origin - 28, y + row * .65f, z, origin + 28, y + row * .65f, z, .025f, col);
+        for (int x = -28; x <= 28; x += 4)
+          line(out, m, origin + x, y, z, origin + x, y + 5.2f, z, .035f, col);
+        rect(out, m, origin - 28, y, z - .15f, origin + 28, z + .15f, col);
+      }
+    }
     if (kind == 2 && !state.getBoolean("done"))
       serpentVision(out, m, state, now + e.getPartialTick().getGameTimeDeltaPartialTick(false));
     if (kind == 0 && order.length > 1) {
@@ -418,18 +496,28 @@ public final class NetScene {
               : state.getInt("route");
       for (int i = 1; i < count; i++) route(out, m, origin, kind, order[i - 1], order[i], t, color);
     }
-    if (kind == 1 && state.getInt("sourceNode") == 0)
-      for (int i = 1; i <= 3; i++)
-        route(
-            out,
-            m,
-            origin,
-            kind,
-            0,
-            i,
-            t,
-            state.getLong("badFlowUntil") > now ? 0xffec4b6e : color);
     buffers.endBatch(NetPolyMaterial.GLOW);
+  }
+
+  private static void packetSymbol(
+      VertexConsumer out, Matrix4f m, float x, float y, float z, int symbol, float scale) {
+    int sides = symbol == 1 ? 3 : 4;
+    double offset = symbol == 2 ? Math.PI / 4 : Math.PI / 2;
+    int color = new int[] {0xff77e5e2, 0xffeab965, 0xffe291d2}[Math.floorMod(symbol, 3)];
+    for (int i = 0; i < sides; i++) {
+      double a = offset + i * Math.PI * 2 / sides, b = offset + (i + 1) * Math.PI * 2 / sides;
+      line(
+          out,
+          m,
+          x + (float) Math.cos(a) * scale,
+          y + (float) Math.sin(a) * scale,
+          z,
+          x + (float) Math.cos(b) * scale,
+          y + (float) Math.sin(b) * scale,
+          z,
+          .065f,
+          color);
+    }
   }
 
   private static void phaseNode(
@@ -498,8 +586,16 @@ public final class NetScene {
     }
     float cursor = (float) Math.sin(time * 1.7 + n) * .65f;
     line(
-        out, m, x - tx * .48f, y + cursor, z - tz * .48f, x + tx * .48f, y + cursor, z + tz * .48f,
-        .06f, tint);
+        out,
+        m,
+        x - tx * .48f,
+        y + cursor,
+        z - tz * .48f,
+        x + tx * .48f,
+        y + cursor,
+        z + tz * .48f,
+        .06f,
+        tint);
     for (int digit = 0; digit <= n / 3; digit++)
       line(
           out,

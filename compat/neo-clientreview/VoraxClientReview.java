@@ -48,7 +48,7 @@ public final class VoraxClientReview {
   private static void select(int i) throws Exception {
     var f = ScannerClient.class.getDeclaredField("selectedProgram");
     f.setAccessible(true);
-    f.setInt(null, i);
+    f.setInt(null,Math.max(0,i-1));
   }
 
   private static void camera(ServerPlayer p, Vec3 local, Vec3 look) {
@@ -228,7 +228,7 @@ public final class VoraxClientReview {
                   p,
                   new Vec3(v.x - NetEncounter.origin(p), v.y - 1, v.z - 2),
                   v.subtract(new Vec3(NetEncounter.origin(p), 0, 0)));
-              NetEncounter.interact(p, 0, i);
+              s.putLong("scanReady",0);NetEncounter.interact(p, 0, i);
               NetEncounter.interact(p, 1, i);
             }
             check(

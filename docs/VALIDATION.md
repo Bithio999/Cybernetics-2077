@@ -1,5 +1,13 @@
 # Validation
 
+## Recall, delivery and automatic scanning (NeoForge 0.43.0)
+
+**152 JVM tests, all 39 focused Net GameTests standalone, the same 39 with TaCZ/Tweaks, and the native client review pass.** The dedicated test-template namespace supports focused execution without removing Net tests from the normal full suite. Coverage includes new recall/replay/wave, packet/cost/gate, queued-cancellation and automatic-read cases, alongside all existing projection, VORAX and reward-recovery regressions.
+
+The native review uses actual scanner/network reads and Link clicks, queue resolution for all recall rounds and deliveries, VORAX read proof, and inventory plus typed-component return. Test positions are arranged between uploads; this does not establish manual difficulty balance. Earlier broad runs produced intermittent failures in unchanged combat/contact and temporal timing fixtures; the full suite is **not reported as passing**.
+
+[Implementation](development/NET-TRIALS-0.43.0.md) · [Results and broader-suite limits](review/results/net-trials-0.43.0.json) · [Captures](PREVIEWS.md#recall-delivery-and-automatic-scanning--0430). Production package and strict wiki checks pass. Forge remains **0.20.0**, unchanged.
+
 ## Encounter boss-bar HUD (NeoForge 0.42.1)
 
 **150 JVM tests and the clean production build pass.** The native rendering fixture covers all three AIs at each of four completion states, VORAX's empty-but-unsecured and secured states, and a 320×240 GUI. **All 36 sampled segment centres match the expected three/two/one/zero remaining segments.** These are seeded progress snapshots for UI validation, not new encounter walkthroughs. No server encounter logic changes; the server suites from 0.42.0 remain the latest gameplay checks.

@@ -1,5 +1,7 @@
 # Developer notes
 
+[Recall, delivery and automatic scanning — 0.43.0](NET-TRIALS-0.43.0.md)
+
 [VORAX hunting shaft and Phase Shift — 0.42.0](VORAX-SHAFT-0.42.0.md)
 
 [Net recovery and temporal feedback — 0.41.1](NET-AND-TEMPORAL-FIXES-0.41.1.md)

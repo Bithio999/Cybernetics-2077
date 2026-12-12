@@ -2,36 +2,39 @@
 
 [The Net](the-net.md) · [Forbidden Cyberware](forbidden-cyberware.md)
 
-Hold **V**, aim at a process, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. The guide on your HUD explains your next action; scanner feedback explains rejected uploads. Each AI has a **three-segment boss bar** that starts full and drains as you complete its three objectives. For VORAX, an empty bar unlocks the final cache; extract it to secure the architecture.
+Hold **V**, aim at a process, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. Aim at a process while holding the scanner to read its data automatically. The guide on your HUD explains your next action; scanner feedback explains rejected uploads. Each AI has a **three-segment boss bar** that starts full and drains as you complete its three objectives. For VORAX, an empty bar unlocks the final cache; extract it to secure the architecture.
 
-## PALINODE — the broken archive
+## PALINODE — repeat the memory
 
-Cross stepped islands and narrow bridges to restore three memories. Watch the light and listen to the chimes: the sequences grow from **3 to 4 to 5 fragments**, spread among six archive stations.
+**Watch the lights, then repeat their order.** Three rounds contain **4, 5 and 6 memories**. Each station has its own tone.
 
-1. Watch the replay. The first round shows practice step numbers when inspected.
-2. **Inspect the first fragment**, then **Anchor** it. Preservation lasts **44 seconds**.
-3. **Link** the remaining fragments in their replay order.
+- Visit each memory and **Link within 5 blocks** in replay order.
+- A wrong link costs **18 integrity** and resets that sequence's links.
+- Link the triangular **REPLAY terminal** to watch the same sequence again. Replaying resets your current links; completed rounds remain.
 
-Later rounds require remembering the sequence. Wrong links cost **12 integrity** and reset the links to the preserved source. If you lose the sequence, wait for its replay. Falling costs integrity and returns you to the entrance. Jump up the stepped bridges as you advance.
+After playback, a corruption wave sweeps through the archive. Its **3-second warning** shows where it starts. Shelter behind nearby cover or **Anchor a memory** to hold the wave for **15 seconds**; Anchor recharges in **24 seconds**. The held wave still hurts if you stand in it. Each hit costs **22 integrity**. Waves repeat every **15 / 13 / 11 seconds** as rounds advance.
 
 **Reward:** [PALINODE Component](palinode-component.md), for the Temporal Echo Regulator.
 
-![Broken archive gallery](../images/net-0.39.0/palinode-gallery.png)
+![Archive memories and cover](../images/net-trials-0.43.0/palinode-replay.png)
 
-## MERCATOR — the contract vaults
+## MERCATOR — match the packet
 
-Three separate bays contain contracts; the signed ledger stands at the far end. Complete **three transfers**.
+**Carry the marked packet to the terminal with its matching symbol.** Complete **three deliveries**. Symbols are a diamond, triangle and square; their colours also differ.
 
-1. **Inspect the ledger** to learn its required recipient, seal and maximum fee.
-2. Visit the bays and **Inspect their contracts within 10 blocks**. Only one satisfies every condition. MERCATOR's spoken recommendation can be false.
-3. **Anchor the ledger** to freeze its terms for **40 seconds**.
-4. **Link INTAKE** near the entrance, then **Link your verified contract**.
+1. **Link INTAKE** to collect your packet.
+2. Cross the timed gates and **Link the matching terminal within 5 blocks**. Later deliveries go farther into the arena.
+3. Return to INTAKE for the next packet.
 
-Both the ledger and chosen contract must have been read. Accepting a bad contract costs **22 integrity**; a valid transfer repairs **5**. Unfrozen terms change after **45 seconds**, invalidating previous inspections.
+Carrying drains **3 / 4 / 5 integrity per second**. Returning a packet to INTAKE stops its drain. A correct delivery restores **10 integrity**; a wrong terminal costs **18** and leaves the packet with you.
+
+Gates cycle every **12 seconds**, with staggered openings. Cyan means open; red means closed. Opening windows shrink from **5.5 to 4.5 to 3.5 seconds**. **Anchor a gate** to hold it open for **8 seconds**, with a **12-second recharge**. Plan your crossing before collecting the packet.
+
+The optional **EXPRESS RELAY** skips the crossing for **30 / 40 / 50 integrity**, shown in its scanner data. Link it while carrying to accept the fee. It works once per delivery and still requires linking the destination terminal.
 
 **Reward:** [MERCATOR Component](mercator-component.md), for the Distributed Pain Matrix.
 
-![Separate contract vaults](../images/net-0.39.0/mercator-vaults.png)
+![Routing lanes and timed gates](../images/net-trials-0.43.0/mercator-routes.png)
 
 ## VORAX — the segmented serpent
 
@@ -43,7 +46,7 @@ VORAX varies its routes near your level. Its body follows its head with a travel
 
 Exposure fills trace; full trace costs **25 integrity**. Breaking sight lets trace fall. Release one seal on each of **decks 2, 3 and 4**, in any order, then extract from the **top-deck cache**.
 
-**Inspect** each seal, then **Link** it from within **7 blocks**. Stay unseen and nearby throughout the **1.6-second upload**. An interrupted upload refunds its RAM. After all three seals are released, reach the upper architecture cache and Link it while unseen to extract. **Three released seals unlock the cache; the encounter is complete when the HUD says ARCHITECTURE SECURED.**
+**Scan** each seal, then **Link** it from within **7 blocks**. Stay unseen and nearby throughout the **1.6-second upload**. An interrupted upload refunds its RAM. After all three seals are released, reach the upper architecture cache and Link it while unseen to extract. **Three released seals unlock the cache; the encounter is complete when the HUD says ARCHITECTURE SECURED.**
 
 Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**. Its cone still detects you in the held direction. Use that window to cross behind it or Phase Shift to another deck. The body and cone turn cyan while held, then resume smoothly. Anchor has a **12-second recharge**.
 

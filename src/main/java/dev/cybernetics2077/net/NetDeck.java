@@ -9,15 +9,24 @@ import net.minecraft.server.level.ServerPlayer;
 public final class NetDeck {
   public static final int RAM = 8, QUEUE = 3;
   private static final int[] COST = {0, 1, 2, 2}, UPLOAD = {6, 8, 12, 12};
-  private static final String[] NAME = {"Inspect", "Link / Sever", "Anchor", "Phase Shift"},
-      ICON = {"inspect", "link", "anchor", "phase"},
+  private static final String[] NAME = {"", "Link / Sever", "Anchor", "Phase Shift"},
+      ICON = {"", "link", "anchor", "phase"},
       SUMMARY =
           {
-            "Read the process's signed data",
-            "Connect records or release an architecture seal",
+            "",
+            "Link memories, collect/deliver packets or release a seal",
             "Preserve a process for 8 seconds",
             "Teleport to a cyan phase node · 28m range · 5s recharge"
           };
+
+  public static void cancel(ServerPlayer p) {
+    var s = NetRuntime.data(p);
+    int refund = 0;
+    for (var raw : s.getList("netUploads", Tag.TAG_COMPOUND))
+      refund += ((CompoundTag) raw).getInt("cost");
+    s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + refund));
+    s.remove("netUploads");
+  }
 
   public static void reset(ServerPlayer p) {
     var s = NetRuntime.data(p);
@@ -31,6 +40,7 @@ public final class NetDeck {
     return NetRuntime.active(p)
         && NetRuntime.inNet(p)
         && NetEncounter.inside(p)
+        && NetRuntime.data(p).getBoolean("encounterStarted")
         && !NetRuntime.data(p).getBoolean("done")
         && !NetRuntime.breaching(p)
         && p.isAlive()
@@ -38,7 +48,7 @@ public final class NetDeck {
   }
 
   public static boolean enqueue(ServerPlayer p, int tool) {
-    if (tool < 0 || tool > 3 || !available(p)) return false;
+    if (tool < 1 || tool > 3 || !available(p)) return false;
     var s = NetRuntime.data(p);
     long now = p.level().getGameTime();
     if (now < s.getLong("netUploadReady")) return false;
@@ -49,6 +59,18 @@ public final class NetDeck {
         && target < 4
         && p.distanceToSqr(NetEncounter.node(p, target)) > 49) {
       s.putString("info", "APPROACH // Remain within 7 blocks while linking a seal or cache.");
+      NetNetwork.send(p);
+      return false;
+    }
+    if (tool == 1 && s.getInt("kind") < 2 && p.distanceToSqr(NetEncounter.node(p, target)) > 25) {
+      s.putString("info", "APPROACH // Link within 5 blocks.");
+      NetNetwork.send(p);
+      return false;
+    }
+    if (s.getInt("kind") == 0
+        && now < s.getLong("demoUntil")
+        && (tool == 2 || tool == 1 && target != 6)) {
+      s.putString("info", "WATCH // Let the replay finish first.");
       NetNetwork.send(p);
       return false;
     }
@@ -101,6 +123,11 @@ public final class NetDeck {
         && (NetEncounter.spotted(p)
             || p.distanceToSqr(NetEncounter.node(p, q.getInt("target"))) > 49))
       q.putBoolean("interrupted", true);
+    if (q.getInt("kind") == 1
+        && s.getInt("kind") < 2
+        && (!NetEncounter.reachable(p, q.getInt("target"))
+            || p.distanceToSqr(NetEncounter.node(p, q.getInt("target"))) > 25))
+      q.putBoolean("interrupted", true);
     if (now < q.getLong("finish")) return;
     queue.remove(0);
     s.put("netUploads", queue);
@@ -134,7 +161,7 @@ public final class NetDeck {
     t.putInt("ramMax", RAM);
     t.putInt("queueLimit", QUEUE);
     var programs = new ListTag();
-    for (int i = 0; i < (s.getInt("kind") == 2 ? 4 : 3); i++) {
+    for (int i = 1; i < (s.getInt("kind") == 2 ? 4 : 3); i++) {
       var q = new CompoundTag();
       q.putInt("kind", i);
       q.putBoolean("net", true);
@@ -147,9 +174,9 @@ public final class NetDeck {
           "summary",
           i == 2
               ? (NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.PALINODE
-                  ? "Preserve the source for 44 seconds"
+                  ? "Hold the corruption wave for 15 seconds"
                   : NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.MERCATOR
-                      ? "Freeze ledger terms for 40 seconds"
+                      ? "Hold a gate open for 8 seconds"
                       : "Hold VORAX patrol for 8 seconds")
               : SUMMARY[i]);
       q.putLong(

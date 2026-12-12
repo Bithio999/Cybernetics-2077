@@ -44,25 +44,40 @@ public final class NetHud {
       }
       if (arena && !s.getBoolean("done")) {
         int kind = s.getInt("kind");
-        String guide =
-            kind == 0
-                ? (now < s.getLong("demoUntil")
-                    ? "WATCH THE REPLAY · " + s.getInt("sequenceLength") + " MEMORIES"
-                    : s.getLong("anchorUntil") > now
-                        ? "LINK THE REPLAY ORDER · "
-                            + s.getInt("route")
-                            + " / "
-                            + s.getInt("sequenceLength")
-                        : "INSPECT THE FIRST MEMORY → ANCHOR ITS SOURCE")
-                : kind == 1
-                    ? (s.getLong("anchorUntil") > now
-                        ? (s.getInt("sourceNode") == 0
-                            ? "LINK A VERIFIED CONTRACT"
-                            : "TERMS FROZEN → LINK INTAKE")
-                        : "INSPECT LEDGER + OFFERS · COMPARE RECIPIENT, SEAL AND FEE")
-                    : s.getInt("disabled") == 7
-                        ? "REACH THE UPPER CACHE → LINK UNSEEN TO EXTRACT"
-                        : "PHASE SHIFT BETWEEN DECKS → LINK SEALS UNSEEN";
+        String guide;
+        if (kind == 0) {
+          int phase =
+              dev.cybernetics2077.net.NetPressure.wavePhase(
+                  dev.cybernetics2077.net.NetTrials.waveClock(s, now), s.getInt("progress"));
+          guide =
+              now < s.getLong("demoUntil")
+                  ? "WATCH THE LIGHTS · " + s.getInt("sequenceLength") + " MEMORIES"
+                  : (now < s.getLong("anchorUntil")
+                          ? "WAVE HELD"
+                          : phase < 60
+                              ? "WAVE IN " + (3 - phase / 20) + "s"
+                              : phase < 160 ? "CORRUPTION WAVE · USE COVER" : "REPEAT THE LIGHTS")
+                      + " · LINK "
+                      + s.getInt("route")
+                      + " / "
+                      + s.getInt("sequenceLength")
+                      + " · REPLAY TERMINAL TO WATCH AGAIN";
+        } else if (kind == 1)
+          guide =
+              s.getBoolean("carrying")
+                  ? "DELIVER "
+                      + dev.cybernetics2077.net.NetTrials.symbol(s.getInt("packetSymbol"))
+                      + " · INTEGRITY DRAIN "
+                      + dev.cybernetics2077.net.NetPressure.drainRate(s.getInt("progress"))
+                      + "/s · ANCHOR OPENS A GATE"
+                  : "LINK INTAKE TO COLLECT "
+                      + dev.cybernetics2077.net.NetTrials.symbol(s.getInt("packetSymbol"))
+                      + " · MATCH ITS SYMBOL AT THE DESTINATION";
+        else
+          guide =
+              s.getInt("disabled") == 7
+                  ? "REACH THE UPPER CACHE → LINK UNSEEN TO EXTRACT"
+                  : "PHASE SHIFT BETWEEN DECKS → LINK SEALS UNSEEN";
         if (kind == 2 && s.getInt("alarm") > 0)
           guide = "TRACE " + s.getInt("alarm") + "% · " + guide;
         guide = c.fit(guide, w * .8f, 11, false);
@@ -150,7 +165,7 @@ public final class NetHud {
             : kind == 2 && target == 3
                 ? "SEALS RELEASED · EXTRACT THE UPPER CACHE"
                 : new String[] {
-                      "RESTORE THE ARCHIVE", "VERIFY THE CONTRACTS", "RELEASE THE THREE SEALS"
+                      "RESTORE THE ARCHIVE", "DELIVER THE THREE PACKETS", "RELEASE THE THREE SEALS"
                     }
                     [kind];
     c.body(

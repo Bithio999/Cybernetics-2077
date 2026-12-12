@@ -154,6 +154,10 @@ public final class NetRuntime {
           "phaseAt",
           "phaseNode"
         }) if (s.contains(key)) t.put(key, s.get(key).copy());
+    for (String key :
+        new String[] {
+          "symbols", "packetSymbol", "carrying", "waveEpoch", "wavePaused", "waveHoldStart"
+        }) if (s.contains(key)) t.put(key, s.get(key).copy());
     t.putDouble("frozenHeading", s.getDouble("frozenHeading"));
     t.putFloat("integrity", s.contains("integrity") ? s.getFloat("integrity") : 100);
     t.putLong("time", p.level().getGameTime());
@@ -477,6 +481,10 @@ public final class NetRuntime {
     if (action == 0) {
       s.putString("screen", "uplink");
       open(p);
+      return;
+    }
+    if (action == 44) {
+      NetEncounter.scan(p);
       return;
     }
     if (action >= 40 && action <= 43) {

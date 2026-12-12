@@ -1,5 +1,13 @@
 # Development preview archive
 
+## Recall, delivery and automatic scanning — 0.43.0
+
+[PALINODE replay](images/net-trials-0.43.0/palinode-replay.png) · [Corruption wave](images/net-trials-0.43.0/palinode-corruption-wave.png) · [Automatic scanner data](images/net-trials-0.43.0/automatic-scanner-read.png) · [Restored archive](images/net-trials-0.43.0/palinode-restored.png).
+
+[MERCATOR lanes and gates](images/net-trials-0.43.0/mercator-routes.png) · [Packet label](images/net-trials-0.43.0/mercator-packet-data.png) · [Carrying](images/net-trials-0.43.0/mercator-carrying.png) · [Deliveries complete](images/net-trials-0.43.0/mercator-delivered.png) · [VORAX automatic seal read](images/net-trials-0.43.0/vorax-automatic-seal-read.png).
+
+The native fixture exercises actual scanner reads and Link clicks, queued completion of all recall rounds and matching deliveries, and typed component plus original inventory return. Test positions are arranged between uploads. These software OpenGL captures verify presentation and execution, not manual difficulty or hardware performance.
+
 ## Segmented encounter boss bars — 0.42.1
 
 [Full PALINODE bar](images/net-hud-0.42.1/palinode-0.png) · [One objective completed](images/net-hud-0.42.1/palinode-1.png) · [Two MERCATOR transfers completed](images/net-hud-0.42.1/mercator-2.png) · [VORAX seals released / cache still required](images/net-hud-0.42.1/vorax-3.png) · [Architecture secured](images/net-hud-0.42.1/vorax-secured.png) · [320×240 GUI](images/net-hud-0.42.1/boss-bar-small.png).

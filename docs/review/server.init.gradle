@@ -1,4 +1,5 @@
 gradle.projectsEvaluated {
+ rootProject.neoForge.runs.gameTestServer.systemProperty('neoforge.enabledGameTestNamespaces', rootProject.hasProperty('cyberNetOnly') ? 'cybernetics2077_net' : 'cybernetics2077,cybernetics2077_net')
  rootProject.sourceSets.main.java.srcDir(rootProject.file('docs/review'))
  rootProject.sourceSets.main.java.exclude('**/AnimationClientReview.java', '**/AnimationPixelProbe.java', '**/IconicClientReview.java', '**/BubbleClientReview.java', '**/TrailCameraReview.java', '**/HandsClientReview.java', '**/TrailClientReview.java', '**/SandevistanClientReview.java', '**/ExpansionClientReview.java', '**/EnhancedClientReview.java', '**/EnhancedAssetReviewScreen.java')
  rootProject.sourceSets.main.java.exclude('**/HacksClientReview.java', '**/StockClientReview.java', '**/ContractClientReview.java', '**/CityAssetReviewScreen.java', '**/CityClientReview.java', '**/CyberwareClientReview.java', '**/ContentClientReview.java', '**/AugmentClientReview.java', '**/NativeHandReferenceReview.java', '**/ArmSkinBoundsReview.java', '**/RecordingFrames.java')

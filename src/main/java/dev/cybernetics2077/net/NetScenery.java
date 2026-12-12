@@ -60,6 +60,7 @@ public final class NetScenery {
           if (old.equals(next)) continue;
           boolean material =
               old.isAir()
+                  || old.is(Blocks.RED_STAINED_GLASS)
                   || old.is(Blocks.BLACK_CONCRETE)
                   || old.is(Blocks.POLISHED_DEEPSLATE)
                   || old.is(Blocks.POLISHED_DEEPSLATE_SLAB)

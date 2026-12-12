@@ -205,6 +205,8 @@ public final class ScannerClient {
     if (!active() || m.level == null) return;
     if (net()) {
       netTarget();
+      if (focus <= -100 && m.player.tickCount % 8 == 0)
+        dev.cybernetics2077.client.net.NetClient.send(44);
       return;
     }
     if (m.player.tickCount % 8 == 0) dev.cybernetics2077.client.ui.AugmentClient.action(10);
@@ -563,12 +565,8 @@ public final class ScannerClient {
               .clip(eye, end);
       if (hit.isPresent()
           && eye.distanceTo(hit.get()) < closest
-          && dev.cybernetics2077.net.NetEncounter.visible(
-              mc.level,
-              eye,
-              dev.cybernetics2077.net.NetEncounter.position(
-                  s, i, mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false)),
-              mc.player)) {
+          && dev.cybernetics2077.net.NetEncounter.visibleProcess(
+              mc.level, eye, position, mc.player, s.getInt("kind"), i, s.getInt("arenaX"))) {
         closest = eye.distanceTo(hit.get());
         focus = -100 - i;
       }
@@ -579,11 +577,13 @@ public final class ScannerClient {
       target.putString(
           "role",
           new String[] {
-                "MEMORY RECONSTRUCTION", "SIGNED CONTRACT DATA", "SERPENT / VERTICAL INFILTRATION"
+                "MEMORY RECONSTRUCTION",
+                "MATCHING-SYMBOL DELIVERY",
+                "SERPENT / VERTICAL INFILTRATION"
               }
               [s.getInt("kind")]);
       if (s.getInt("kind") == 1 && node >= 1 && node <= 3)
-        target.putString("role", "SEALED CONTRACT // READ WITHIN 10 BLOCKS");
+        target.putString("role", "DELIVERY TERMINAL // MATCH THE PACKET SYMBOL");
       target.putString("verified", s.getInt("inspected") == node ? s.getString("verified") : "");
       if (s.getInt("kind") == 2 && node >= dev.cybernetics2077.net.VoraxArena.FIRST_NODE) {
         target.putString("role", "PUBLIC TRAVERSAL NODE");
@@ -642,14 +642,14 @@ public final class ScannerClient {
     if (verified.isEmpty())
       verified =
           focus <= -100
-              ? "Encrypted. Upload Inspect to read this record."
+              ? "Reading process data… Keep the scanner aimed at it."
               : "Aim at a floating process. Scroll to choose a tool; click to upload.";
     wrapped(c, verified, 1410, 621, 375, 16, 0xffc3dfe7, 3);
     c.line(1410, 706, 1788, 706, 1, 0x805999a4);
     String info = s.getString("info");
     wrapped(
         c,
-        info.startsWith("INSPECT //") ? "Signed record retrieved." : info,
+        info.startsWith("SCAN //") ? "Signed record retrieved." : info,
         1410,
         722,
         375,

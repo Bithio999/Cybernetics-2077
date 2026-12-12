@@ -91,10 +91,11 @@ public final class NetGameTests {
   static void tool(ServerPlayer p, int tool, int node) {
     var v = NetEncounter.node(p, node);
     p.setPos(v.x, v.y - 1, v.z - 2);
+    if (tool == 0) NetRuntime.data(p).putLong("scanReady", 0);
     NetEncounter.interact(p, tool, node);
   }
 
-  @GameTest(template = "empty", batch = "netDimension")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netDimension")
   public static void privatePlatformsGenerateDeterministicallyAndStayBounded(GameTestHelper h) {
     var level = h.getLevel().getServer().getLevel(NetContent.NET);
     h.assertTrue(
@@ -120,7 +121,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netProjection")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netProjection")
   public static void gearlessChairEntryEscrowsInventoryAndDisablesAllImplants(GameTestHelper h) {
     var p = player(h);
     p.getInventory().setItem(0, new ItemStack(Items.DIAMOND, 5));
@@ -158,7 +159,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netStats")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netStats")
   public static void bodyStatsEffectsAttributesAndExperienceSurviveProjection(GameTestHelper h) {
     var p = player(h);
     var attr = p.getAttribute(Attributes.ATTACK_DAMAGE);
@@ -201,7 +202,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPrerequisites")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netPrerequisites")
   public static void remoteTerminalAndLowCredBreachRejectedButChairNeedsNoCyberdeck(
       GameTestHelper h) {
     var p = player(h);
@@ -233,7 +237,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netBodyDamage")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netBodyDamage")
   public static void physicalDamageRestoresBodyThenAppliesNormalDamageOnce(GameTestHelper h) {
     var p = player(h);
     p.setHealth(80);
@@ -253,7 +257,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPersistence")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netPersistence")
   public static void savedEscrowRecoversExactlyOnceAndQuarantinesReceivedItems(GameTestHelper h) {
     var p = player(h);
     p.getInventory().setItem(0, new ItemStack(Items.EMERALD, 11));
@@ -284,7 +288,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netAvatarFatal")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netAvatarFatal")
   public static void avatarExhaustionPreservesPhysicalHealthAndInventory(GameTestHelper h) {
     var p = player(h);
     p.getInventory().setItem(0, new ItemStack(Items.EMERALD, 11));
@@ -305,7 +309,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netCrossingPermission")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netCrossingPermission")
   public static void crossingRejectsExpiredOffCenterAndUnfinishedHandshakes(GameTestHelper h) {
     var p = player(h);
     linked(h, p);
@@ -333,7 +340,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netIsolation")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netIsolation")
   public static void concurrentLinksAllocateSeparateOwnedArenas(GameTestHelper h) {
     var a = player(h);
     var b = player(h);
@@ -351,24 +358,21 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPalinode")
-  public static void palinodeRequiresAnchoredOrderedReconstructionAndRewardsOnlyOnReturn(
-      GameTestHelper h) {
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netPalinode")
+  public static void palinodeRequiresOrderedRecallAndRewardsOnlyOnReturn(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.PALINODE);
     try {
       var s = NetRuntime.data(p);
       for (int round = 0; round < 3; round++) {
         s.putLong("demoUntil", p.level().getGameTime() - 1);
-        var order = s.getIntArray("order");
-        tool(p, 1, order[1]);
-        h.assertTrue(s.getInt("progress") == round, "Unanchored route accepted");
-        tool(p, 0, order[0]);
-        h.assertTrue(s.getString("verified").contains("SOURCE"), "Inspection missing");
-        s.putLong("anchorReady", 0);
-        tool(p, 2, order[0]);
-        for (int i = 1; i < order.length; i++) tool(p, 1, order[i]);
-        h.assertTrue(s.getInt("progress") == round + 1, "Valid route rejected");
+        int[] order = s.getIntArray("order");
+        h.assertTrue(order.length == 4 + round, "Incorrect memory difficulty");
+        tool(p, 1, (order[0] + 1) % 6);
+        h.assertTrue(
+            s.getInt("route") == 0 && s.getInt("progress") == round, "Wrong link advanced");
+        for (int node : order) tool(p, 1, node);
+        h.assertTrue(s.getInt("progress") == round + 1, "Valid sequence rejected");
       }
       tool(p, 1, 0);
       NetRuntime.reward(p);
@@ -386,29 +390,26 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netMercator")
-  public static void mercatorTruthDiffersFromClaimsAndRevisedTransactionsRequireAnchoredLedger(
-      GameTestHelper h) {
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netMercator")
+  public static void mercatorRequiresMatchingCarriedPacketsForThreeDeliveries(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.MERCATOR);
     try {
       var s = NetRuntime.data(p);
       for (int round = 0; round < 3; round++) {
-        int good = s.getInt("goodNode");
-        tool(p, 1, 0);
+        int[] symbols = s.getIntArray("symbols");
+        int good = 1;
+        for (int i = 0; i < 3; i++) if (symbols[i] == s.getInt("packetSymbol")) good = i + 1;
         tool(p, 1, good);
-        h.assertTrue(s.getInt("progress") == round, "Unread terms accepted");
-        tool(p, 0, 4);
-        tool(p, 0, good);
-        h.assertTrue(s.getString("verified").contains("YOU"), "Signed recipient hidden");
+        h.assertTrue(s.getInt("progress") == round, "Delivery without packet accepted");
         tool(p, 1, 0);
+        h.assertTrue(s.getBoolean("carrying"), "Packet not collected");
+        tool(p, 1, good % 3 + 1);
+        h.assertTrue(
+            s.getInt("progress") == round && s.getBoolean("carrying"),
+            "Wrong terminal consumed packet");
         tool(p, 1, good);
-        h.assertTrue(s.getInt("progress") == round, "Live unanchored terms accepted");
-        s.putLong("anchorReady", 0);
-        tool(p, 2, 4);
-        tool(p, 1, 0);
-        tool(p, 1, good);
-        h.assertTrue(s.getInt("progress") == round + 1, "Signed transaction rejected");
+        h.assertTrue(s.getInt("progress") == round + 1, "Matching packet rejected");
       }
       h.assertTrue(s.getBoolean("done") && s.getInt("pendingComponents") == 2, "Wrong reward");
     } finally {
@@ -417,8 +418,8 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netVorax")
-  public static void voraxRequiresInspectedUnseenSealsAtDifferentHeightsAndCacheExtraction(
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netVorax")
+  public static void voraxRequiresScannedUnseenSealsAtDifferentHeightsAndCacheExtraction(
       GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -460,7 +461,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netToolRange")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netToolRange")
   public static void toolsRejectRemoteAndInvalidNodesAndWrongMercatorTransferDamagesIntegrity(
       GameTestHelper h) {
     var p = player(h);
@@ -470,15 +471,13 @@ public final class NetGameTests {
       p.setPos(s.getInt("arenaX"), 97, 200);
       NetEncounter.interact(p, 0, 3);
       h.assertTrue(s.getString("verified").isEmpty(), "Remote tool accepted");
-      int wrong = s.getInt("goodNode") % 3 + 1;
-      tool(p, 0, 4);
-      tool(p, 0, wrong);
-      s.putLong("anchorReady", 0);
-      tool(p, 2, 4);
+      int correct = 1;
+      for (int i = 0; i < 3; i++)
+        if (s.getIntArray("symbols")[i] == s.getInt("packetSymbol")) correct = i + 1;
       tool(p, 1, 0);
-      tool(p, 1, wrong);
+      tool(p, 1, correct % 3 + 1);
       h.assertTrue(
-          s.getFloat("integrity") == 78 && s.getInt("progress") == 0,
+          s.getFloat("integrity") == 82 && s.getInt("progress") == 0,
           "Siphon consequences missing");
     } finally {
       cleanup(p);
@@ -486,7 +485,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netObstructedOrigin")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netObstructedOrigin")
   public static void blockedOriginReturnsNearbyWithoutErasingTheObstruction(GameTestHelper h) {
     var p = player(h);
     var origin = p.blockPosition();
@@ -508,7 +510,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netChairBreak")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netChairBreak")
   public static void breakingEitherChairHalfDropsOneItemAndRemovesThePair(GameTestHelper h) {
     var p = player(h);
     try {
@@ -549,7 +551,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netFreshEncounter")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netFreshEncounter")
   public static void aNewLinkCannotReuseAnOldExposedThreadOrScheduledPrediction(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -580,24 +585,35 @@ public final class NetGameTests {
     p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v);
   }
 
-  @GameTest(template = "empty", batch = "netVirtualDeck", timeoutTicks = 100)
-  public static void virtualDeckUploadsInspectAndAnchorWithoutEnablingPhysicalEquipment(
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netVirtualDeck",
+      timeoutTicks = 100)
+  public static void scannerReadsForFreeAndDeckUploadsAnchorWithoutPhysicalEquipment(
       GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.PALINODE);
     var s = NetRuntime.data(p);
     int source = s.getIntArray("order")[0];
     aim(p, source);
-    h.assertTrue(NetDeck.enqueue(p, 0), "Inspect could not queue");
-    h.assertTrue(s.getInt("inspected") == -1, "Upload executed before its duration");
+    NetRuntime.command(p, 44);
+    h.assertTrue(
+        s.getInt("inspected") == source
+            && !s.getString("verified").isEmpty()
+            && s.getList("netUploads", 10).isEmpty()
+            && s.getFloat("netRam") == 8,
+        "Automatic scan did not reveal data for free");
+    h.assertTrue(!NetDeck.enqueue(p, 0), "Removed Inspect tool still queues");
     h.runAfterDelay(
         7,
         () -> {
           NetDeck.tick(p);
           h.assertTrue(
               s.getInt("inspected") == source && !s.getString("verified").isEmpty(),
-              "Inspect upload did not resolve");
+              "Automatic read did not persist");
           s.putLong("netUploadReady", 0);
+          s.putLong("demoUntil", p.level().getGameTime() - 1);
           h.assertTrue(
               NetDeck.enqueue(p, 2) && s.getFloat("netRam") == 6, "Anchor did not reserve two RAM");
           h.runAfterDelay(
@@ -612,7 +628,7 @@ public final class NetGameTests {
                   h.assertTrue(
                       CyberwareRuntime.deck(p).isEmpty()
                           && p.getInventory().isEmpty()
-                          && NetDeck.snapshot(p).getList("programs", 10).size() == 3,
+                          && NetDeck.snapshot(p).getList("programs", 10).size() == 2,
                       "Virtual deck enabled physical items");
                 } finally {
                   cleanup(p);
@@ -622,7 +638,10 @@ public final class NetGameTests {
         });
   }
 
-  @GameTest(template = "empty", batch = "netVirtualQueue")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netVirtualQueue")
   public static void virtualDeckEnforcesRangeRamDebounceAndThreeQueuedUploads(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.MERCATOR);
@@ -631,27 +650,36 @@ public final class NetGameTests {
       h.assertTrue(!NetDeck.enqueue(p, 99), "Invalid program accepted");
       aim(p, 0);
       s.putFloat("netRam", 0);
-      h.assertTrue(!NetDeck.enqueue(p, 1) && NetDeck.enqueue(p, 0), "RAM gate/free Inspect wrong");
-      h.assertTrue(!NetDeck.enqueue(p, 1), "Upload debounce bypassed");
+      h.assertTrue(
+          !NetDeck.enqueue(p, 1) && !NetDeck.enqueue(p, 0), "RAM/removed tool guard failed");
+      NetRuntime.command(p, 44);
+      h.assertTrue(!s.getString("verified").isEmpty(), "Zero-RAM scanner failed");
+      s.putFloat("netRam", 8);
+      h.assertTrue(NetDeck.enqueue(p, 1), "First link rejected");
+      h.assertTrue(!NetDeck.enqueue(p, 1), "Debounce bypassed");
       for (int i = 1; i < 3; i++) {
         s.putLong("netUploadReady", 0);
         aim(p, i);
-        h.assertTrue(NetDeck.enqueue(p, 0), "Queue slot rejected");
+        h.assertTrue(NetDeck.enqueue(p, 1), "Queue slot rejected");
       }
       s.putLong("netUploadReady", 0);
       aim(p, 3);
       h.assertTrue(
-          !NetDeck.enqueue(p, 0) && s.getList("netUploads", 10).size() == 3, "Queue cap bypassed");
+          !NetDeck.enqueue(p, 1) && s.getList("netUploads", 10).size() == 3, "Queue cap bypassed");
       s.remove("netUploads");
       p.setPos(s.getInt("arenaX") + 70, 97, 240);
-      h.assertTrue(!NetDeck.enqueue(p, 0), "Remote upload accepted");
+      h.assertTrue(!NetDeck.enqueue(p, 1), "Remote upload accepted");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netVirtualInterrupt", timeoutTicks = 60)
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netVirtualInterrupt",
+      timeoutTicks = 60)
   public static void interruptedUploadRefundsReservedRamAndCannotAffectRemoteProcesses(
       GameTestHelper h) {
     var p = player(h);
@@ -677,7 +705,7 @@ public final class NetGameTests {
         });
   }
 
-  @GameTest(template = "empty", batch = "netScenery")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netScenery")
   public static void obsoleteRelaysAreRemovedFromExistingChunksAndUnrelatedBlocksArePreserved(
       GameTestHelper h) {
     var l = h.getLevel().getServer().getLevel(NetContent.NET);
@@ -700,7 +728,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netVirtualCover")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netVirtualCover")
   public static void virtualUploadsCannotSelectAProcessThroughSolidCover(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.MERCATOR);
@@ -709,9 +740,11 @@ public final class NetGameTests {
       var node = NetEncounter.node(p, 0);
       var cover = BlockPos.containing(node.x, 98, node.z - 2);
       p.serverLevel().setBlock(cover, Blocks.STONE.defaultBlockState(), 3);
+      NetRuntime.command(p, 44);
       h.assertTrue(
-          !NetDeck.enqueue(p, 0) && NetRuntime.data(p).getList("netUploads", 10).isEmpty(),
-          "Upload passed through solid cover");
+          NetRuntime.data(p).getInt("inspected") == -1
+              && NetRuntime.data(p).getList("netUploads", 10).isEmpty(),
+          "Automatic read passed through solid cover");
       p.serverLevel().setBlock(cover, Blocks.AIR.defaultBlockState(), 3);
     } finally {
       cleanup(p);
@@ -719,7 +752,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPillarMigration")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netPillarMigration")
   public static void foregroundPillarsAreRemovedInOldChunksAndRemainingSpiresAreComplete(
       GameTestHelper h) {
     var l = h.getLevel().getServer().getLevel(NetContent.NET);
@@ -751,7 +787,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netContactTransfer")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netContactTransfer")
   public static void crossingHoldsContactThenTransfersWithHandStillActive(GameTestHelper h) {
     var p = player(h);
     linked(h, p);
@@ -783,7 +822,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netSurveillanceCover")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netSurveillanceCover")
   public static void serpentUsesRealThreeDimensionalCoverAndDoesNotClipItsRoute(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -832,7 +874,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netSnakeHold")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netSnakeHold")
   public static void anchoringSerpentAccumulatesPausesAndResumesContinuously(GameTestHelper h) {
     var s = new net.minecraft.nbt.CompoundTag();
     s.putLong("snakeHoldStart", -1);
@@ -847,7 +889,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netSnakeInterrupt")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netSnakeInterrupt")
   public static void aDetectedSealUploadCannotResolveAndRefundsItsRam(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -878,7 +923,7 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netFullReward")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netFullReward")
   public static void completedVoraxSurvivesAFullCreativeInventoryOnReturn(GameTestHelper h) {
     var p = player(h);
     p.setGameMode(GameType.CREATIVE);
@@ -933,7 +978,11 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netCacheUpload", timeoutTicks = 100)
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netCacheUpload",
+      timeoutTicks = 100)
   public static void upperCacheScannerUploadSecuresAndReturnsTheVoraxComponent(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -979,7 +1028,11 @@ public final class NetGameTests {
         });
   }
 
-  @GameTest(template = "empty", batch = "netHeldRecovery", timeoutTicks = 80)
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netHeldRecovery",
+      timeoutTicks = 80)
   public static void fullSurvivalInventoryKeepsComponentsAndReceivedItemsUntilSpaceOpens(
       GameTestHelper h) {
     var p = player(h);
@@ -1020,7 +1073,7 @@ public final class NetGameTests {
         });
   }
 
-  @GameTest(template = "empty", batch = "netPhaseGraph")
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netPhaseGraph")
   public static void phaseNodesConnectEveryDeckAndAllLandingsHaveSolidSupport(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -1084,14 +1137,18 @@ public final class NetGameTests {
       h.assertTrue(
           reached == 15 && exit, "Seals/cache/exit disconnected from traversal graph: " + reached);
       h.assertTrue(
-          NetDeck.snapshot(p).getList("programs", 10).size() == 4, "Traversal program missing");
+          NetDeck.snapshot(p).getList("programs", 10).size() == 3, "Traversal program missing");
     } finally {
       cleanup(p);
     }
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPhaseUpload", timeoutTicks = 70)
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netPhaseUpload",
+      timeoutTicks = 70)
   public static void phaseShiftUsesTheScannerQueueAndPreservesTrace(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -1129,7 +1186,10 @@ public final class NetGameTests {
         });
   }
 
-  @GameTest(template = "empty", batch = "netSerpentSearch")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netSerpentSearch")
   public static void spottingPreservesMotionAndSearchesTheLastSeenPosition(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
@@ -1162,7 +1222,10 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", batch = "netPhaseBlocked")
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netPhaseBlocked")
   public static void aBlockedPhaseArrivalRefundsTheUploadAndOldOuterWallsMigrateAway(
       GameTestHelper h) {
     var p = player(h);
@@ -1195,5 +1258,175 @@ public final class NetGameTests {
       cleanup(p);
     }
     h.succeed();
+  }
+
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netReplay")
+  public static void replayResetsOnlyTheAttemptAndScanningNeverRevealsItsOrder(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.PALINODE);
+    try {
+      var s = NetRuntime.data(p);
+      var order = s.getIntArray("order").clone();
+      s.putInt("route", 2);
+      tool(p, 0, order[0]);
+      h.assertTrue(
+          s.getInt("route") == 2 && !s.getString("verified").contains("step"),
+          "Scan changed/revealed the sequence");
+      tool(p, 1, 6);
+      h.assertTrue(
+          s.getInt("route") == 0
+              && s.getInt("progress") == 0
+              && java.util.Arrays.equals(order, s.getIntArray("order"))
+              && s.getLong("demoUntil") > p.level().getGameTime(),
+          "Replay rerolled/advanced the trial");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netWaveCover")
+  public static void corruptionDamagesExposedAvatarsButNearbyCoverBlocksIt(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.PALINODE);
+    try {
+      var s = NetRuntime.data(p);
+      long n = p.level().getGameTime();
+      s.putLong("demoUntil", n - 1);
+      s.putLong("waveEpoch", n - 86);
+      s.putFloat("integrity", 100);
+      p.setPos(NetEncounter.origin(p) - 9, 97, 232);
+      NetTrials.tick(p);
+      h.assertTrue(s.getFloat("integrity") == 100, "Wave ignored cover");
+      p.setPos(NetEncounter.origin(p) - 6.5, 97, 232);
+      NetTrials.tick(p);
+      h.assertTrue(s.getFloat("integrity") == 78, "Exposed avatar escaped wave");
+      s.putLong("anchorReady", 0);
+      NetTrials.interact(p, 2, 1);
+      h.assertTrue(
+          NetTrials.waveClock(s, n) == NetTrials.waveClock(s, n + 200),
+          "Anchor did not hold the wave");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netDeliveryDrain")
+  public static void packetDrainIsQuietAndReturningThePacketStopsItsCost(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    try {
+      var s = NetRuntime.data(p);
+      tool(p, 1, 0);
+      s.putFloat("integrity", 100);
+      s.putLong("deliveryClock", p.level().getGameTime() - 20);
+      s.putLong("hitUntil", 0);
+      NetTrials.tick(p);
+      h.assertTrue(
+          Math.abs(s.getFloat("integrity") - 97) < .001 && s.getLong("hitUntil") == 0,
+          "Packet cost wrong/flashing");
+      tool(p, 1, 0);
+      s.putLong("deliveryClock", p.level().getGameTime() - 20);
+      NetTrials.tick(p);
+      h.assertTrue(
+          Math.abs(s.getFloat("integrity") - 97) < .001 && !s.getBoolean("carrying"),
+          "Returned packet still drains");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netGateAnchor")
+  public static void closedGateCanBeScannedAndAnchoredWithoutTrappingThePlayer(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    try {
+      var s = NetRuntime.data(p);
+      s.putLong("encounterStart", p.level().getGameTime() - 150);
+      NetTrials.openExitGates(p);
+      var gate = NetEncounter.node(p, 4);
+      p.setPos(gate.x, 97, gate.z - 5);
+      p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, gate);
+      NetRuntime.command(p, 44);
+      h.assertTrue(s.getInt("inspected") == 4, "Closed forcefield hid its own control");
+      NetEncounter.interact(p, 2, 4);
+      h.assertTrue(
+          p.level().getBlockState(BlockPos.containing(gate.x, 98, 236)).isAir()
+              && s.getLong("anchorUntil") > p.level().getGameTime(),
+          "Anchor failed to open gate");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netExpressCost")
+  public static void expressRelayShowsAndChargesItsExactFeeOnlyOnce(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    try {
+      var s = NetRuntime.data(p);
+      tool(p, 1, 0);
+      s.putFloat("integrity", 100);
+      h.assertTrue(NetTrials.inspection(p, 7).contains("30 integrity"), "Express cost hidden");
+      tool(p, 1, 7);
+      h.assertTrue(
+          s.getFloat("integrity") == 70
+              && s.getBoolean("shortcutUsed")
+              && s.getInt("progress") == 0,
+          "Express cost/progression wrong");
+      tool(p, 1, 7);
+      h.assertTrue(s.getFloat("integrity") == 70, "Express charged twice");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netReplayQueue",
+      timeoutTicks = 50)
+  public static void replayCancelsAndRefundsLaterUploadsWithoutApplyingAnOldAnchor(
+      GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.PALINODE);
+    var s = NetRuntime.data(p);
+    s.putLong("demoUntil", p.level().getGameTime() - 1);
+    aim(p, 6);
+    h.assertTrue(NetDeck.enqueue(p, 1), "Replay could not queue");
+    s.putLong("netUploadReady", 0);
+    p.lookAt(
+        net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, NetEncounter.node(p, 0));
+    h.assertTrue(NetDeck.enqueue(p, 2), "Anchor behind replay could not queue");
+    h.runAfterDelay(
+        9,
+        () -> {
+          NetDeck.tick(p);
+          h.assertTrue(
+              s.getList("netUploads", 10).isEmpty()
+                  && s.getFloat("netRam") >= 7
+                  && s.getLong("anchorUntil") == 0,
+              "Replay retained/charged a stale upload");
+        });
+    h.runAfterDelay(
+        25,
+        () -> {
+          try {
+            NetDeck.tick(p);
+            h.assertTrue(
+                s.getLong("anchorUntil") == 0 && s.getInt("route") == 0,
+                "Old anchor executed after replay");
+          } finally {
+            cleanup(p);
+          }
+          h.succeed();
+        });
   }
 }
