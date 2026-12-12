@@ -1,5 +1,11 @@
 # Development preview archive
 
+## Blackwall and approach — 0.47.0
+
+[Watch the folds in motion](media/blackwall-motion-0.47.0.mp4) · [Full wall](images/net-0.47.0/front.png) · [Ingress terminal](images/net-0.47.0/terminal.png) · [Along the wall](images/net-0.47.0/edge.png) · [Spire and skyline](images/net-0.47.0/spire.png) · [Contact](images/net-0.47.0/crossing-contact.png) · [Arrival](images/net-0.47.0/crossing-arrival.png)
+
+The screenshots show Minecraft gameplay. The 10-second clip samples the mod’s exterior renderer at 30 frames per second with a fixed camera and the shipped ambience. It excludes the HUD, player and world blocks.
+
 ## Blackwall and encounters — 0.46.0
 
 [Listen to the 40-second sound preview](media/net-audio-0.46.0.mp3) · [Wave dividing around cover](images/net-0.46.0/parting.png) · [Sheltered view](images/net-0.46.0/shelter.png) · [Closed](images/net-0.46.0/closed.png) · [Open](images/net-0.46.0/open.png) · [Closing](images/net-0.46.0/warning.png) · [Anchored](images/net-0.46.0/anchor.png)

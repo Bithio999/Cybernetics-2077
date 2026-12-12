@@ -19,6 +19,40 @@ import net.minecraft.world.level.block.Blocks;
 public final class BlackwallClientReview {
   private static volatile Throwable failure;
   private static int time, serpentFrames;
+  private static ServerPlayer crossingRunner;
+  private static long crossingStart;
+  private static volatile boolean contactVerified, arrivalVerified;
+
+  // Chunk streaming can advance the client and integrated server at different rates.
+  // Sample the two held poses on the same clock as NetRuntime.
+  private static void observeCrossing(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+    var p = crossingRunner;
+    if (p == null || p.server != event.getServer()) return;
+    long elapsed = p.level().getGameTime() - crossingStart;
+    try {
+      if (elapsed == 30) {
+        check(
+            Math.abs(p.getZ() - 125.9) < .001 && !NetRuntime.data(p).getBoolean("arena")
+                && NetRuntime.breaching(p),
+            "Player walked through wall");
+        contactVerified = true;
+      }
+      if (elapsed == 65) {
+        check(
+            NetRuntime.data(p).getBoolean("arena")
+                && Math.abs(p.getZ() - 210.1) < .001
+                && Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() - 180)) < .1
+                && NetRuntime.breaching(p),
+            "Arrival did not retain hand on wall at z=" + p.getZ() + ", yaw=" + p.getYRot());
+        arrivalVerified = true;
+        crossingRunner = null;
+      }
+    } catch (Throwable t) {
+      failure = t;
+      crossingRunner = null;
+    }
+  }
+
   private static final BlockPos CHAIR = new BlockPos(0, 120, 0);
 
   private static void check(boolean v, String msg) {
@@ -99,6 +133,8 @@ public final class BlackwallClientReview {
       Files.createDirectories(out.resolve("crossing-frames"));
       Files.createDirectories(out.resolve("serpent-frames"));
       BlackwallSurfaceProbe.run(out);
+      net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+          BlackwallClientReview::observeCrossing);
       mc.options.setCameraType(CameraType.FIRST_PERSON);
       mc.options.fov().set(70);
       mc.options.hideGui = false;
@@ -176,28 +212,17 @@ public final class BlackwallClientReview {
           p -> {
             p.teleportTo(p.serverLevel(), .5, 97, 125.9, Set.of(), 0, 0);
             check(NetRuntime.startCrossing(p), "Touch rejected");
+            crossingStart = NetRuntime.data(p).getLong("crossStart");
+            crossingRunner = p;
           });
     if (time >= 230 && time < 330)
       shot(
           out.resolve("crossing-frames"), String.format(java.util.Locale.ROOT, "%04d", time - 230));
-    if (time == 260) {
-      shot(out, "crossing-contact");
-      server(
-          p ->
-              check(
-                  Math.abs(p.getZ() - 125.9) < .001 && !NetRuntime.data(p).getBoolean("arena"),
-                  "Player walked through wall"));
+    if (!Boolean.getBoolean("cybernetics2077.membraneReview")) {
+      if (time == 260) shot(out, "crossing-contact");
+      if (time == 295) shot(out, "crossing-arrival");
     }
-    if (time == 295) {
-      shot(out, "crossing-arrival");
-      server(
-          p ->
-              check(
-                  NetRuntime.data(p).getBoolean("arena")
-                      && Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() - 180)) < .1
-                      && NetRuntime.breaching(p),
-                  "Arrival did not retain hand on wall"));
-    }
+    if (time == 330) check(contactVerified && arrivalVerified, "Missing crossing samples");
     if (time == 335)
       server(
           p -> {

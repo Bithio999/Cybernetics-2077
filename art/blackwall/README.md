@@ -1,7 +1,7 @@
 # Blackwall assets
 
-`python3 art/blackwall/build.py` exports the original terminal/relay/archive block models, their textures, two 32px inventory sprites, a synthesized low-frequency ambience loop and the breach cue. Requires Pillow, NumPy and ffmpeg. Intermediate WAV files are removed after export.
+The exterior uses the static meshes in `client/net/NetScene` and the two shaders in `shaders/core/blackwall`. The GPU animates the folds, light fragments, floor and distant silhouettes. No particle entities or extra world blocks are needed. The first-person transfer samples the same membrane at a fixed distance while the destination loads.
 
-The continuous Blackwall, floor lattice and static architectural outlines are rendered by `client/net/NetScene` with `shaders/core/blackwall`. PALINODE uses a small procedural faceted construct with smooth orbital bands. GPU buffers are rebuilt on resource reload and reused each frame.
+Run `python3 art/blackwall/sound.py` with NumPy, SciPy and FFmpeg to regenerate the Net sound bank. The older `build.py` also rebuilds the legacy block props and inventory sprites and needs Pillow.
 
-The mod does not bundle the user-provided videos or any extracted Cyberpunk images/audio. [Reference observations](../../docs/research/blackwall/README.md).
+The mod includes original effects. The supplied clips remain [visual and sound references](../../docs/research/blackwall/README.md).

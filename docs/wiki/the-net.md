@@ -14,14 +14,16 @@ The avatar enters with **no physical items and no functioning cyberware**. Your 
 
 Minecraft music stops when you connect and can play again after you leave. The Blackwall grows louder as you approach. Use **Ambient/Environment** to adjust it.
 
-1. Connect at the chair and use the ingress terminal in front of the wall.
+1. Connect at the chair. Look for the ingress terminal inside the cyan ring and press **Use**.
 2. With **Street Cred 50**, start the **6-second authentication**. There are no relay or cyberdeck requirements.
-3. During the following **30 seconds**, face the middle of the wall and press **Use**.
+3. You have **30 seconds** to follow the lights to the centre of the wall. Face the blue-white strands and press **Use** within **3 blocks**.
 4. Your avatar holds a hand against the membrane during the **4-second transition**. A low impact marks the transfer. You arrive facing the wall with your hand still touching it.
 
 [Listen to the Blackwall and encounter cues](../media/net-audio-0.46.0.mp3)
 
-![The Blackwall under pressure](../images/net-0.38.0/blackwall-frontal.png)
+![The ingress terminal and the illuminated route to the Blackwall](../images/net-0.47.0/terminal.png)
+
+[Watch the wall move](../media/blackwall-motion-0.47.0.mp4) · [Full view](../images/net-0.47.0/front.png) · [Hand contact](../images/net-0.47.0/crossing-contact.png)
 
 ![Automatic process read](../images/net-0.44.0/automatic-scanner-read.png)
 
@@ -46,9 +48,5 @@ Your avatar has **100 integrity**. Mistakes, VORAX surveillance and falling cost
 Complete the encounter to secure its component, then return through the exit or uplink. The component appears in your physical inventory after returning. [Encounter guide](rogue-ai-encounters.md).
 
 Use **K** to open the uplink, including with TaCZ installed. Disconnect is always available. You cannot mine, build or use physical weapons in the Net.
-
-[Watch the native wall motion](../media/blackwall-motion-0.38.0.mp4).
-
-[Watch the touch-and-transfer crossing](../media/net-crossing-0.39.0.mp4).
 
 Secured components arrive after disconnecting. If your inventory is full, they stay saved and are delivered automatically when space opens. Collect held recovery items before reconnecting.

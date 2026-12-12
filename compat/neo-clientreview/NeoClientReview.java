@@ -24,6 +24,11 @@ public final class NeoClientReview {
       Path.of(System.getProperty("cybernetics2077.compatOutput", "/tmp/cybernetics-forge-review"));
 
   @SubscribeEvent
+  public static void rendered(net.neoforged.neoforge.client.event.RenderFrameEvent.Post e) {
+    if (Boolean.getBoolean("cybernetics2077.membraneReview")) MembraneReview.rendered(OUT);
+  }
+
+  @SubscribeEvent
   public static void tick(ClientTickEvent.Post e) {
     var mc = Minecraft.getInstance();
     try {
@@ -41,6 +46,11 @@ public final class NeoClientReview {
       if (Boolean.getBoolean("cybernetics2077.salvageIconsReview")) {
         if (mc.screen instanceof ReceivingLevelScreen) return;
         SalvageIconsClientReview.tick(tick++, OUT);
+        return;
+      }
+      if (Boolean.getBoolean("cybernetics2077.membraneReview")) {
+        if (mc.screen instanceof ReceivingLevelScreen) return;
+        MembraneReview.tick(tick++, OUT);
         return;
       }
       if (Boolean.getBoolean("cybernetics2077.fieldsReview")) {

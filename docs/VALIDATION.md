@@ -1,5 +1,15 @@
 # Validation
 
+## Blackwall exterior (NeoForge 0.47.0)
+
+All 155 JVM tests and all 43 focused Net GameTests passed. The standalone release verifier checked the clean build and confirmed that the client review code is excluded from the JAR.
+
+The shader probe tracked 450 vertices over 128 seconds of simulated time. Peak depth displacement reached 12.71 blocks. The centre of the crossing stayed fixed. The native review checks the held positions at 30 and 65 server ticks after contact and compares upper and lower fibre contrast on both sides to catch terrain covering the transition.
+
+An integrated-server run exposed a timing issue when the client was slow to acknowledge the transfer. Minecraft could restore the pre-transfer position after the player tick, leaving the avatar facing the correct direction on the wrong side. The crossing now updates the server’s saved position and avoids issuing another teleport while the avatar is already in place. The integrated client checks the position after the network tick, both standalone and with TaCZ and TaCZ Tweaks.
+
+Run the disposable client with `-I compat/validation.init.gradle -PcompatClientReview -PcompatMembraneReview` and check `passed.txt` and `surface-probe.txt` in the output directory. Add `-PcompatWallFilm` for 300 fixed-time exterior frames. The [preview and screenshots](PREVIEWS.md#blackwall-and-approach--0470) use software OpenGL. The preview plays at 30 fps and does not measure real-time performance.
+
 ## Blackwall and encounter audio and visuals (NeoForge 0.46.0)
 
 The clean NeoForge build passed 155 JVM tests, 43 Net GameTests and the release verifier. The gate test covers all nine lanes in each round, every cycle offset and Anchor expiry within a regular opening.

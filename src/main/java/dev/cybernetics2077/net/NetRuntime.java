@@ -534,6 +534,19 @@ public final class NetRuntime {
     return true;
   }
 
+  private static void holdContact(ServerPlayer p, double x, double z, float yaw) {
+    if (p.distanceToSqr(x, 97, z) > 1.0e-8
+        || Math.abs(net.minecraft.util.Mth.wrapDegrees(p.getYRot() - yaw)) > .01f
+        || Math.abs(p.getXRot()) > .01f) {
+      p.teleportTo(p.serverLevel(), x, 97, z, Set.of(), yaw, 0);
+    }
+    // The network tick restores its saved position after PlayerTickEvent.Post.
+    // Anchor it here so a delayed teleport acknowledgement cannot undo contact.
+    p.connection.resetPosition();
+    p.setDeltaMovement(Vec3.ZERO);
+    p.fallDistance = 0;
+  }
+
   private static void beginArena(ServerPlayer p) {
     var s = data(p);
     s.putBoolean("arena", true);
@@ -542,9 +555,7 @@ public final class NetRuntime {
     int x = s.getInt("arenaX");
     p.serverLevel().getChunk(x >> 4, 13);
     p.serverLevel().getChunk(x >> 4, 15);
-    p.teleportTo(p.serverLevel(), x + s.getDouble("crossX"), 97, 210.1, Set.of(), 180, 0);
-    p.setDeltaMovement(Vec3.ZERO);
-    p.fallDistance = 0;
+    holdContact(p, x + s.getDouble("crossX"), 210.1, 180);
     NetSound.BLACKWALL_TRANSFER.play(p, .72f, 1);
     s.putLong("rescueReady", p.level().getGameTime() + 40);
     var ai = NetContent.ROGUE.get().create(p.serverLevel());
@@ -607,9 +618,7 @@ public final class NetRuntime {
     if (NetEncounter.inside(p)) {
       int x = s.getInt("arenaX");
       if (s.getLong("crossEnd") > n) {
-        p.teleportTo(p.serverLevel(), x + s.getDouble("crossX"), 97, 210.1, Set.of(), 180, 0);
-        p.setDeltaMovement(Vec3.ZERO);
-        p.fallDistance = 0;
+        holdContact(p, x + s.getDouble("crossX"), 210.1, 180);
       }
 
       if (p.getY() < 80 || Math.abs(p.getX() - x) > 58 || p.getZ() < 196 || p.getZ() > 284) {
@@ -637,8 +646,7 @@ public final class NetRuntime {
         if (n - s.getLong("crossStart") >= NetRules.CROSS_TRANSFER) beginArena(p);
         else {
           // Hold contact. Transfer is a single relocation under the interference flash.
-          p.teleportTo(p.serverLevel(), s.getDouble("crossX"), 97, 125.9, Set.of(), 0, 0);
-          p.setDeltaMovement(Vec3.ZERO);
+          holdContact(p, s.getDouble("crossX"), 125.9, 0);
         }
       } else if (Math.abs(p.getZ() - 128) < 1.7 || p.getZ() > 128) {
         p.teleportTo(

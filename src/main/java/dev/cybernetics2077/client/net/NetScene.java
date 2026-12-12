@@ -13,10 +13,17 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import org.joml.Matrix4f;
 
-/** Four static GPU batches; surface detail is continuous shader work, never particle entities. */
+/** Static GPU meshes. Fold motion, filaments and shed light are animated on the GPU. */
 @EventBusSubscriber(modid = Cybernetics2077.ID, value = Dist.CLIENT)
 public final class NetScene {
-  private static VertexBuffer wall, floor, architecture, stageFloor, stageFrame;
+  private static VertexBuffer wall,
+      floor,
+      architecture,
+      sky,
+      fragments,
+      touch,
+      stageFloor,
+      stageFrame;
   private static int stageKind = -1, stageVertices;
   public static int lastVertices;
 
@@ -25,34 +32,29 @@ public final class NetScene {
       var b =
           new BufferBuilder(
               memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-      int count = 0;
       if (membrane) {
-        for (int x = -512; x < 512; ) {
-          int dx = Math.abs(x) < 48 ? 1 : Math.abs(x) < 96 ? 2 : 8;
-          for (int y = 96; y < 352; ) {
-            int dy = y < 160 ? 1 : y < 208 ? 4 : 8;
-            vertex(b, x, y, 128, x, y);
-            vertex(b, x + dx, y, 128, x + dx, y);
-            vertex(b, x + dx, y + dy, 128, x + dx, y + dy);
-            vertex(b, x, y + dy, 128, x, y + dy);
-            count += 4;
-            y += dy;
+        // Mirror a single subdivision schedule. Every strip shares its edge vertices.
+        for (int side : new int[] {-1, 1})
+          for (int u = 0; u < 512; ) {
+            int step = u < 64 ? 1 : u < 96 ? 2 : u < 160 ? 4 : 16;
+            float x = side * u, next = side * (u + step);
+            for (int y = 96; y < 192; ) {
+              int dy = y < 160 ? 1 : 4;
+              vertex(b, x, y, 128, x, y);
+              vertex(b, next, y, 128, next, y);
+              vertex(b, next, y + dy, 128, next, y + dy);
+              vertex(b, x, y + dy, 128, x, y + dy);
+              y += dy;
+            }
+            u += step;
           }
-          x += dx;
-        }
       } else {
-        vertex(b, -130, 97.012f, -64, -130, -64);
-        vertex(b, -130, 97.012f, 320, -130, 320);
-        vertex(b, 130, 97.012f, 320, 130, 320);
-        vertex(b, 130, 97.012f, -64, 130, -64);
-        count = 4;
+        vertex(b, -44, 97.012f, 64, -44, 64);
+        vertex(b, -44, 97.012f, 145, -44, 145);
+        vertex(b, 45, 97.012f, 145, 45, 145);
+        vertex(b, 45, 97.012f, 64, 45, 64);
       }
-      var gpu = new VertexBuffer(VertexBuffer.Usage.STATIC);
-      gpu.bind();
-      gpu.upload(b.buildOrThrow());
-      VertexBuffer.unbind();
-      lastVertices += count;
-      return gpu;
+      return uploadMesh(b);
     }
   }
 
@@ -61,6 +63,10 @@ public final class NetScene {
   }
 
   public static void reset() {
+    if (sky != null) sky.close();
+    if (fragments != null) fragments.close();
+    if (touch != null) touch.close();
+    sky = fragments = touch = null;
     if (wall != null) wall.close();
     if (floor != null) floor.close();
     if (architecture != null) architecture.close();
@@ -96,6 +102,16 @@ public final class NetScene {
     material.clearRenderState();
   }
 
+  static void exterior(Matrix4f view, Matrix4f projection, float time, float contact, Vec3 eye) {
+    draw(wall, NetMaterial.WALL, view, projection, 0, time, contact, eye);
+    // Draw the far background after the opaque membrane so it can be depth rejected.
+    draw(sky, NetMaterial.GRID, view, projection, 5, time, 0, eye);
+    draw(wall, NetMaterial.GLOW, view, projection, 1, time, contact, eye);
+    draw(fragments, NetMaterial.GLOW, view, projection, 6, time, 0, eye);
+    draw(floor, NetMaterial.GRID, view, projection, 2, time, 0, eye);
+    draw(architecture, NetMaterial.GRID, view, projection, 3, time, 0, eye);
+  }
+
   @SubscribeEvent
   public static void render(RenderLevelStageEvent e) {
     if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS
@@ -107,6 +123,18 @@ public final class NetScene {
       wall = upload(true);
       floor = upload(false);
       architecture = buildArchitecture();
+      sky = atmosphere(false);
+      fragments = atmosphere(true);
+      try (var memory = new ByteBufferBuilder(128)) {
+        var b =
+            new BufferBuilder(
+                memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        vertex(b, -1, -1, 0, -1, -1);
+        vertex(b, 1, -1, 0, 1, -1);
+        vertex(b, 1, 1, 0, 1, 1);
+        vertex(b, -1, 1, 0, -1, 1);
+        touch = uploadMesh(b);
+      }
     }
     float time =
         (mc.level.getGameTime() + e.getPartialTick().getGameTimeDeltaPartialTick(false)) / 20f;
@@ -115,12 +143,26 @@ public final class NetScene {
         new Matrix4f(e.getModelViewMatrix())
             .translate((float) -eye.x, (float) -eye.y, (float) -eye.z);
     var state = NetClient.state;
-    float contact = state.getLong("crossEnd") > mc.level.getGameTime() ? 1 : 0;
-    if (!state.getBoolean("arena")) {
-      draw(wall, NetMaterial.WALL, view, e.getProjectionMatrix(), 0, time, contact, eye);
-      draw(wall, NetMaterial.GLOW, view, e.getProjectionMatrix(), 1, time, contact, eye);
-      draw(floor, NetMaterial.GRID, view, e.getProjectionMatrix(), 2, time, 0, eye);
-      draw(architecture, NetMaterial.GRID, view, e.getProjectionMatrix(), 3, time, 0, eye);
+    float contact =
+        state.getLong("crossEnd") > mc.level.getGameTime()
+            ? Math.clamp(
+                (mc.level.getGameTime()
+                        - state.getLong("crossStart")
+                        + e.getPartialTick().getGameTimeDeltaPartialTick(false))
+                    / NetRules.CROSS_TICKS,
+                0,
+                1)
+            : 0;
+    if (state.getLong("crossEnd") > mc.level.getGameTime()
+        && mc.options.getCameraType().isFirstPerson()) {
+      // Keep the surface registered to the reaching hand while the far chunks stream in.
+      // The server holds the camera 2.1 blocks from the wall on either side of the transfer.
+      boolean beyond = state.getBoolean("arena");
+      double x = mc.player.getX() - (beyond ? state.getInt("arenaX") : 0);
+      var heldEye = new Vec3(Math.clamp(x, -3.5, 3.5), 98.62, beyond ? 130.1 : 125.9);
+      draw(touch, NetMaterial.WALL, view, e.getProjectionMatrix(), 7, time, contact, heldEye);
+    } else if (!state.getBoolean("arena")) {
+      exterior(view, e.getProjectionMatrix(), time, contact, eye);
     } else {
       float origin = state.getInt("arenaX");
       var shifted = new Matrix4f(view).translate(origin, 0, 0);
@@ -146,6 +188,7 @@ public final class NetScene {
       draw(
           wall, NetMaterial.GLOW, boundary, e.getProjectionMatrix(), 1, time, contact, boundaryEye);
 
+      draw(fragments, NetMaterial.GLOW, boundary, e.getProjectionMatrix(), 6, time, 0, boundaryEye);
       if (kind <= 1)
         NetFields.render(
             state,
@@ -230,13 +273,7 @@ public final class NetScene {
               }
             }
           }
-      var gpu = new VertexBuffer(VertexBuffer.Usage.STATIC);
-      gpu.bind();
-      var mesh = b.buildOrThrow();
-      lastVertices += mesh.drawState().vertexCount();
-      gpu.upload(mesh);
-      VertexBuffer.unbind();
-      return gpu;
+      return uploadMesh(b);
     }
   }
 
@@ -283,48 +320,69 @@ public final class NetScene {
       }
   }
 
+  private static VertexBuffer atmosphere(boolean debris) {
+    try (var memory = new ByteBufferBuilder(512 * 1024)) {
+      var b =
+          new BufferBuilder(
+              memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+      if (debris) {
+        // Each quad carries one rest position. The shader samples the same moving
+        // surface as the wall, then carries the fragment outward from that crest.
+        var random = new java.util.Random(2077);
+        for (int i = 0; i < 3600; i++) {
+          float x = random.nextFloat() * 160 - 80, y = 99 + random.nextFloat() * 65;
+          vertex(b, x, y, 128, -1, -1);
+          vertex(b, x, y, 128, 1, -1);
+          vertex(b, x, y, 128, 1, 1);
+          vertex(b, x, y, 128, -1, 1);
+        }
+      } else {
+        // A directional background at the far plane. Actual geometry occludes the dust.
+        for (int axis = 0; axis < 3; axis++)
+          for (int sign : new int[] {-1, 1}) {
+            float[] c = new float[3];
+            c[axis] = sign;
+            for (int j = 0; j < 4; j++) {
+              c[(axis + 1) % 3] = j == 0 || j == 3 ? -1 : 1;
+              c[(axis + 2) % 3] = j < 2 ? -1 : 1;
+              vertex(b, c[0], c[1], c[2], 0, 0);
+            }
+          }
+      }
+      return uploadMesh(b);
+    }
+  }
+
   private static VertexBuffer buildArchitecture() {
-    try (var memory = new ByteBufferBuilder(1024 * 1024)) {
+    try (var memory = new ByteBufferBuilder(4096)) {
       var b =
           new BufferBuilder(
               memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
       for (int i = 0; i < NetChunkGenerator.SPIRE_X.length; i++) {
-        float x = NetChunkGenerator.SPIRE_X[i],
-            z = NetChunkGenerator.SPIRE_Z[i],
-            top = NetChunkGenerator.SPIRE_TOP[i] + 1.03f;
-        int color = z > 128 ? 0xffb32749 : 0xff246475;
-        // Block centres are integral, but occupied bounds are [centre-5, centre+6].
-        // Offsetting both faces by +/-5.53 buried the positive faces inside their blocks.
-        float left = x - 5.075f, right = x + 6.075f, front = z - 5.075f, back = z + 6.075f;
-        for (int side = 0; side < 4; side++)
-          for (int rib = 0; rib <= 5; rib++) {
-            float u = rib / 5f;
-            float ax = side < 2 ? left + (right - left) * u : side == 2 ? left : right,
-                az = side < 2 ? side == 0 ? front : back : front + (back - front) * u;
-            stroke(b, ax, 97, az, ax, top, az, .055f, color);
+        float x = NetChunkGenerator.SPIRE_X[i] + .5f, z = NetChunkGenerator.SPIRE_Z[i] + .5f;
+        if (z > 144) continue;
+        float h = NetChunkGenerator.SPIRE_TOP[i] + 1.02f - 97;
+        for (int side = 0; side < 4; side++) {
+          float nx = side == 0 ? -1 : side == 1 ? 1 : 0, nz = side == 2 ? -1 : side == 3 ? 1 : 0;
+          float cx = x + nx * 5.525f, cz = z + nz * 5.525f;
+          for (int j = 0; j < 4; j++) {
+            float u = j == 0 || j == 3 ? -5.525f : 5.525f, v = j < 2 ? 0 : h;
+            vertex(b, cx + nz * u, 97 + v, cz - nx * u, u, v);
           }
-        for (float y = 98; y <= top; y += 4) {
-          stroke(b, left, y, front, right, y, front, .05f, color);
-          stroke(b, right, y, front, right, y, back, .05f, color);
-          stroke(b, right, y, back, left, y, back, .05f, color);
-          stroke(b, left, y, back, left, y, front, .05f, color);
-        }
-        // Closed crown and foot rails read as a complete structure from every direction.
-        for (float y : new float[] {97.03f, top}) {
-          stroke(b, left, y, front, right, y, front, .04f, color);
-          stroke(b, right, y, front, right, y, back, .04f, color);
-          stroke(b, right, y, back, left, y, back, .04f, color);
-          stroke(b, left, y, back, left, y, front, .04f, color);
         }
       }
-      var gpu = new VertexBuffer(VertexBuffer.Usage.STATIC);
-      gpu.bind();
-      var mesh = b.buildOrThrow();
-      lastVertices += mesh.drawState().vertexCount();
-      gpu.upload(mesh);
-      VertexBuffer.unbind();
-      return gpu;
+      return uploadMesh(b);
     }
+  }
+
+  private static VertexBuffer uploadMesh(BufferBuilder b) {
+    var gpu = new VertexBuffer(VertexBuffer.Usage.STATIC);
+    gpu.bind();
+    var mesh = b.buildOrThrow();
+    lastVertices += mesh.drawState().vertexCount();
+    gpu.upload(mesh);
+    VertexBuffer.unbind();
+    return gpu;
   }
 
   private static void stroke(

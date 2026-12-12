@@ -61,3 +61,9 @@ The central crossing corridor (x ±12, height up to 115) has zero ambient geomet
 ## Contact transfer correction — 0.39.0
 
 The crossing reference and supplied clarification establish a contact transition, not locomotion through the curtain. The avatar reaches the membrane, interference and a sound mark a single relocation, and wall contact persists at the destination. The previous forward interpolation is removed. The private side now includes the reverse-facing membrane immediately in front of the still-raised native arm; withdrawal occurs after relocation. The membrane's accepted fold shader is retained.
+
+## Exterior study for NeoForge 0.47.0
+
+The ambience clip shows a quiet interval around 27 seconds where the blue and red ribs remain relatively straight. At 16 and 38 seconds, bright horizontal threads cross the vertical weave and scatter at the raised edge. The updated surface uses a second moving layer there. The sparse lights above the wall and the dark space between folds keep the silhouette visible.
+
+In the crossing clip, the floor lights meet the vertical fibres at about 5 seconds. Around 13 seconds a narrow red line touches the raised hand against blue-white fibres. Those cues informed the spacing of the approach lights, the camera-relative lines during transfer and the timing of the red pulse. The skyline and illuminated terminal ring are original navigation details for the Minecraft platform.
