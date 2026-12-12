@@ -1,5 +1,9 @@
 # Validation
 
+## MERCATOR delivery recovery (NeoForge 0.44.2)
+
+Successful deliveries restore **15 integrity**, capped at the existing 100 maximum. The player wiki matches. The clean production build, 152 JVM tests, all 43 focused Net server checks, release verifier and strict wiki checks pass. No new visual/client review was needed for this numeric balance change. Forge remains **0.20.0**, unchanged.
+
 ## VORAX cover access (NeoForge 0.44.1)
 
 **152 JVM tests, all 43 focused Net server checks and a native walking regression pass.** The new check proves solid, player-sized routes to both faces and around both ends of all fifteen screens, full three-block screen geometry and physical sight blocking. Existing Phase Shift/seal/cache/exit checks remain included. With TaCZ/Tweaks installed, the native client walks from a landing to a formerly inaccessible outer-side shelter in the migrated saved arena.

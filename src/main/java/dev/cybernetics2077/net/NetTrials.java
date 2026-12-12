@@ -186,7 +186,7 @@ public final class NetTrials {
         }
         if (s.getIntArray("symbols")[index - 1] == s.getInt("packetSymbol")) {
           s.putBoolean("carrying", false);
-          NetRuntime.repair(p, 10);
+          NetRuntime.repair(p, 15);
           NetEncounter.advance(p);
         } else {
           NetRuntime.damage(p, 18);

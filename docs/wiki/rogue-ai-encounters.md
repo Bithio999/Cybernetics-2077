@@ -26,7 +26,7 @@ After playback, a corruption wave sweeps through the archive. Its **3-second war
 2. Cross the timed gates and **Link the matching terminal within 5 blocks**. Later deliveries go farther into the arena.
 3. Return to INTAKE for the next packet.
 
-Carrying drains **3 / 4 / 5 integrity per second**. Returning a packet to INTAKE stops its drain. A correct delivery restores **10 integrity**; a wrong terminal costs **18** and leaves the packet with you.
+Carrying drains **3 / 4 / 5 integrity per second**. Returning a packet to INTAKE stops its drain. A correct delivery restores **15 integrity**; a wrong terminal costs **18** and leaves the packet with you.
 
 The route starts with **one row of three gates**. A new row appears after each delivery, reaching **three rows** for the final packet. Gates cycle every **12 seconds**, with staggered openings. Cyan means open; red means closed. Opening windows shrink from **5.5 to 4.5 to 3.5 seconds**. **Anchor a gate** to hold it open for **8 seconds**, with a **12-second recharge**. Plan your crossing before collecting the packet.
 
