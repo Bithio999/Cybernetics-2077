@@ -1,5 +1,12 @@
 # Development preview archive
 
+## VORAX cover access — 0.44.1
+
+[Relocated screens](images/vorax-cover-0.44.1/vorax-accessible-cover-overview.png) · [Outer-side shelter reached by real walking](images/vorax-cover-0.44.1/vorax-outer-shelter-first-person.png).
+
+The client fixture uses actual forward input from a Phase Shift landing, rather than teleporting along the route. Server pathfinding separately checks all fifteen screens. [Implementation and scope](development/VORAX-COVER-ACCESS-0.44.1.md).
+
+
 ## Encounter routes, cover and tool feedback — 0.44.0
 
 Native client captures with TaCZ and TaCZ Tweaks installed. Positions are arranged between uploads; these validate visuals and input, rather than manual encounter difficulty.

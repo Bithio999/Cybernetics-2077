@@ -21,8 +21,11 @@ public final class VoraxArena {
       for (int x = -32; x <= 32; x++)
         for (int z = 204; z <= 278; z++) DECK[l][x + 32][z - 204] = calculateDeck(l, x, z);
     for (int l = 0; l < LEVELS; l++)
-      for (int x = -32; x <= 32; x++)
-        for (int z = 204; z <= 278; z++) COVER[l][x + 32][z - 204] = calculateCover(l, x, z);
+      for (int bay = 0; bay < 3; bay++) {
+        var screen = screen(l, bay);
+        for (int t = -1; t <= 1; t++)
+          COVER[l][screen.x + screen.tx * t + 32][screen.z + screen.tz * t - 204] = true;
+      }
   }
 
   public static int height(int level) {
@@ -78,16 +81,38 @@ public final class VoraxArena {
     return r >= 22 && r <= 28 && Math.abs(gap) > .23;
   }
 
-  private static boolean calculateCover(int level, int x, int z) {
-    if (!deck(level, x, z) || pad(level, x, z)) return false;
-    for (int b = 0; b < 3; b++) {
-      double a = angle(level, b) + .65;
-      int cx = (int) Math.round(Math.cos(a) * 27), cz = CENTER + (int) Math.round(Math.sin(a) * 27);
-      if (Math.abs(Math.cos(a)) > Math.abs(Math.sin(a))
-          ? x == cx && Math.abs(z - cz) <= 1
-          : z == cz && Math.abs(x - cx) <= 1) return true;
+  private record Screen(int x, int z, int tx, int tz, int nx, int nz) {}
+
+  private static Screen screen(int level, int bay) {
+    // Centre the thin screen on the ring, leaving usable floor on BOTH sides. A small
+    // angular search avoids clipping screens or their approaches against the deck gaps.
+    for (int attempt = 0; attempt < 29; attempt++) {
+      double offset = attempt == 0 ? 0 : ((attempt + 1) / 2) * .04 * (attempt % 2 == 1 ? 1 : -1);
+      double a = angle(level, bay) + .65 + offset;
+      int x = (int) Math.round(Math.cos(a) * 25), z = CENTER + (int) Math.round(Math.sin(a) * 25);
+      boolean alongZ = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a));
+      var screen = new Screen(x, z, alongZ ? 0 : 1, alongZ ? 1 : 0, alongZ ? 1 : 0, alongZ ? 0 : 1);
+      if (supportedScreen(level, screen)) return screen;
     }
-    return false;
+    throw new IllegalStateException("No accessible VORAX cover on deck " + level + " bay " + bay);
+  }
+
+  private static boolean walkableFloor(int level, int x, int z) {
+    return deck(level, x, z) && (level == 0 || Math.hypot(x, z - CENTER) >= 23 || pad(level, x, z));
+  }
+
+  private static boolean supportedScreen(int level, Screen s) {
+    for (int t = -1; t <= 1; t++) {
+      int x = s.x + s.tx * t, z = s.z + s.tz * t;
+      if (!walkableFloor(level, x, z)
+          || pad(level, x, z)
+          || !walkableFloor(level, x + s.nx, z + s.nz)
+          || !walkableFloor(level, x - s.nx, z - s.nz)) return false;
+    }
+    for (int sign : new int[] {-1, 1})
+      if (!walkableFloor(level, s.x + s.tx * sign * 2, s.z + s.tz * sign * 2)
+          || !walkableFloor(level, s.x + s.nx * sign * 2, s.z + s.nz * sign * 2)) return false;
+    return true;
   }
 
   public static boolean deck(int level, int x, int z) {

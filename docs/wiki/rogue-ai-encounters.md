@@ -36,7 +36,7 @@ The route starts with **one row of three gates**. A new row appears after each d
 
 ## VORAX — the segmented serpent
 
-A segmented serpent hunts through the open centre of a **five-deck cylindrical shaft**. Glowing rings and vertical accents outline its open sides. Walkways, gaps and thin cover screens rise **56 blocks** from the entrance to the top deck.
+A segmented serpent hunts through the open centre of a **five-deck cylindrical shaft**. Glowing rings and vertical accents outline its open sides. Walkways, gaps and thin cover screens rise **56 blocks** from the entrance to the top deck. Each screen has floor on both sides and room to walk around its ends.
 
 Use **Phase Shift** in your scanner to travel between the cyan nodes. Each deck has three numbered nodes. Aim within **34 blocks**, choose Phase Shift and upload; it costs **2 RAM**, takes **0.6 seconds**, and recharges in **5 seconds**. You arrive on the node's marked landing pad. Walk along the rings to line up another hop or reach a seal. Blocked arrival pads reject the jump.
 
@@ -50,7 +50,7 @@ Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**
 
 **Reward:** [VORAX Component](vorax-component.md), for the Predatory Optics.
 
-![Five-deck cylindrical hunting shaft](../images/net-0.44.0/vorax-thin-cover.png)
+![Five-deck cylindrical hunting shaft](../images/vorax-cover-0.44.1/vorax-accessible-cover-overview.png)
 
 ![Segmented VORAX](../images/net-0.42.0/vorax-articulated-body.png)
 

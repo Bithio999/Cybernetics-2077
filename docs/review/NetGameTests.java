@@ -1144,6 +1144,94 @@ public final class NetGameTests {
     h.succeed();
   }
 
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netCoverAccess")
+  public static void everyCoverHasReachableSpaceOnBothSidesAndAroundItsEnds(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      int origin = NetRuntime.data(p).getInt("arenaX");
+      for (int level = 0; level < VoraxArena.LEVELS; level++) {
+        int y = VoraxArena.height(level) + 1;
+        var visited = new HashSet<BlockPos>();
+        var reachable = new HashSet<BlockPos>();
+        var walk = new ArrayDeque<BlockPos>();
+        for (int bay = 0; bay < 3; bay++)
+          walk.add(BlockPos.containing(NetPhase.destination(p, 5 + level * 3 + bay)));
+        while (!walk.isEmpty()) {
+          var cell = walk.removeFirst();
+          if (!visited.add(cell)) continue;
+          if (Math.abs(cell.getX() - origin) > 32 || cell.getZ() < 204 || cell.getZ() > 278)
+            continue;
+          if (!p.level()
+                  .getBlockState(cell.below())
+                  .isCollisionShapeFullBlock(p.level(), cell.below())
+              || !p.level()
+                  .noCollision(
+                      p,
+                      new net.minecraft.world.phys.AABB(
+                          cell.getX() + .2,
+                          y,
+                          cell.getZ() + .2,
+                          cell.getX() + .8,
+                          y + 1.8,
+                          cell.getZ() + .8))) continue;
+          reachable.add(cell);
+          for (var dir :
+              new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST})
+            walk.add(cell.relative(dir));
+        }
+        var remaining = new HashSet<BlockPos>();
+        for (int x = -32; x <= 32; x++)
+          for (int z = 204; z <= 278; z++)
+            if (VoraxArena.cover(level, x, z)) remaining.add(new BlockPos(origin + x, y, z));
+        int screens = 0;
+        while (!remaining.isEmpty()) {
+          var group = new ArrayList<BlockPos>();
+          var pending = new ArrayDeque<BlockPos>();
+          pending.add(remaining.iterator().next());
+          while (!pending.isEmpty()) {
+            var cell = pending.removeFirst();
+            if (!remaining.remove(cell)) continue;
+            group.add(cell);
+            for (var dir :
+                new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST})
+              pending.add(cell.relative(dir));
+          }
+          screens++;
+          h.assertTrue(group.size() == 3, "Clipped cover on deck " + level + ": " + group);
+          boolean alongZ = group.stream().map(BlockPos::getX).distinct().count() == 1;
+          int cx = group.stream().mapToInt(BlockPos::getX).sum() / 3,
+              cz = group.stream().mapToInt(BlockPos::getZ).sum() / 3;
+          int tx = alongZ ? 0 : 1, tz = alongZ ? 1 : 0, nx = alongZ ? 1 : 0, nz = alongZ ? 0 : 1;
+          for (var cell : group) {
+            h.assertTrue(
+                reachable.contains(cell.offset(nx, 0, nz))
+                    && reachable.contains(cell.offset(-nx, 0, -nz)),
+                "Inaccessible front/back on deck " + level + ": " + cell);
+            h.assertTrue(
+                p.level().getBlockState(cell).is(Blocks.DEEPSLATE_TILES),
+                "Cover absent in generated world");
+          }
+          var middle = new BlockPos(cx, y, cz);
+          for (int sign : new int[] {-1, 1})
+            h.assertTrue(
+                reachable.contains(middle.offset(nx * sign * 2, 0, nz * sign * 2))
+                    && reachable.contains(middle.offset(tx * sign * 2, 0, tz * sign * 2)),
+                "Screen traps a player against edge or gap on deck " + level + ": " + middle);
+          var inside = new Vec3(cx + .5 - nx * 4, y + 1.62, cz + .5 - nz * 4);
+          var outside = new Vec3(cx + .5 + nx, y + 1.62, cz + .5 + nz);
+          h.assertTrue(
+              !NetEncounter.visible(p.level(), inside, outside, p),
+              "Reachable cover no longer blocks sight");
+        }
+        h.assertTrue(screens == 3, "Missing cover on deck " + level);
+      }
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
   @GameTest(
       template = "empty",
       templateNamespace = "cybernetics2077_net",

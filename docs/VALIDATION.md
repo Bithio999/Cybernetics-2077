@@ -1,5 +1,11 @@
 # Validation
 
+## VORAX cover access (NeoForge 0.44.1)
+
+**152 JVM tests, all 43 focused Net server checks and a native walking regression pass.** The new check proves solid, player-sized routes to both faces and around both ends of all fifteen screens, full three-block screen geometry and physical sight blocking. Existing Phase Shift/seal/cache/exit checks remain included. With TaCZ/Tweaks installed, the native client walks from a landing to a formerly inaccessible outer-side shelter in the migrated saved arena.
+
+[Implementation](development/VORAX-COVER-ACCESS-0.44.1.md) · [Results and scope](review/results/vorax-cover-0.44.1.json) · [Captures](PREVIEWS.md#vorax-cover-access--0441). Broader combat/temporal suites were not rerun. Forge remains **0.20.0**, unchanged.
+
 ## Encounter routes, cover and tool feedback (NeoForge 0.44.0)
 
 **152 JVM tests, all 42 focused Net GameTests standalone, the same 42 with TaCZ/Tweaks, and the native client walkthrough pass.** Coverage includes progressive physical gates and their targeting, completed terminal positions, quiet spotted-only surveillance, the 34-block targeting boundary, contextual uploads and acknowledged outcomes, alongside existing encounter and recovery cases.
