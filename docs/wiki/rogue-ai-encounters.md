@@ -2,7 +2,7 @@
 
 [The Net](the-net.md) · [Forbidden Cyberware](forbidden-cyberware.md)
 
-Hold **V**, aim at a process, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. Aim at a process while holding the scanner to read its data automatically. The guide on your HUD explains your next action; scanner feedback explains rejected uploads. Each AI has a **three-segment boss bar** that starts full and drains as you complete its three objectives. For VORAX, an empty bar unlocks the final cache; extract it to secure the architecture.
+Aim at a process and press **Use** for its usual action: Link objectives, Anchor gates or VORAX, and Phase Shift to cyan nodes. **Crouch + Use** on a PALINODE memory to Anchor the wave. You can also hold **V**, scroll to a Net quickhack and click to upload. Each encounter has its own layout and objective. Aim at a process while holding the scanner to read its data automatically. The guide on your HUD explains your next action; a short central prompt shows the action, upload progress and its result. A chime and a green pulse confirm success; rejected or interrupted uploads explain what to change. Each AI has a **three-segment boss bar** that starts full and drains as you complete its three objectives. For VORAX, an empty bar unlocks the final cache; extract it to secure the architecture.
 
 ## PALINODE — repeat the memory
 
@@ -12,11 +12,11 @@ Hold **V**, aim at a process, scroll to a Net quickhack and click to upload. Eac
 - A wrong link costs **18 integrity** and resets that sequence's links.
 - Link the triangular **REPLAY terminal** to watch the same sequence again. Replaying resets your current links; completed rounds remain.
 
-After playback, a corruption wave sweeps through the archive. Its **3-second warning** shows where it starts. Shelter behind nearby cover or **Anchor a memory** to hold the wave for **15 seconds**; Anchor recharges in **24 seconds**. The held wave still hurts if you stand in it. Each hit costs **22 integrity**. Waves repeat every **15 / 13 / 11 seconds** as rounds advance.
+After playback, a corruption wave sweeps through the archive. Its **3-second warning** shows where it starts. Shelter behind nearby cover or **Anchor a memory** to hold the wave for **15 seconds**; Anchor recharges in **24 seconds**. The held wave still hurts if you stand in it. Each hit costs **22 integrity**. Waves repeat every **15 / 13 / 11 seconds** as rounds advance. Nearby cover cuts a visible shadow out of the wave, outlined in cyan.
 
 **Reward:** [PALINODE Component](palinode-component.md), for the Temporal Echo Regulator.
 
-![Archive memories and cover](../images/net-trials-0.43.0/palinode-replay.png)
+![Cover cuts a visible shadow out of the corruption wave](../images/net-0.44.0/palinode-cover-shadow.png)
 
 ## MERCATOR — match the packet
 
@@ -28,23 +28,21 @@ After playback, a corruption wave sweeps through the archive. Its **3-second war
 
 Carrying drains **3 / 4 / 5 integrity per second**. Returning a packet to INTAKE stops its drain. A correct delivery restores **10 integrity**; a wrong terminal costs **18** and leaves the packet with you.
 
-Gates cycle every **12 seconds**, with staggered openings. Cyan means open; red means closed. Opening windows shrink from **5.5 to 4.5 to 3.5 seconds**. **Anchor a gate** to hold it open for **8 seconds**, with a **12-second recharge**. Plan your crossing before collecting the packet.
-
-The optional **EXPRESS RELAY** skips the crossing for **30 / 40 / 50 integrity**, shown in its scanner data. Link it while carrying to accept the fee. It works once per delivery and still requires linking the destination terminal.
+The route starts with **one row of three gates**. A new row appears after each delivery, reaching **three rows** for the final packet. Gates cycle every **12 seconds**, with staggered openings. Cyan means open; red means closed. Opening windows shrink from **5.5 to 4.5 to 3.5 seconds**. **Anchor a gate** to hold it open for **8 seconds**, with a **12-second recharge**. Plan your crossing before collecting the packet.
 
 **Reward:** [MERCATOR Component](mercator-component.md), for the Distributed Pain Matrix.
 
-![Routing lanes and timed gates](../images/net-trials-0.43.0/mercator-routes.png)
+![Routing lanes and timed gates](../images/net-0.44.0/mercator-gate-row-3.png)
 
 ## VORAX — the segmented serpent
 
-A segmented serpent hunts through the open centre of a **five-deck cylindrical shaft**. Glowing rings and vertical accents outline its open sides. Walkways, gaps and cover rise **56 blocks** from the entrance to the top deck.
+A segmented serpent hunts through the open centre of a **five-deck cylindrical shaft**. Glowing rings and vertical accents outline its open sides. Walkways, gaps and thin cover screens rise **56 blocks** from the entrance to the top deck.
 
-Use **Phase Shift** in your scanner to travel between the cyan nodes. Each deck has three numbered nodes. Aim within **28 blocks**, choose Phase Shift and upload; it costs **2 RAM**, takes **0.6 seconds**, and recharges in **5 seconds**. You arrive on the node's marked landing pad. Walk along the rings to line up another hop or reach a seal. Blocked arrival pads reject the jump.
+Use **Phase Shift** in your scanner to travel between the cyan nodes. Each deck has three numbered nodes. Aim within **34 blocks**, choose Phase Shift and upload; it costs **2 RAM**, takes **0.6 seconds**, and recharges in **5 seconds**. You arrive on the node's marked landing pad. Walk along the rings to line up another hop or reach a seal. Blocked arrival pads reject the jump.
 
-VORAX varies its routes near your level. Its body follows its head with a travelling snake wave. Its **32-block vision cone** follows its head in three dimensions; walls, decks and cover block sight. After spotting you, it searches near your **last seen position for 6 seconds** before returning to its broader search. Use cover and change decks to escape. Phase Shift **keeps your trace**.
+VORAX varies its routes near your level. Its body follows its head with a travelling snake wave. Its **32-block vision cone** follows its head in three dimensions; walls, decks and cover block sight. After spotting you, it searches near your **last seen position for 6 seconds** before returning to its broader search. Use cover and change decks to escape.
 
-Exposure fills trace; full trace costs **25 integrity**. Breaking sight lets trace fall. Release one seal on each of **decks 2, 3 and 4**, in any order, then extract from the **top-deck cache**.
+Being spotted steadily drains **6 integrity per second**. The drain stops as soon as VORAX loses sight of you. Release one seal on each of **decks 2, 3 and 4**, in any order, then extract from the **top-deck cache**.
 
 **Scan** each seal, then **Link** it from within **7 blocks**. Stay unseen and nearby throughout the **1.6-second upload**. An interrupted upload refunds its RAM. After all three seals are released, reach the upper architecture cache and Link it while unseen to extract. **Three released seals unlock the cache; the encounter is complete when the HUD says ARCHITECTURE SECURED.**
 
@@ -52,7 +50,7 @@ Aim **Anchor at VORAX's head** to freeze its patrol and facing for **8 seconds**
 
 **Reward:** [VORAX Component](vorax-component.md), for the Predatory Optics.
 
-![Five-deck cylindrical hunting shaft](../images/net-0.42.0/vorax-cylindrical-arena.png)
+![Five-deck cylindrical hunting shaft](../images/net-0.44.0/vorax-thin-cover.png)
 
 ![Segmented VORAX](../images/net-0.42.0/vorax-articulated-body.png)
 

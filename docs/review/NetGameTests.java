@@ -1149,13 +1149,13 @@ public final class NetGameTests {
       templateNamespace = "cybernetics2077_net",
       batch = "netPhaseUpload",
       timeoutTicks = 70)
-  public static void phaseShiftUsesTheScannerQueueAndPreservesTrace(GameTestHelper h) {
+  public static void phaseShiftUsesTheScannerQueueAndPreservesIntegrity(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.VORAX);
     var s = NetRuntime.data(p);
     var from = NetPhase.destination(p, 5);
     p.setPos(from.x, from.y, from.z);
-    s.putInt("alarm", 48);
+    s.putFloat("integrity", 48);
     var target = NetEncounter.node(p, 8);
     p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, target);
     h.assertTrue(
@@ -1169,7 +1169,7 @@ public final class NetGameTests {
           try {
             h.assertTrue(
                 p.position().distanceTo(NetPhase.destination(p, 8)) < .01, "Wrong arrival");
-            h.assertTrue(s.getInt("alarm") == 48, "Teleport erased trace");
+            h.assertTrue(s.getFloat("integrity") == 48, "Teleport changed integrity");
             h.assertTrue(!NetPhase.valid(p, 5, false), "Phase cooldown bypassed");
             s.putLong("phaseReady", 0);
             h.assertTrue(
@@ -1365,27 +1365,165 @@ public final class NetGameTests {
     h.succeed();
   }
 
-  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netExpressCost")
-  public static void expressRelayShowsAndChargesItsExactFeeOnlyOnce(GameTestHelper h) {
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netProgressiveGates")
+  public static void deliveriesAddGateRowsAndCompletedSymbolsStayAtTheExit(GameTestHelper h) {
     var p = player(h);
     encounter(h, p, ForbiddenKind.MERCATOR);
     try {
       var s = NetRuntime.data(p);
-      tool(p, 1, 0);
-      s.putFloat("integrity", 100);
-      h.assertTrue(NetTrials.inspection(p, 7).contains("30 integrity"), "Express cost hidden");
-      tool(p, 1, 7);
+      for (int round = 0; round < 3; round++) {
+        h.assertTrue(NetEncounter.count(p) == 7 + round * 3, "Wrong active gate count");
+        s.putLong("encounterStart", p.level().getGameTime() - 150);
+        NetTrials.openExitGates(p);
+        for (int row = 0; row < 3; row++) {
+          int index = 4 + row * 3;
+          var at = NetEncounter.node(p, index);
+          boolean closed =
+              p.level()
+                  .getBlockState(BlockPos.containing(at.x, 98, at.z))
+                  .is(Blocks.RED_STAINED_GLASS);
+          h.assertTrue(closed == (row <= round), "Inactive gate or missing gate row " + row);
+          if (row <= round) {
+            p.setPos(at.x, 97, at.z - 5);
+            p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
+            h.assertTrue(NetEncounter.targeted(p) == index, "Closed row hid its control");
+          }
+        }
+        int dest = 1;
+        for (int i = 0; i < 3; i++)
+          if (s.getIntArray("symbols")[i] == s.getInt("packetSymbol")) dest = i + 1;
+        tool(p, 1, 0);
+        tool(p, 1, dest);
+      }
       h.assertTrue(
-          s.getFloat("integrity") == 70
-              && s.getBoolean("shortcutUsed")
-              && s.getInt("progress") == 0,
-          "Express cost/progression wrong");
-      tool(p, 1, 7);
-      h.assertTrue(s.getFloat("integrity") == 70, "Express charged twice");
+          s.getBoolean("done") && NetEncounter.node(p, 1).z == 270.5,
+          "Completed symbol moved behind exit");
+      for (int gate = 4; gate < 13; gate++) {
+        var v = NetEncounter.node(p, gate);
+        h.assertTrue(
+            p.level().getBlockState(BlockPos.containing(v.x, 98, v.z)).isAir(),
+            "Exit gate not open");
+      }
+      h.assertTrue(NetEncounter.name(1, 7).equals("GATE 2.A"), "Express relay remains");
     } finally {
       cleanup(p);
     }
     h.succeed();
+  }
+
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netPhaseRange")
+  public static void phaseTargetsRemainSelectableBeyondTheOldRangeButStopAt34(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      var node = NetEncounter.node(p, 5);
+      p.setPos(node.x, node.y - p.getEyeHeight(), node.z - 33);
+      p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, node);
+      h.assertTrue(
+          NetPhase.RANGE == 34 && NetEncounter.targeted(p) == 5 && NetPhase.valid(p, 5, false),
+          "34-block range still constrained by scanner/reach");
+      h.assertTrue(NetDeck.enqueue(p, 3), "Distant phase node failed queue");
+      NetDeck.cancel(p);
+      p.setPos(node.x, node.y - p.getEyeHeight(), node.z - 34.1);
+      h.assertTrue(
+          NetEncounter.targeted(p) != 5 && !NetPhase.valid(p, 5, false),
+          "Phase exceeded 34 blocks");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(template = "empty", templateNamespace = "cybernetics2077_net", batch = "netWatchDrain")
+  public static void surveillanceDrainsOnlyWhileSeenWithoutDamageFlashesOrTrace(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.VORAX);
+    try {
+      var s = NetRuntime.data(p);
+      long now = p.level().getGameTime();
+      var pose = NetEncounter.serpent(p);
+      var at = pose.eye().add(pose.forward().scale(4));
+      p.setPos(at.x, at.y - p.getEyeHeight(), at.z);
+      h.assertTrue(NetEncounter.spotted(p), "Fixture outside cone");
+      s.putLong("watchClock", now - 1);
+      s.putLong("hitUntil", 0);
+      NetEncounter.tick(p);
+      h.assertTrue(
+          Math.abs(s.getFloat("integrity") - 99.7) < .001
+              && s.getLong("hitUntil") == 0
+              && s.getBoolean("spotted")
+              && !s.contains("alarm"),
+          "Surveillance not a quiet steady drain");
+      at = pose.eye().subtract(pose.forward().scale(4));
+      p.setPos(at.x, at.y - p.getEyeHeight(), at.z);
+      s.putLong("watchClock", now - 1);
+      NetEncounter.tick(p);
+      h.assertTrue(
+          !NetEncounter.spotted(p)
+              && Math.abs(s.getFloat("integrity") - 99.7) < .001
+              && !s.getBoolean("spotted"),
+          "Unseen avatar still drains");
+    } finally {
+      cleanup(p);
+    }
+    h.succeed();
+  }
+
+  @GameTest(
+      template = "empty",
+      templateNamespace = "cybernetics2077_net",
+      batch = "netContextTools",
+      timeoutTicks = 35)
+  public static void contextualUseChoosesTheCorrectToolAndAcknowledgesItsResult(GameTestHelper h) {
+    var p = player(h);
+    encounter(h, p, ForbiddenKind.MERCATOR);
+    var s = NetRuntime.data(p);
+    aim(p, 0);
+    NetRuntime.command(p, 45);
+    h.assertTrue(
+        s.getList("netUploads", 10).size() == 1
+            && s.getCompound("toolFeedback").getString("status").equals("QUEUED"),
+        "Context use failed to queue Link");
+    h.runAfterDelay(
+        9,
+        () -> {
+          NetDeck.tick(p);
+          h.assertTrue(
+              s.getBoolean("carrying")
+                  && s.getCompound("toolFeedback").getString("status").equals("COMPLETE"),
+              "Successful link has no acknowledgement");
+          var v = NetEncounter.node(p, 4);
+          p.setPos(v.x, 97, v.z - 5);
+          p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v);
+          NetRuntime.command(p, 45);
+          h.assertTrue(
+              s.getList("netUploads", 10).getCompound(0).getInt("kind") == 2,
+              "Gate context chose Link rather than Anchor");
+        });
+    h.runAfterDelay(
+        23,
+        () -> {
+          try {
+            NetDeck.tick(p);
+            h.assertTrue(
+                s.getLong("anchorUntil") > p.level().getGameTime()
+                    && s.getCompound("toolFeedback").getString("status").equals("COMPLETE"),
+                "Anchor has no success feedback");
+            s.putLong("netUploadReady", 0);
+            NetDeck.enqueue(p, 1);
+            h.assertTrue(
+                s.getCompound("toolFeedback").getString("status").equals("REJECTED")
+                    && s.getCompound("toolFeedback").getString("message").contains("Anchor"),
+                "Wrong tool silently failed");
+          } finally {
+            cleanup(p);
+          }
+          h.succeed();
+        });
   }
 
   @GameTest(

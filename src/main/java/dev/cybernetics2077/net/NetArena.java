@@ -7,11 +7,13 @@ import net.minecraft.world.phys.Vec3;
 /** Distinct deterministic spaces, shared by generation, navigation, scanner and rendering. */
 public final class NetArena {
   private static final int[][] X = {
-    {-16, -7, 10, -10, 14, 0, 0}, {0, -20, 0, 20, -20, 0, 20, 0}, {-12, -20, 18, 0, 0}
+    {-16, -7, 10, -10, 14, 0, 0},
+    {0, -20, 0, 20, -20, 0, 20, -20, 0, 20, -20, 0, 20},
+    {-12, -20, 18, 0, 0}
   };
   private static final int[][] Z = {
     {220, 231, 239, 250, 260, 271, 218},
-    {218, 270, 270, 270, 236, 236, 236, 228},
+    {218, 270, 270, 270, 236, 236, 236, 248, 248, 248, 260, 260, 260},
     {230, 251, 269, 274, 238}
   };
 
@@ -60,7 +62,7 @@ public final class NetArena {
     }
     if (kind == 1)
       return Math.abs(x) <= 26
-              && (z >= 217 && z <= 229 || z >= 260 && z <= 276 || z >= 246 && z <= 250)
+              && (z >= 217 && z <= 229 || z >= 270 && z <= 276 || z >= 240 && z <= 243)
           || z >= 224
               && z <= 270
               && (Math.abs(x) <= 2 || Math.abs(x - 20) <= 2 || Math.abs(x + 20) <= 2);

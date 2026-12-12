@@ -82,7 +82,10 @@ public final class VoraxArena {
     if (!deck(level, x, z) || pad(level, x, z)) return false;
     for (int b = 0; b < 3; b++) {
       double a = angle(level, b) + .65;
-      if (Math.hypot(x - Math.cos(a) * 25, z - CENTER - Math.sin(a) * 25) < 1.7) return true;
+      int cx = (int) Math.round(Math.cos(a) * 27), cz = CENTER + (int) Math.round(Math.sin(a) * 27);
+      if (Math.abs(Math.cos(a)) > Math.abs(Math.sin(a))
+          ? x == cx && Math.abs(z - cz) <= 1
+          : z == cz && Math.abs(x - cx) <= 1) return true;
     }
     return false;
   }
@@ -121,8 +124,8 @@ public final class VoraxArena {
       if (deck(i, x, z)) {
         if (y == h) return Blocks.BLACK_CONCRETE.defaultBlockState();
         if (y == h - 1 || i == 0 && y < h) return Blocks.POLISHED_DEEPSLATE.defaultBlockState();
-        if (cover(i, x, z) && y > h && y <= h + 4)
-          return y == h + 4
+        if (cover(i, x, z) && y > h && y <= h + 3)
+          return y == h + 3
               ? Blocks.SEA_LANTERN.defaultBlockState()
               : Blocks.DEEPSLATE_TILES.defaultBlockState();
         // Recessed inner parapet, with open bays for each anchor and process.

@@ -78,8 +78,7 @@ public final class NetHud {
               s.getInt("disabled") == 7
                   ? "REACH THE UPPER CACHE → LINK UNSEEN TO EXTRACT"
                   : "PHASE SHIFT BETWEEN DECKS → LINK SEALS UNSEEN";
-        if (kind == 2 && s.getInt("alarm") > 0)
-          guide = "TRACE " + s.getInt("alarm") + "% · " + guide;
+        if (kind == 2 && s.getBoolean("spotted")) guide = "SPOTTED · LINK DRAIN 6/s · " + guide;
         guide = c.fit(guide, w * .8f, 11, false);
         float tw = c.width(guide, 11, false);
         c.body(guide, (w - tw) / 2, h - 105, 11, yellow);
@@ -174,6 +173,84 @@ public final class NetHud {
         51,
         9,
         s.getBoolean("done") || target == 3 ? 0xff80e6dc : 0xffa6bfc1);
+  }
+
+  public static void context(GuiGraphics g, CompoundTag s) {
+    if (!s.getBoolean("arena") || s.getBoolean("done")) return;
+    var mc = Minecraft.getInstance();
+    long now = mc.level.getGameTime();
+    float scale = Math.min(g.guiWidth() / 854f, g.guiHeight() / 480f),
+        w = g.guiWidth() / scale,
+        h = g.guiHeight() / scale;
+    CyberBatch.begin();
+    g.pose().pushPose();
+    g.pose().scale(scale, scale, 1);
+    var c = new CyberCanvas(g, 1);
+    try {
+      var f = s.getCompound("toolFeedback");
+      int node = dev.cybernetics2077.net.NetEncounter.targeted(s, mc.player, now);
+      String text = "";
+      int color = 0xff83dfe8;
+      float progress = -1;
+      var uploads = s.getCompound("deck").getList("uploads", 10);
+      if (!uploads.isEmpty()) {
+        var q = uploads.getCompound(0);
+        progress =
+            (float)
+                Math.clamp(
+                    (now + mc.getTimer().getGameTimeDeltaPartialTick(false) - q.getLong("start"))
+                        / Math.max(1, q.getLong("finish") - q.getLong("start")),
+                    0,
+                    1);
+        text =
+            "UPLOADING · "
+                + dev.cybernetics2077.net.NetEncounter.name(s.getInt("kind"), q.getInt("target"))
+                + " · "
+                + (int) (progress * 100)
+                + "%";
+      } else if (f.getLong("until") > now && !f.getString("status").equals("QUEUED")) {
+        color = f.getString("status").equals("COMPLETE") ? 0xff88eed1 : 0xfff58a93;
+        text = (f.getString("status").equals("COMPLETE") ? "✓ " : "! ") + f.getString("message");
+      } else if (node >= 0) {
+        String action =
+            dev.cybernetics2077.net.NetFeedback.action(s, node, mc.player.isShiftKeyDown());
+        var at = dev.cybernetics2077.net.NetEncounter.position(s, node, now);
+        double distance =
+            (action.equals("LINK") ? mc.player.position() : mc.player.getEyePosition())
+                .distanceTo(at);
+        int reach =
+            action.equals("LINK")
+                ? (s.getInt("kind") == 2 ? 7 : 5)
+                : action.equals("PHASE SHIFT") ? 34 : 28;
+        text =
+            distance > reach
+                ? "APPROACH · " + reach + "m " + action + " RANGE"
+                : mc.options
+                        .keyUse
+                        .getTranslatedKeyMessage()
+                        .getString()
+                        .toUpperCase(java.util.Locale.ROOT)
+                    + " · "
+                    + action
+                    + " · "
+                    + dev.cybernetics2077.net.NetEncounter.name(s.getInt("kind"), node);
+        if (s.getInt("kind") == 0 && node < 6 && !mc.player.isShiftKeyDown())
+          text += " · CROUCH + USE TO ANCHOR";
+      }
+      if (!text.isEmpty()) {
+        text = c.fit(text, w * .48f, 10, false);
+        float width = c.width(text, 10, false);
+        c.rect((w - width) / 2 - 7, h * .58f - 3, width + 14, 18, 0xb007101a);
+        c.body(text, (w - width) / 2, h * .58f, 10, color);
+        if (progress >= 0) {
+          c.rect(w / 2 - 70, h * .58f + 17, 140, 2, 0x70305262);
+          c.rect(w / 2 - 70, h * .58f + 17, 140 * progress, 2, color);
+        }
+      }
+    } finally {
+      CyberBatch.flush(g);
+      g.pose().popPose();
+    }
   }
 
   public static void prompt(GuiGraphics g, String text, float progress) {

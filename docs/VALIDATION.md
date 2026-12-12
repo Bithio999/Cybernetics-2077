@@ -1,5 +1,13 @@
 # Validation
 
+## Encounter routes, cover and tool feedback (NeoForge 0.44.0)
+
+**152 JVM tests, all 42 focused Net GameTests standalone, the same 42 with TaCZ/Tweaks, and the native client walkthrough pass.** Coverage includes progressive physical gates and their targeting, completed terminal positions, quiet spotted-only surveillance, the 34-block targeting boundary, contextual uploads and acknowledged outcomes, alongside existing encounter and recovery cases.
+
+Native checks exercise actual scanner/network input, contextual pickup and a 33-block Phase Shift. Captures show cover shadows, successive gate rows and thin VORAX screens. Positions are arranged between uploads, so this is not a manual difficulty benchmark. Broader combat/temporal suites were not rerun; their previously recorded intermittent failures are not reported as resolved.
+
+[Implementation](development/NET-ENCOUNTER-POLISH-0.44.0.md) · [Results](review/results/net-encounters-0.44.0.json) · [Captures](PREVIEWS.md#encounter-routes-cover-and-tool-feedback--0440). Forge remains **0.20.0**, unchanged.
+
 ## Recall, delivery and automatic scanning (NeoForge 0.43.0)
 
 **152 JVM tests, all 39 focused Net GameTests standalone, the same 39 with TaCZ/Tweaks, and the native client review pass.** The dedicated test-template namespace supports focused execution without removing Net tests from the normal full suite. Coverage includes new recall/replay/wave, packet/cost/gate, queued-cancellation and automatic-read cases, alongside all existing projection, VORAX and reward-recovery regressions.

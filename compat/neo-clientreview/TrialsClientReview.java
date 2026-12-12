@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * uploads.
  */
 public final class TrialsClientReview {
-  private static int time, phase, age;
+  private static int time, phase, age, rowsSeen, captureAt, resumeAt;
   private static volatile Throwable failure;
   private static volatile boolean finished;
 
@@ -156,7 +156,46 @@ public final class TrialsClientReview {
             overview(p);
           });
     if (time == 245) shot(out, "palinode-corruption-wave");
-    if (time >= 260 && phase == 0 && time % 14 == 0) {
+    if (time == 255)
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            long now = p.level().getGameTime();
+            s.putLong("waveEpoch", now - 86);
+            s.putLong("wavePaused", 0);
+            s.putLong("waveHoldStart", now);
+            s.putLong("anchorUntil", now + 100);
+            double x = NetEncounter.origin(p);
+            p.teleportTo(p.serverLevel(), x - 2, 103, 239, Set.of(), 0, 0);
+            p.lookAt(
+                net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new Vec3(x - 9, 99, 231.6));
+            NetNetwork.send(p);
+          });
+    if (time == 267) shot(out, "palinode-cover-shadow");
+    if (time == 275)
+      server(
+          p -> {
+            double x = NetEncounter.origin(p);
+            p.teleportTo(p.serverLevel(), x - 9, 97, 232.2, Set.of(), 0, 0);
+            p.lookAt(
+                net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                new Vec3(x - 9, 98.5, 229));
+            check(
+                NetEncounter.waveBlocked(p.level(), p.getEyePosition(), p),
+                "Sheltered preview is not protected");
+            NetNetwork.send(p);
+          });
+    if (time == 290) shot(out, "palinode-sheltered");
+    if (time == 305)
+      server(
+          p -> {
+            var s = NetRuntime.data(p);
+            s.putLong("anchorUntil", 0);
+            s.putLong("waveHoldStart", -1);
+            overview(p);
+          });
+    if (time >= 320 && phase == 0 && time % 14 == 0) {
       if (finished) {
         phase = 1;
         age = 0;
@@ -177,7 +216,8 @@ public final class TrialsClientReview {
       if (age == 30) server(p -> aim(p, 0));
       if (age == 40) ScannerClient.KEY.setDown(true);
       if (age == 65) shot(out, "mercator-packet-data");
-      if (age == 70) ScannerClient.quickhack();
+      if (age == 70)
+        check(dev.cybernetics2077.client.net.NetClient.touch(), "Context Use not captured");
       if (age == 90)
         server(
             p -> check(NetRuntime.data(p).getBoolean("carrying"), "Actual packet pickup failed"));
@@ -186,7 +226,15 @@ public final class TrialsClientReview {
         server(TrialsClientReview::overview);
       }
       if (age == 115) shot(out, "mercator-carrying");
-      if (age >= 130 && age % 14 == 0) {
+      int progress = dev.cybernetics2077.client.net.NetClient.state.getInt("progress");
+      if (age >= 120 && progress > rowsSeen && progress < 3) {
+        rowsSeen = progress;
+        server(TrialsClientReview::overview);
+        captureAt = age + 10;
+        resumeAt = age + 25;
+      }
+      if (age == captureAt) shot(out, "mercator-gate-row-" + (rowsSeen + 1));
+      if (age >= 130 && age >= resumeAt && age % 14 == 0) {
         if (finished) {
           phase = 3;
           age = 0;
@@ -195,6 +243,7 @@ public final class TrialsClientReview {
       }
     } else if (phase == 3) {
       age++;
+      if (age == 1) server(TrialsClientReview::overview);
       if (age == 15) shot(out, "mercator-delivered");
       if (age == 35) {
         server(
@@ -214,9 +263,41 @@ public final class TrialsClientReview {
         server(
             p -> {
               var s = NetRuntime.data(p);
-              check((s.getInt("inspectedMask") & 1) != 0, "VORAX automatic scan proof missing");
+              check((s.getInt("inspectedMask") & 1) != 0, "VORAX scan proof missing");
+              check(NetDeck.snapshot(p).getList("programs", 10).size() == 3, "Wrong VORAX tools");
+              double x = NetEncounter.origin(p);
+              p.teleportTo(p.serverLevel(), x + 27, 160, 219, Set.of(), 0, 0);
+              p.lookAt(
+                  net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+                  new Vec3(x, 123, 247));
+              NetNetwork.send(p);
+            });
+      }
+      if (age == 65) shot(out, "vorax-thin-cover");
+      if (age == 72)
+        server(
+            p -> {
+              var v = NetEncounter.node(p, 5);
+              p.teleportTo(p.serverLevel(), v.x, v.y - p.getEyeHeight(), v.z + 33, Set.of(), 0, 0);
+              p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, v);
+              NetNetwork.send(p);
+            });
+      if (age == 80) ScannerClient.KEY.setDown(true);
+      if (age == 103) shot(out, "phase-shift-33m");
+      if (age == 105)
+        check(dev.cybernetics2077.client.net.NetClient.touch(), "Phase context Use missing");
+      if (age == 126) shot(out, "phase-shift-complete");
+      if (age == 130) {
+        ScannerClient.KEY.setDown(false);
+        server(
+            p -> {
+              var s = NetRuntime.data(p);
               check(
-                  NetDeck.snapshot(p).getList("programs", 10).size() == 3, "VORAX Inspect remains");
+                  p.position().distanceTo(NetPhase.destination(p, 5)) < .05,
+                  "Actual 33m Phase failed");
+              check(
+                  s.getCompound("toolFeedback").getString("status").equals("COMPLETE"),
+                  "Phase acknowledgement missing");
               NetRuntime.finish(p, "REVIEW RETURN");
               p.setNoGravity(false);
               check(p.getInventory().countItem(Items.DIAMOND) == 7, "Inventory lost");
@@ -226,13 +307,15 @@ public final class TrialsClientReview {
                     "Typed reward missing");
             });
       }
-      if (age == 70) {
+      if (age == 150) {
         Files.writeString(
             out.resolve("trials-passed.txt"),
             "PASS: real automatic scanner read and actual Link clicks, queued PALINODE 4/5/6"
-                + " completion, MERCATOR pickup/matching deliveries, VORAX automatic scan proof, no"
-                + " Inspect program, original inventory and both components returned. Test"
-                + " positions arranged between uploads; not a manual difficulty benchmark.\n");
+                + " completion and visible cover shadow, MERCATOR contextual pickup/matching"
+                + " deliveries and progressive gates, actual 33m Phase Shift with acknowledgement,"
+                + " VORAX automatic scan proof, no Inspect program, original inventory and both"
+                + " components returned. Test positions arranged between uploads; not a manual"
+                + " difficulty benchmark.\n");
         mc.stop();
       }
     }

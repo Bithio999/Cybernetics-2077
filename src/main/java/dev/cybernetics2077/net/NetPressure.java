@@ -18,15 +18,24 @@ public final class NetPressure {
   public static boolean gateOpen(
       long now, long start, int round, int lane, int held, long holdEnd) {
     return held == lane + 4 && now < holdEnd
-        || Math.floorMod(now - start + lane * 80, 240) < 110 - Math.clamp(round, 0, 2) * 20;
+        || Math.floorMod(now - start + lane % 3 * 80 - lane / 3 * 40, 240)
+            < 110 - Math.clamp(round, 0, 2) * 20;
   }
 
   public static int drainRate(int round) {
     return 3 + Math.clamp(round, 0, 2);
   }
 
-  public static int fee(int round) {
-    return 30 + 10 * Math.clamp(round, 0, 2);
+  public static int gateRows(int completed) {
+    return 1 + Math.clamp(completed, 0, 2);
+  }
+
+  public static int gateZ(int gate) {
+    return 236 + gate / 3 * 12;
+  }
+
+  public static int deliveryZ(int completed) {
+    return 246 + Math.clamp(completed, 0, 2) * 12;
   }
 
   private NetPressure() {}

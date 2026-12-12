@@ -134,7 +134,6 @@ public final class NetRuntime {
           "inspectedMask",
           "requiredSeal",
           "budget",
-          "alarm",
           "disabled",
           "sequenceLength",
           "memoryRound",
@@ -152,7 +151,9 @@ public final class NetRuntime {
           "snakeAlertUntil",
           "phaseReady",
           "phaseAt",
-          "phaseNode"
+          "phaseNode",
+          "toolFeedback",
+          "spotted"
         }) if (s.contains(key)) t.put(key, s.get(key).copy());
     for (String key :
         new String[] {
@@ -481,6 +482,10 @@ public final class NetRuntime {
     if (action == 0) {
       s.putString("screen", "uplink");
       open(p);
+      return;
+    }
+    if (action == 45) {
+      NetEncounter.contextual(p);
       return;
     }
     if (action == 44) {

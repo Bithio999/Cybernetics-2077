@@ -19,7 +19,7 @@ public final class NetClient {
   public static final KeyMapping KEY =
       dev.cybernetics2077.client.ui.CyberKeys.create("net_uplink", GLFW.GLFW_KEY_K);
   private static Object level;
-  private static long arrived;
+  private static long arrived, nextUse;
   private static NetHum sound;
   private static long lastSoundAttempt;
 
@@ -42,6 +42,8 @@ public final class NetClient {
   public static void receive(CompoundTag next) {
     var mc = Minecraft.getInstance();
     boolean was = state.getBoolean("active");
+    if (state.getLong("connected") != next.getLong("connected")
+        || state.getInt("arenaX") != next.getInt("arenaX")) nextUse = 0;
     state = next;
     if (next.getBoolean("open"))
       mc.setScreen(new dev.cybernetics2077.client.ui.NetAccessScreen(next.getString("screen")));
@@ -54,7 +56,20 @@ public final class NetClient {
     if (!inside() || mc.player == null) return false;
     var p = mc.player;
     if (locked(p)) return true;
-    if (state.getBoolean("arena")) return false;
+    if (state.getBoolean("arena")) {
+      if (!state.getBoolean("active")
+          || state.getBoolean("done")
+          || !state.getBoolean("encounterStarted")) return false;
+      if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+          && mc.level.getBlockState(hit.getBlockPos()).getBlock() instanceof NetNodeBlock)
+        return false;
+      long now = mc.level.getGameTime();
+      if (now >= nextUse) {
+        nextUse = now + 5;
+        send(45);
+      }
+      return true;
+    }
     if (Math.abs(p.getZ() - 128) > 3
         || Math.abs(p.getX()) > 5
         || Math.abs(p.getY() - 97) > 2
@@ -107,7 +122,10 @@ public final class NetClient {
     int w = g.guiWidth(), h = g.guiHeight();
     long t = mc.level.getGameTime();
     float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
-    if (state.getLong("crossEnd") <= t) dev.cybernetics2077.client.ui.NetHud.render(g, state);
+    if (state.getLong("crossEnd") <= t) {
+      dev.cybernetics2077.client.ui.NetHud.render(g, state);
+      dev.cybernetics2077.client.ui.NetHud.context(g, state);
+    }
     if (state.getLong("breachEnd") > t) {
       float p = Math.clamp((t + partial - state.getLong("breachStart")) / 120f, 0, 1);
       dev.cybernetics2077.client.ui.NetHud.prompt(

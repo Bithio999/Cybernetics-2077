@@ -16,7 +16,7 @@ public final class NetDeck {
             "",
             "Link memories, collect/deliver packets or release a seal",
             "Preserve a process for 8 seconds",
-            "Teleport to a cyan phase node · 28m range · 5s recharge"
+            "Teleport to a cyan phase node · 34m range · 5s recharge"
           };
 
   public static void cancel(ServerPlayer p) {
@@ -53,37 +53,12 @@ public final class NetDeck {
     long now = p.level().getGameTime();
     if (now < s.getLong("netUploadReady")) return false;
     int target = NetEncounter.targeted(p);
-    if (target < 0 || !NetEncounter.reachable(p, target)) return false;
-    if (NetEncounter.kind(p) == dev.cybernetics2077.forbidden.ForbiddenKind.VORAX
-        && tool == 1
-        && target < 4
-        && p.distanceToSqr(NetEncounter.node(p, target)) > 49) {
-      s.putString("info", "APPROACH // Remain within 7 blocks while linking a seal or cache.");
-      NetNetwork.send(p);
+    String failure = rejection(p, tool, target, now);
+    if (failure != null) {
+      NetFeedback.show(p, target, "REJECTED", failure);
       return false;
     }
-    if (tool == 1 && s.getInt("kind") < 2 && p.distanceToSqr(NetEncounter.node(p, target)) > 25) {
-      s.putString("info", "APPROACH // Link within 5 blocks.");
-      NetNetwork.send(p);
-      return false;
-    }
-    if (s.getInt("kind") == 0
-        && now < s.getLong("demoUntil")
-        && (tool == 2 || tool == 1 && target != 6)) {
-      s.putString("info", "WATCH // Let the replay finish first.");
-      NetNetwork.send(p);
-      return false;
-    }
-    if (tool == 3 && !NetPhase.valid(p, target, true)) return false;
     var queue = s.getList("netUploads", Tag.TAG_COMPOUND);
-    if (queue.size() >= QUEUE
-        || s.getFloat("netRam") < COST[tool]
-        || tool == 2 && now < s.getLong("anchorReady")) return false;
-    for (var raw : queue) {
-      var q = (CompoundTag) raw;
-      if (q.getInt("kind") == tool && q.getInt("target") == target) return false;
-      if ((tool == 2 || tool == 3) && q.getInt("kind") == tool) return false;
-    }
     long start =
         queue.isEmpty()
             ? now
@@ -100,7 +75,7 @@ public final class NetDeck {
     s.put("netUploads", queue);
     s.putFloat("netRam", s.getFloat("netRam") - COST[tool]);
     s.putLong("netUploadReady", now + 4);
-    NetNetwork.send(p);
+    NetFeedback.show(p, target, "QUEUED", NAME[tool] + " queued");
     return true;
   }
 
@@ -132,19 +107,64 @@ public final class NetDeck {
     queue.remove(0);
     s.put("netUploads", queue);
     int target = q.getInt("target"), tool = q.getInt("kind");
+    String failed = null;
+    var before = NetFeedback.result(s);
+    float integrityBefore = s.getFloat("integrity");
     if (q.getBoolean("interrupted")) {
-      s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
-      s.putString(
-          "info", "LINK INTERRUPTED // Stay unseen and within 7 blocks for the whole upload.");
+      failed =
+          s.getInt("kind") == 2
+              ? "Stay unseen and within 7 blocks throughout Link."
+              : "Stay in sight and within 5 blocks throughout Link.";
     } else if (tool == 3) {
-      if (!NetPhase.shift(p, target))
-        s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
-    } else if (NetEncounter.reachable(p, target)) NetEncounter.interact(p, tool, target);
-    else {
+      if (!NetPhase.shift(p, target)) failed = s.getString("info");
+    } else if (NetEncounter.reachable(p, target)) {
+      NetEncounter.interact(p, tool, target);
+      if (before.equals(NetFeedback.result(s)) || s.getFloat("integrity") < integrityBefore)
+        failed = s.getString("info");
+    } else failed = "Process out of range or behind cover.";
+    if (failed != null) {
       s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
-      s.putString("info", "UPLOAD INTERRUPTED // Process out of range or behind cover.");
-    }
+      NetFeedback.show(p, target, "INTERRUPTED", failed);
+    } else NetFeedback.show(p, target, "COMPLETE", NAME[tool] + " complete");
+
     NetNetwork.send(p);
+  }
+
+  private static String rejection(ServerPlayer p, int tool, int target, long now) {
+    var s = NetRuntime.data(p);
+    int k = s.getInt("kind");
+    if (target < 0 || !NetEncounter.reachable(p, target)) return "Aim at a visible objective.";
+    if (tool == 3) {
+      if (!NetPhase.valid(p, target, true)) return s.getString("info");
+    } else if (tool == 2) {
+      if (k == 0 && target >= 6) return "Anchor a memory; Link the Replay terminal.";
+      if (k == 1 && target < 4) return "Anchor a gate; Link the packet terminals.";
+      if (k == 2 && target != 4) return "Anchor VORAX's moving head.";
+      if (now < s.getLong("anchorReady")) return "Anchor recharging.";
+    } else {
+      if (k == 1 && target >= 4) return "Use Anchor to open a gate.";
+      if (k == 2 && target >= 4)
+        return target == 4 ? "Anchor VORAX; Link its seals." : "Use Phase Shift on a cyan node.";
+      int range = k == 2 ? 7 : 5;
+      if (p.distanceToSqr(NetEncounter.node(p, target)) > range * range)
+        return "Approach within " + range + " blocks to Link.";
+      if (k == 2 && NetEncounter.spotted(p)) return "Break VORAX's line of sight before linking.";
+      if (k == 2 && target < 3 && (s.getInt("disabled") & 1 << target) != 0)
+        return "Seal already released.";
+      if (k == 2 && target == 3 && s.getInt("disabled") != 7)
+        return "Release all three seals first.";
+    }
+    if (k == 0 && now < s.getLong("demoUntil") && (tool == 2 || tool == 1 && target != 6))
+      return "Watch the replay finish first.";
+    var queue = s.getList("netUploads", Tag.TAG_COMPOUND);
+    if (queue.size() >= QUEUE) return "Upload queue full.";
+    if (s.getFloat("netRam") < COST[tool]) return "Not enough RAM; wait for it to recover.";
+    for (var raw : queue) {
+      var q = (CompoundTag) raw;
+      if (q.getInt("kind") == tool && (q.getInt("target") == target || tool == 2 || tool == 3))
+        return "Already queued.";
+    }
+    return null;
   }
 
   private static int upload(ServerPlayer p, int tool) {

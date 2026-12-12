@@ -19,25 +19,25 @@ The avatar enters with **no physical items and no functioning cyberware**. Your 
 
 ![The Blackwall under pressure](../images/net-0.38.0/blackwall-frontal.png)
 
-![Automatic process read](../images/net-trials-0.43.0/automatic-scanner-read.png)
+![Automatic process read](../images/net-0.44.0/automatic-scanner-read.png)
 
 ## Beyond the wall
 
 Each connection reaches a private encounter with **PALINODE, MERCATOR or VORAX**. Uncharted Signal favors personalities you have not discovered; discovered signals can be selected at the chair.
 
-The chair supplies **scanning and a virtual cyberdeck**. Hold **V** to scan a process, scroll to a quickhack and left-click to upload. This interface is separate from your physical implants.
+The chair supplies **scanning and a virtual cyberdeck**. Aim at an objective and press **Use** for Link, Anchor or Phase Shift as appropriate; **Crouch + Use** on an archive memory Anchors its wave. The central prompt shows the action, upload progress and result. Hold **V** to scan a process, scroll to a quickhack and left-click to upload. This interface is separate from your physical implants.
 
 | Quickhack | RAM | Upload | Effect |
 | --- | --- | --- | --- |
 | Link / Sever | 1 | 0.4 s; VORAX 1.6 s | Link memories, collect/deliver packets or release a seal |
 | Anchor | 2 | 0.6 s | Archive wave: 15 s (24 s recharge); delivery gate or VORAX patrol: 8 s (12 s recharge) |
-| Phase Shift (VORAX) | 2 | 0.6 s | Teleport to a cyan phase node within 28 blocks. Recharge: 5 s |
+| Phase Shift (VORAX) | 2 | 0.6 s | Teleport to a cyan phase node within 34 blocks. Recharge: 5 s |
 
-The deck holds **8 RAM**, regenerates **2 RAM per second**, and queues up to **three uploads**. Aim within **28 blocks**. Pending uploads appear above their process; leaving range interrupts the upload and refunds its RAM. The scanner separates AI transmissions from verified process records. Process data is read automatically while the scanner is aimed at a visible target. Scanning costs no RAM and does not enter the upload queue.
+The deck holds **8 RAM**, regenerates **2 RAM per second**, and queues up to **three uploads**. Aim within **28 blocks**, or **34 blocks for Phase Shift**. Pending uploads appear above their process; leaving range interrupts the upload and refunds its RAM. The scanner separates AI transmissions from verified process records. Process data is read automatically while the scanner is aimed at a visible target. Scanning costs no RAM and does not enter the upload queue.
 
-The normal HUD shows integrity and a **three-segment boss bar** at the top centre. It starts full and drains one segment per completed recall round, delivery or released seal. VORAX still requires cache extraction after its bar empties. Detailed records, trace, RAM and tools appear while you hold the scanner.
+The normal HUD shows integrity and a **three-segment boss bar** at the top centre. It starts full and drains one segment per completed recall round, delivery or released seal. VORAX still requires cache extraction after its bar empties. Detailed records, RAM and tools appear while you hold the scanner.
 
-Your avatar has **100 integrity**. Mistakes, surveillance strikes and falling cost integrity. At zero integrity, you disconnect with 10 seconds of Weakness and Slowness; your saved physical health and inventory return. Encounters have a **8-minute encounter limit**.
+Your avatar has **100 integrity**. Mistakes, VORAX surveillance and falling cost integrity. At zero integrity, you disconnect with 10 seconds of Weakness and Slowness; your saved physical health and inventory return. Encounters have a **8-minute encounter limit**.
 
 Complete the encounter to secure its component, then return through the exit or uplink. The component appears in your physical inventory after returning. [Encounter guide](rogue-ai-encounters.md).
 

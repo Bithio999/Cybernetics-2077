@@ -113,7 +113,7 @@ public final class NetEntityRenderers {
             s.getInt("arenaX"),
             rendered,
             s.getLong("anchorUntil") > now,
-            s.getInt("alarm"),
+            s.getBoolean("spotted") ? 45 : 0,
             p,
             buffers);
         return;

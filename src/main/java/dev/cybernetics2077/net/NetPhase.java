@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
  * Fixed, server-resolved destinations: a virtual traversal program, never free-coordinate travel.
  */
 public final class NetPhase {
-  public static final int RANGE = 28, COOLDOWN = 100;
+  public static final int RANGE = 34, COOLDOWN = 100;
 
   public static Vec3 destination(ServerPlayer p, int index) {
     return VoraxArena.landing(index - VoraxArena.FIRST_NODE).add(NetEncounter.origin(p), 0, 0);
@@ -51,7 +51,7 @@ public final class NetPhase {
     s.putLong("phaseReady", now + COOLDOWN);
     s.putLong("phaseAt", now);
     s.putInt("phaseNode", index);
-    s.putString("info", "PHASE LINKED // Deck " + ((index - 5) / 3 + 1) + " · Trace retained");
+    s.putString("info", "PHASE LINKED // Deck " + ((index - 5) / 3 + 1));
     for (Vec3 v : new Vec3[] {from, to}) {
       p.serverLevel()
           .sendParticles(ParticleTypes.ELECTRIC_SPARK, v.x, v.y + 1, v.z, 22, .35, .75, .35, .06);

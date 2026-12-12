@@ -97,8 +97,9 @@ public final class ScannerClient {
     if (active()
         && frame.data() > .95
         && (net() ? focus <= -100 : focus >= 0)
-        && own.getFloat("ram") >= program.getInt("cost")
-        && program.getString("blocked").isEmpty()
+        && (net()
+            || own.getFloat("ram") >= program.getInt("cost")
+                && program.getString("blocked").isEmpty())
         && now - lastHack > 180_000_000L) {
       lastHack = now;
       if (net()) dev.cybernetics2077.client.net.NetClient.send(40 + program.getInt("kind"));
@@ -555,22 +556,8 @@ public final class ScannerClient {
     var eye = mc.player.getEyePosition();
     var end = eye.add(mc.player.getLookAngle().scale(28));
     double closest = 29;
-    for (int i = 0; i < dev.cybernetics2077.net.NetArena.count(s.getInt("kind")); i++) {
-      var position =
-          dev.cybernetics2077.net.NetEncounter.position(
-              s, i, mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false));
-      double x = position.x, z = position.z, y = position.y;
-      var hit =
-          new net.minecraft.world.phys.AABB(x - 1.15, y - 1, z - 1.15, x + 1.15, y + 2.5, z + 1.15)
-              .clip(eye, end);
-      if (hit.isPresent()
-          && eye.distanceTo(hit.get()) < closest
-          && dev.cybernetics2077.net.NetEncounter.visibleProcess(
-              mc.level, eye, position, mc.player, s.getInt("kind"), i, s.getInt("arenaX"))) {
-        closest = eye.distanceTo(hit.get());
-        focus = -100 - i;
-      }
-    }
+    int aimed = dev.cybernetics2077.net.NetEncounter.targeted(s, mc.player, mc.level.getGameTime());
+    if (aimed >= 0) focus = -100 - aimed;
     if (focus <= -100) {
       int node = -100 - focus;
       target.putString("name", dev.cybernetics2077.net.NetEncounter.name(s.getInt("kind"), node));
@@ -591,8 +578,7 @@ public final class ScannerClient {
             "verified",
             "PHASE SHIFT // Deck "
                 + ((node - 5) / 3 + 1)
-                + " · 2 RAM · 28m range · 5s recharge. Arrival pad marked in cyan. Trace is"
-                + " retained.");
+                + " · 2 RAM · 34m range · 5s recharge. Arrival pad marked in cyan.");
       }
       return;
     }
@@ -665,7 +651,9 @@ public final class ScannerClient {
                     + "%  ·  "
                     + s.getInt("progress")
                     + " / 3"
-                    + (s.getInt("kind") == 2 ? " · TRACE " + s.getInt("alarm") + "%" : "")
+                    + (s.getInt("kind") == 2 && s.getBoolean("spotted")
+                        ? " · SPOTTED · LINK DRAIN 6/s"
+                        : "")
                 : "BLACKWALL INGRESS",
         1410,
         796,
@@ -706,7 +694,7 @@ public final class ScannerClient {
     if (active() && focus <= -100) groups.computeIfAbsent(-100 - focus, i -> new ArrayList<>());
     for (var entry : groups.entrySet()) {
       int i = entry.getKey();
-      if (i < 0 || i >= dev.cybernetics2077.net.NetArena.count(s.getInt("kind"))) continue;
+      if (i < 0 || i >= dev.cybernetics2077.net.NetEncounter.count(s)) continue;
       var at =
           dev.cybernetics2077.net.NetEncounter.position(
                   s, i, mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(false))

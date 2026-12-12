@@ -1,5 +1,7 @@
 # Developer notes
 
+[Encounter routes, cover and tool feedback — 0.44.0](NET-ENCOUNTER-POLISH-0.44.0.md)
+
 [Recall, delivery and automatic scanning — 0.43.0](NET-TRIALS-0.43.0.md)
 
 [VORAX hunting shaft and Phase Shift — 0.42.0](VORAX-SHAFT-0.42.0.md)

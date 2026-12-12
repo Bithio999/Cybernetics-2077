@@ -30,7 +30,17 @@ class NetPressureTest {
       }
     assertTrue(NetPressure.gateOpen(200, 0, 2, 0, 4, 201));
     assertFalse(NetPressure.gateOpen(201, 0, 2, 0, 4, 201));
-    assertEquals(30, NetPressure.fee(0));
-    assertEquals(50, NetPressure.fee(2));
+    for (int round = 0; round < 3; round++) {
+      assertEquals(round + 1, NetPressure.gateRows(round));
+      assertEquals(246 + 12 * round, NetPressure.deliveryZ(round));
+      for (int gate = 0; gate < 9; gate++) {
+        assertEquals(236 + gate / 3 * 12, NetPressure.gateZ(gate));
+        for (int tick = 0; tick < 240; tick++)
+          assertEquals(
+              NetPressure.gateOpen(tick, 0, round, gate % 3, -1, 0),
+              NetPressure.gateOpen(tick + gate / 3 * 40, 0, round, gate, -1, 0));
+      }
+    }
+    assertEquals(270, NetPressure.deliveryZ(3));
   }
 }

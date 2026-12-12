@@ -10,7 +10,7 @@ class NetArenaTest {
   @Test
   void eachEncounterHasItsOwnTopologyAndEveryProcessHasAnAccessibleRoute() {
     assertEquals(7, NetArena.count(0));
-    assertEquals(8, NetArena.count(1));
+    assertEquals(13, NetArena.count(1));
     assertEquals(20, NetArena.count(2));
     for (int kind = 0; kind < 2; kind++) {
       var queue = new ArrayDeque<int[]>();

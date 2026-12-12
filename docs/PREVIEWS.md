@@ -1,5 +1,18 @@
 # Development preview archive
 
+## Encounter routes, cover and tool feedback — 0.44.0
+
+Native client captures with TaCZ and TaCZ Tweaks installed. Positions are arranged between uploads; these validate visuals and input, rather than manual encounter difficulty.
+
+[PALINODE cover shadow](images/net-0.44.0/palinode-cover-shadow.png) · [Sheltered view](images/net-0.44.0/palinode-sheltered.png) · [Scanner action prompt](images/net-0.44.0/automatic-scanner-read.png).
+
+[MERCATOR first row](images/net-0.44.0/mercator-routes.png) · [Second row](images/net-0.44.0/mercator-gate-row-2.png) · [Third row](images/net-0.44.0/mercator-gate-row-3.png) · [Completed terminal positions](images/net-0.44.0/mercator-delivered.png).
+
+[VORAX thinner cover](images/net-0.44.0/vorax-thin-cover.png) · [Selecting a node at 33 blocks](images/net-0.44.0/phase-shift-33m.png) · [Successful Phase Shift acknowledgement](images/net-0.44.0/phase-shift-complete.png).
+
+[Implementation](development/NET-ENCOUNTER-POLISH-0.44.0.md) · [Results and scope](review/results/net-encounters-0.44.0.json).
+
+
 ## Recall, delivery and automatic scanning — 0.43.0
 
 [PALINODE replay](images/net-trials-0.43.0/palinode-replay.png) · [Corruption wave](images/net-trials-0.43.0/palinode-corruption-wave.png) · [Automatic scanner data](images/net-trials-0.43.0/automatic-scanner-read.png) · [Restored archive](images/net-trials-0.43.0/palinode-restored.png).

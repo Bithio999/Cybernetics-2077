@@ -6,7 +6,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.*;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Simple rules, spatial execution. These trials never trust a client-supplied destination or
@@ -81,7 +80,6 @@ public final class NetTrials {
       s.putInt("packetSymbol", random.nextInt(3));
       s.putBoolean("carrying", false);
       s.putLong("deliveryClock", n);
-      s.putBoolean("shortcutUsed", false);
       NetEncounter.say(
           p,
           r == 0
@@ -127,7 +125,7 @@ public final class NetTrials {
             "Hold this moment.",
             "WAVE HELD // 15 seconds. Its position is fixed; stay out of the visible wave.");
       } else {
-        if (index < 4 || index > 6) {
+        if (index < 4 || index >= NetEncounter.count(p)) {
           NetEncounter.say(p, "", "Aim Anchor at a gate to hold it open.");
           return;
         }
@@ -195,30 +193,6 @@ public final class NetTrials {
           NetEncounter.say(
               p, "Read the label.", "WRONG TERMINAL // Packet retained. Match its symbol.");
         }
-      } else if (index == 7) {
-        int fee = NetPressure.fee(s.getInt("progress"));
-        if (!s.getBoolean("carrying") || s.getBoolean("shortcutUsed")) {
-          NetEncounter.say(
-              p, "", "The express relay needs a carried packet and can be used once per delivery.");
-          return;
-        }
-        if (s.getFloat("integrity") <= fee) {
-          NetEncounter.say(p, "", "Insufficient integrity for the displayed express fee.");
-          return;
-        }
-        int dest = 1;
-        for (int i = 0; i < 3; i++)
-          if (s.getIntArray("symbols")[i] == s.getInt("packetSymbol")) dest = i + 1;
-        spend(p, fee);
-        var v = NetEncounter.node(p, dest);
-        p.teleportTo(p.serverLevel(), v.x, 97, v.z - 3, Set.of(), p.getYRot(), p.getXRot());
-        p.setDeltaMovement(Vec3.ZERO);
-        p.fallDistance = 0;
-        s.putBoolean("shortcutUsed", true);
-        NetEncounter.say(
-            p,
-            "Convenience has a price.",
-            "EXPRESS FEE PAID // " + fee + " integrity. Link the matching terminal.");
       } else
         NetEncounter.say(p, "", "Use Anchor to hold this gate open, or wait for its cyan opening.");
     }
@@ -239,13 +213,17 @@ public final class NetTrials {
           + ". Carrying costs "
           + NetPressure.drainRate(s.getInt("progress"))
           + " integrity/s.";
-    if (index == 7)
-      return "EXPRESS RELAY // Link while carrying to skip the crossing. COST: "
-          + NetPressure.fee(s.getInt("progress"))
-          + " integrity. Once per delivery.";
     if (index >= 4) {
       long now = p.level().getGameTime();
-      int phase = Math.floorMod((int) (now - s.getLong("encounterStart") + (index - 4) * 80), 240),
+      int
+          phase =
+              Math.floorMod(
+                  (int)
+                      (now
+                          - s.getLong("encounterStart")
+                          + (index - 4) % 3 * 80
+                          - (index - 4) / 3 * 40),
+                  240),
           window = 110 - s.getInt("progress") * 20;
       boolean held = s.getInt("anchorNode") == index && now < s.getLong("anchorUntil"),
           open = heldGate(s, now, index - 4);
@@ -255,7 +233,9 @@ public final class NetTrials {
                   held ? s.getLong("anchorUntil") - now : 0, phase < window ? window - phase : 0)
               : 240 - phase;
       return "GATE "
-          + NetEncounter.letter(index - 4)
+          + ((index - 4) / 3 + 1)
+          + "."
+          + NetEncounter.letter((index - 4) % 3)
           + " // "
           + (open ? "OPEN · closes in " : "CLOSED · opens in ")
           + (long) Math.ceil(ticks / 20.0)
@@ -269,15 +249,17 @@ public final class NetTrials {
     var s = NetRuntime.data(p);
     long now = p.level().getGameTime();
     var pos = new BlockPos.MutableBlockPos();
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 9; i++) {
+      int z = NetPressure.gateZ(i);
       int x = s.getInt("arenaX") + NetArena.x(1, i + 4);
       boolean open =
           s.getBoolean("done")
+              || i / 3 >= NetPressure.gateRows(s.getInt("progress"))
               || heldGate(s, now, i)
-              || Math.abs(p.getX() - x) < 3 && Math.abs(p.getZ() - 236) < 1.3;
+              || Math.abs(p.getX() - x) < 3 && Math.abs(p.getZ() - z) < 1.3;
       for (int dx = -2; dx <= 2; dx++)
         for (int y = 97; y <= 100; y++) {
-          pos.set(x + dx, y, 236);
+          pos.set(x + dx, y, z);
           var state =
               open ? Blocks.AIR.defaultBlockState() : Blocks.RED_STAINED_GLASS.defaultBlockState();
           if (!p.level().getBlockState(pos).equals(state)) p.serverLevel().setBlock(pos, state, 18);
@@ -309,8 +291,7 @@ public final class NetTrials {
             && p.getY()
                 < NetArena.floor(0, (int) (p.getX() - NetEncounter.origin(p)), (int) p.getZ()) + 6
             && n >= s.getLong("waveHitReady")
-            && NetEncounter.visible(
-                p.level(), p.getEyePosition().add(0, 0, -6), p.getEyePosition(), p)) {
+            && !NetEncounter.waveBlocked(p.level(), p.getEyePosition(), p)) {
           s.putLong("waveHitReady", n + 35);
           NetRuntime.damage(p, 22);
           NetEncounter.say(
@@ -324,16 +305,19 @@ public final class NetTrials {
       long delta = Math.clamp(n - s.getLong("deliveryClock"), 0, 20);
       s.putLong("deliveryClock", n);
       if (s.getBoolean("carrying"))
-        spend(p, delta * NetPressure.drainRate(s.getInt("progress")) / 20f);
+        spend(
+            p,
+            delta * NetPressure.drainRate(s.getInt("progress")) / 20f,
+            "DELIVERY LOST // INTEGRITY EXHAUSTED");
     }
   }
 
-  private static void spend(ServerPlayer p, float amount) {
+  public static void spend(ServerPlayer p, float amount, String failure) {
     if (amount <= 0) return;
     var s = NetRuntime.data(p);
     float value = Math.max(0, s.getFloat("integrity") - amount);
     s.putFloat("integrity", value);
-    if (value <= 0) NetRuntime.fail(p, "DELIVERY LOST // INTEGRITY EXHAUSTED");
+    if (value <= 0) NetRuntime.fail(p, failure);
   }
 
   public static void openExitGates(ServerPlayer p) {
