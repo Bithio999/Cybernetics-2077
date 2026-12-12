@@ -84,24 +84,41 @@ public final class NetClient {
     PacketDistributor.sendToServer(new NetNetwork.Command(action));
   }
 
+  @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST)
+  public static void music(SelectMusicEvent e) {
+    // MusicManager stops its current track and retries the normal selection after departure.
+    if (inside()) e.overrideMusic(null);
+  }
+
   @SubscribeEvent
   public static void tick(ClientTickEvent.Post e) {
     var mc = Minecraft.getInstance();
     if (mc.level == null) {
       state = new CompoundTag();
       level = null;
+      NetFields.reset();
       if (sound != null) sound.stopLoop();
       sound = null;
       return;
     }
     if (level != mc.level) {
       level = mc.level;
+      NetFields.reset();
       arrived = mc.level.getGameTime();
       if (!inside()) {
-        if (sound != null) sound.stopLoop();
+        if (sound != null) {
+          sound.stopLoop();
+          // Cancel a pending handshake or transfer if the player disconnected mid-cue.
+          for (var cue :
+              new NetSound[] {
+                NetSound.BLACKWALL_BREACH, NetSound.BLACKWALL_TOUCH, NetSound.BLACKWALL_TRANSFER
+              }) mc.getSoundManager().stop(cue.event().getLocation(), null);
+        }
         sound = null;
       }
     }
+    if (inside() && mc.player != null && !mc.isPaused())
+      NetFields.gateAudio(state, mc.level.getGameTime());
     while (KEY.consumeClick()) if (inside()) send(0);
     if (inside()
         && (sound == null

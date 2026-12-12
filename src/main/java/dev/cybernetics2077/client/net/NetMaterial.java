@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.*;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 
 final class NetMaterial extends RenderStateShard {
-  static ShaderInstance shader;
+  static ShaderInstance shader, fieldShader;
   static final RenderType WALL = type("blackwall_membrane", false),
       GLOW = type("blackwall_filaments", true),
       GRID = type("net_lattice", true);
@@ -28,7 +28,29 @@ final class NetMaterial extends RenderStateShard {
             .createCompositeState(false));
   }
 
+  static final RenderType FIELD =
+      RenderType.create(
+          "net_hazard",
+          DefaultVertexFormat.POSITION_TEX_COLOR,
+          com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS,
+          131072,
+          false,
+          false,
+          RenderType.CompositeState.builder()
+              .setShaderState(new ShaderStateShard(() -> fieldShader))
+              .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+              .setCullState(NO_CULL)
+              .setDepthTestState(LEQUAL_DEPTH_TEST)
+              .setWriteMaskState(COLOR_WRITE)
+              .createCompositeState(false));
+
   static void register(RegisterShadersEvent e) throws java.io.IOException {
+    e.registerShader(
+        new ShaderInstance(
+            e.getResourceProvider(),
+            Cybernetics2077.id("net_hazard"),
+            DefaultVertexFormat.POSITION_TEX_COLOR),
+        s -> fieldShader = s);
     e.registerShader(
         new ShaderInstance(
             e.getResourceProvider(),

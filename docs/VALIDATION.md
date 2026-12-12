@@ -1,5 +1,13 @@
 # Validation
 
+## Blackwall and encounter audio and visuals (NeoForge 0.46.0)
+
+The clean NeoForge build passed 155 JVM tests, 43 Net GameTests and the release verifier. The gate test covers all nine lanes in each round, every cycle offset and Anchor expiry within a regular opening.
+
+The native client review started a Minecraft track before connecting, checked music suppression across the Net and verified that selection resumed after disconnect. With and without TaCZ and TaCZ Tweaks, Minecraft registered all 19 Net sound events and reported playback of the ambient loop, authentication, both halves of the crossing, gate opening and warning, a queued Anchor and PALINODE’s memory, warning, surge and hit. The tests used a virtual audio device. All 19 Vorbis files decoded without clipping. The [sound preview](media/net-audio-0.46.0.mp3) is an offline mix of those assets.
+
+The client review also captures the wave from above and behind cover, while held and in motion, and the four gate states. Run with `-I compat/validation.init.gradle -PcompatClientReview -PcompatFieldsReview` and the usual disposable review world. Check `passed.txt` in the review output.
+
 ## Rogue AI models (NeoForge 0.45.0)
 
 All 154 JVM tests passed, including the PALINODE replay timings and VORAX’s local frame through vertical turns. The clean production JAR passed the release verifier. The native review checked for the correct tracked avatar in each arena before capture and covered the scanner, packet display, patrolling serpent and held serpent. The camera and packet state are arranged in a disposable single-player world. The model changes are client-side only. No server rules, collision shapes, encounter timing or rewards changed.

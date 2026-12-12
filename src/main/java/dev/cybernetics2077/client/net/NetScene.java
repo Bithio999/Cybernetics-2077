@@ -146,6 +146,13 @@ public final class NetScene {
       draw(
           wall, NetMaterial.GLOW, boundary, e.getProjectionMatrix(), 1, time, contact, boundaryEye);
 
+      if (kind <= 1)
+        NetFields.render(
+            state,
+            mc.level.getGameTime() + (double) e.getPartialTick().getGameTimeDeltaPartialTick(false),
+            shifted,
+            e.getProjectionMatrix(),
+            local);
       processes(e);
     }
     RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -394,35 +401,7 @@ public final class NetScene {
           ring(out, m, x, y, z, 1.7f, .08f, tint);
         }
       } else if (kind == 1) {
-        if (i >= 4) {
-          boolean open = state.getBoolean("done") || NetTrials.heldGate(state, now, i - 4);
-          int cycle =
-              Math.floorMod(
-                  (int)
-                      (now - state.getLong("encounterStart") + (i - 4) % 3 * 80 - (i - 4) / 3 * 40),
-                  240);
-          boolean warning =
-              open
-                  && now >= state.getLong("anchorUntil")
-                  && cycle >= 90 - state.getInt("progress") * 20;
-          int gateColor = warning ? 0xffedbf70 : open ? 0xff72ead9 : 0xffed5778;
-          line(out, m, x - 2.6f, 97, z, x - 2.6f, 101.6f, z, .075f, gateColor);
-          line(out, m, x + 2.6f, 97, z, x + 2.6f, 101.6f, z, .075f, gateColor);
-          line(out, m, x - 2.6f, 101.6f, z, x + 2.6f, 101.6f, z, .07f, gateColor);
-          if (!open)
-            for (int row = 0; row < 8; row++)
-              line(
-                  out,
-                  m,
-                  x - 2.5f,
-                  97.1f + row * .55f,
-                  z - .03f,
-                  x + 2.5f,
-                  97.1f + row * .55f,
-                  z - .03f,
-                  .018f,
-                  0x90ed5778);
-        } else {
+        if (i < 4) {
           int[] symbols = state.getIntArray("symbols");
           int symbol =
               i == 0 ? state.getInt("packetSymbol") : symbols.length == 3 ? symbols[i - 1] : i - 1;
@@ -467,8 +446,6 @@ public final class NetScene {
       if (anchor)
         for (int r = 0; r < 3; r++) ring(out, m, x, y - .5f + r * .5f, z, 1.2f, .04f, 0xff8ef3ed);
     }
-    if (kind == 0 && !state.getBoolean("done") && now >= state.getLong("demoUntil"))
-      wave(out, m, state, now + e.getPartialTick().getGameTimeDeltaPartialTick(false));
     acknowledgement(out, m, state, now);
     if (kind == 2 && !state.getBoolean("done"))
       serpentVision(out, m, state, now + e.getPartialTick().getGameTimeDeltaPartialTick(false));
@@ -480,92 +457,6 @@ public final class NetScene {
       for (int i = 1; i < count; i++) route(out, m, origin, kind, order[i - 1], order[i], t, color);
     }
     buffers.endBatch(NetPolyMaterial.GLOW);
-  }
-
-  private static final int WAVE_COLS = 80, WAVE_ROWS = 13;
-  private static final boolean[][] blockedWave = new boolean[WAVE_COLS][WAVE_ROWS];
-  private static Object waveLevel;
-  private static int waveOrigin, waveFloor;
-  private static long waveTick = Long.MIN_VALUE;
-
-  private static void wave(
-      VertexConsumer out, Matrix4f m, net.minecraft.nbt.CompoundTag s, double now) {
-    var mc = Minecraft.getInstance();
-    double clock = NetTrials.waveClock(s, now);
-    int phase = NetPressure.wavePhase(clock, s.getInt("progress"));
-    if (phase >= 160) return;
-    double front = NetPressure.waveZ(clock, s.getInt("progress"));
-    float z = (float) (Double.isFinite(front) ? front : 216),
-        y = NetArena.floor(0, 0, (int) z) + 1.05f;
-    int origin = s.getInt("arenaX");
-    long tick = (long) now;
-    // A bounded mask refreshed at most once per two ticks; no per-frame world raycast grid.
-    if (waveLevel != mc.level
-        || waveOrigin != origin
-        || waveFloor != (int) y
-        || tick - waveTick >= 2
-        || tick < waveTick) {
-      waveLevel = mc.level;
-      waveOrigin = origin;
-      waveFloor = (int) y;
-      waveTick = tick;
-      for (int x = 0; x < WAVE_COLS; x++)
-        for (int row = 0; row < WAVE_ROWS; row++)
-          blockedWave[x][row] =
-              NetEncounter.waveBlocked(
-                  mc.level,
-                  new Vec3(origin - 28 + (x + .5) * .7, y + (row + .5) * .4, z),
-                  mc.player);
-    }
-    boolean warning = phase < 60;
-    for (int x = 0; x < WAVE_COLS; x++)
-      for (int row = 0; row < WAVE_ROWS; row++) {
-        float xx = origin - 28 + x * .7f, yy = y + row * .4f;
-        if (blockedWave[x][row]) {
-          // A cyan cut edge makes the sheltered silhouette legible instead of drawing through it.
-          int edge = 0xff80eadf;
-          if (x > 0 && !blockedWave[x - 1][row])
-            line(out, m, xx, yy, z, xx, yy + .4f, z, .025f, edge);
-          if (x + 1 < WAVE_COLS && !blockedWave[x + 1][row])
-            line(out, m, xx + .7f, yy, z, xx + .7f, yy + .4f, z, .025f, edge);
-          if (row > 0 && !blockedWave[x][row - 1])
-            line(out, m, xx, yy, z, xx + .7f, yy, z, .025f, edge);
-          if (row + 1 < WAVE_ROWS && !blockedWave[x][row + 1])
-            line(out, m, xx, yy + .4f, z, xx + .7f, yy + .4f, z, .025f, edge);
-          continue;
-        }
-        float ripple = (float) Math.sin(x * .65 - row * .8 + now * .12) * .07f;
-        int tint = warning ? 0x42eebc7d : 0x68fa526d;
-        // Small translucent cells form a continuous membrane, with traveling bright filaments.
-        out.addVertex(m, xx, yy, z + ripple).setColor(tint);
-        out.addVertex(m, xx + .7f, yy, z + ripple).setColor(tint);
-        out.addVertex(m, xx + .7f, yy + .4f, z + ripple).setColor(tint);
-        out.addVertex(m, xx, yy + .4f, z + ripple).setColor(tint);
-        if ((row + x / 5) % 3 == 0)
-          line(
-              out,
-              m,
-              xx,
-              yy + .2f,
-              z + ripple - .03f,
-              xx + .7f,
-              yy + .2f,
-              z + ripple - .03f,
-              .014f,
-              warning ? 0x80edbf70 : 0xc0ff9bad);
-        if ((x * 3 + row) % 13 == Math.floorMod((int) (now / 3), 13))
-          line(
-              out,
-              m,
-              xx + .1f,
-              yy,
-              z - .06f,
-              xx + .45f,
-              yy + .35f,
-              z - .06f,
-              .025f,
-              warning ? 0x90edbf70 : 0xe0ffc6d0);
-      }
   }
 
   private static void acknowledgement(

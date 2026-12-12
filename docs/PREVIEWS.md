@@ -1,5 +1,11 @@
 # Development preview archive
 
+## Blackwall and encounters — 0.46.0
+
+[Listen to the 40-second sound preview](media/net-audio-0.46.0.mp3) · [Wave dividing around cover](images/net-0.46.0/parting.png) · [Sheltered view](images/net-0.46.0/shelter.png) · [Closed](images/net-0.46.0/closed.png) · [Open](images/net-0.46.0/open.png) · [Closing](images/net-0.46.0/warning.png) · [Anchored](images/net-0.46.0/anchor.png)
+
+The audio preview mixes the shipped sounds into a short sequence. It starts with the Blackwall, authentication and crossing, then moves to PALINODE at 0:16, MERCATOR at 0:26 and VORAX at 0:31. In play, distance, cover and your volume settings affect the mix. The screenshots come from the Minecraft client.
+
 ## Rogue AI models — 0.45.0
 
 [In-game motion](media/rogue-ai-0.45.0.mp4) · [PALINODE](images/net-0.45.0/palinode.png) · [Scanner view](images/net-0.45.0/palinode-scanner.png) · [MERCATOR carrying a packet symbol](images/net-0.45.0/mercator-packet.png) · [VORAX on patrol](images/net-0.45.0/vorax.png) · [VORAX under Anchor](images/net-0.45.0/vorax-held.png)

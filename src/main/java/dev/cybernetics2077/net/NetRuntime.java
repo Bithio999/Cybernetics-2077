@@ -10,7 +10,6 @@ import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.*;
 import net.minecraft.server.level.*;
-import net.minecraft.sounds.*;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.phys.Vec3;
@@ -512,9 +511,7 @@ public final class NetRuntime {
       s.putLong("breachStart", n);
       s.putLong("breachEnd", n + 120);
       s.putLong("window", n + 720);
-      p.serverLevel()
-          .playSound(
-              null, p.blockPosition(), NetContent.BREACH.get(), SoundSource.BLOCKS, .8f, .84f);
+      NetSound.BLACKWALL_BREACH.play(p, .54f, 1);
       NetNetwork.send(p);
     }
   }
@@ -532,9 +529,7 @@ public final class NetRuntime {
     s.putLong("crossEnd", n + NetRules.CROSS_TICKS);
     s.putDouble("crossX", Math.clamp(p.getX(), -3.5, 3.5));
     p.stopUsingItem();
-    p.serverLevel()
-        .playSound(
-            null, p.blockPosition(), NetContent.BREACH.get(), SoundSource.AMBIENT, .6f, 1.25f);
+    NetSound.BLACKWALL_TOUCH.play(p, .72f, 1);
     NetNetwork.send(p);
     return true;
   }
@@ -550,11 +545,7 @@ public final class NetRuntime {
     p.teleportTo(p.serverLevel(), x + s.getDouble("crossX"), 97, 210.1, Set.of(), 180, 0);
     p.setDeltaMovement(Vec3.ZERO);
     p.fallDistance = 0;
-    p.playNotifySound(
-        net.minecraft.sounds.SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(),
-        SoundSource.AMBIENT,
-        .65f,
-        .65f);
+    NetSound.BLACKWALL_TRANSFER.play(p, .72f, 1);
     s.putLong("rescueReady", p.level().getGameTime() + 40);
     var ai = NetContent.ROGUE.get().create(p.serverLevel());
     ai.owner(p.getUUID());

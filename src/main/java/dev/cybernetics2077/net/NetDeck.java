@@ -125,7 +125,10 @@ public final class NetDeck {
     if (failed != null) {
       s.putFloat("netRam", Math.min(RAM, s.getFloat("netRam") + q.getInt("cost")));
       NetFeedback.show(p, target, "INTERRUPTED", failed);
-    } else NetFeedback.show(p, target, "COMPLETE", NAME[tool] + " complete");
+    } else {
+      NetSound.completed(p, tool, target);
+      NetFeedback.show(p, target, "COMPLETE", NAME[tool] + " complete");
+    }
 
     NetNetwork.send(p);
   }

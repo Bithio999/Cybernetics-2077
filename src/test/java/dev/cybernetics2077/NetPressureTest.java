@@ -43,4 +43,20 @@ class NetPressureTest {
     }
     assertEquals(270, NetPressure.deliveryZ(3));
   }
+
+  @Test
+  void gateCountdownIncludesTheOpenWindowAtAnchorExpiry() {
+    for (int round = 0; round < 3; round++)
+      for (int lane = 0; lane < 9; lane++)
+        for (long now = 1000; now < 1240; now++)
+          for (int hold : new int[] {0, 1, 160}) {
+            int left = NetPressure.gateTicks(now, 1000, round, lane, lane + 4, now + hold);
+            assertNotEquals(0, left);
+            for (int dt : new int[] {0, Math.abs(left) - 1, Math.abs(left)}) {
+              long phase = Math.floorMod(now + dt - 1000 + lane % 3 * 80 - lane / 3 * 40, 240);
+              boolean open = dt < hold || phase < 110 - 20 * round;
+              assertEquals(open, dt == Math.abs(left) ? left < 0 : left > 0);
+            }
+          }
+  }
 }

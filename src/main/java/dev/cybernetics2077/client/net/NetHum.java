@@ -1,6 +1,6 @@
 package dev.cybernetics2077.client.net;
 
-import dev.cybernetics2077.net.NetContent;
+import dev.cybernetics2077.net.NetSound;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.sounds.SoundSource;
@@ -16,7 +16,7 @@ final class NetHum extends AbstractTickableSoundInstance {
   }
 
   NetHum() {
-    super(NetContent.HUM.get(), SoundSource.AMBIENT, RandomSource.create());
+    super(NetSound.BLACKWALL_AMBIENCE.event(), SoundSource.AMBIENT, RandomSource.create());
     looping = true;
     delay = 0;
     relative = true;
@@ -32,9 +32,14 @@ final class NetHum extends AbstractTickableSoundInstance {
       if (volume < .004f) stop();
       return;
     }
-    double distance = Math.abs(mc.player.getZ() - 128);
-    float target = (float) (.12 + .55 * Math.exp(-distance / 54));
-    volume += (target - volume) * .035f;
+    var state = NetClient.state;
+    boolean arena = state.getBoolean("arena");
+    double distance = Math.abs(mc.player.getZ() - (arena ? 208 : 128));
+    double target =
+        arena ? .10 + .22 * Math.exp(-distance / 16) : .14 + .48 * Math.exp(-distance / 36);
+    // Leave room for the contact transient, transfer and memory tones.
+    if (state.getLong("crossEnd") > mc.level.getGameTime()) target *= .27;
+    volume += (target - volume) * (target < volume ? .19f : .052f);
     pitch = 1;
   }
 

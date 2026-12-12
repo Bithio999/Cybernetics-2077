@@ -12,10 +12,14 @@ The avatar enters with **no physical items and no functioning cyberware**. Your 
 
 ## Cross the Blackwall
 
+Minecraft music stops when you connect and can play again after you leave. The Blackwall grows louder as you approach. Use **Ambient/Environment** to adjust it.
+
 1. Connect at the chair and use the ingress terminal in front of the wall.
 2. With **Street Cred 50**, start the **6-second authentication**. There are no relay or cyberdeck requirements.
 3. During the following **30 seconds**, face the middle of the wall and press **Use**.
-4. Your avatar holds a hand against the membrane. During a **4-second transition**, interference and a sound cue accompany one teleport; you arrive facing the wall with your hand still touching it.
+4. Your avatar holds a hand against the membrane during the **4-second transition**. A low impact marks the transfer. You arrive facing the wall with your hand still touching it.
+
+[Listen to the Blackwall and encounter cues](../media/net-audio-0.46.0.mp3)
 
 ![The Blackwall under pressure](../images/net-0.38.0/blackwall-frontal.png)
 

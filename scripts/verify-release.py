@@ -81,14 +81,24 @@ with PortZip(jar) as z:
         assert json.loads(z.read('data/cybernetics2077/dimension_type/net.json'))['effects']=='cybernetics2077:net'
         assert 'data/minecraft/worldgen/world_preset/flat.json' not in names, 'Test world preset leaked into release'
         for ext in ('fsh','vsh','json'):
-            assert 'assets/cybernetics2077/shaders/core/blackwall.'+ext in names
+            for shader in ('blackwall','net_hazard'):
+                assert f'assets/cybernetics2077/shaders/core/{shader}.{ext}' in names
         for item in ('netrunning_chair','temporal_echo_regulator','distributed_pain_matrix','predatory_motor_lattice','palinode_component','mercator_component','vorax_component'):
             assert f'assets/cybernetics2077/models/item/{item}.json' in names
             assert 'item.cybernetics2077.'+item in language or 'block.cybernetics2077.'+item in language
             sprite=z.read(f'assets/cybernetics2077/textures/item/{item}.png')
             assert struct.unpack('>II',sprite[16:24])==(32,32)
         assert 'data/minecraft/worldgen/world_preset/flat.json' not in names, 'Review dimension preset shipped'
-        for name in ('blackwall_ambience','blackwall_breach'):
+        for cls in ('client/net/NetFields', 'net/NetSound'):
+            assert f'dev/cybernetics2077/{cls}.class' in names
+        sounds=json.loads(z.read('assets/cybernetics2077/sounds.json'))
+        for name in ('blackwall_ambience','blackwall_breach','blackwall_touch','blackwall_transfer',
+                     'net_upload','net_reject','net_anchor','net_phase','net_secured',
+                     'palinode_memory','palinode_warning','palinode_surge','palinode_hit',
+                     'mercator_packet','mercator_delivery','mercator_gate','mercator_warning',
+                     'vorax_lock','vorax_seal'):
+            assert sounds[name]['subtitle'] in language
+            assert sounds[name]['sounds'][0]['name']=='cybernetics2077:'+name
             assert z.read('assets/cybernetics2077/sounds/'+name+'.ogg').startswith(b'OggS')
         for name in ('neural_body','palinode'):
             assert json.loads(z.read('data/cybernetics2077/loot_table/entities/'+name+'.json'))['pools']==[]

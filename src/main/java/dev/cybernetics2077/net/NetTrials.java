@@ -4,7 +4,6 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.*;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -43,6 +42,8 @@ public final class NetTrials {
     s.putLong("demoStart", n + 30);
     s.putLong("demoUntil", n + 30 + s.getInt("sequenceLength") * 24);
     s.putLong("waveEpoch", s.getLong("demoUntil"));
+    s.remove("waveWarningPlayed");
+    s.remove("waveSurgePlayed");
     s.putLong("wavePaused", 0);
     s.putLong("waveHoldStart", -1);
     s.putLong("anchorUntil", 0);
@@ -215,23 +216,16 @@ public final class NetTrials {
           + " integrity/s.";
     if (index >= 4) {
       long now = p.level().getGameTime();
-      int
-          phase =
-              Math.floorMod(
-                  (int)
-                      (now
-                          - s.getLong("encounterStart")
-                          + (index - 4) % 3 * 80
-                          - (index - 4) / 3 * 40),
-                  240),
-          window = 110 - s.getInt("progress") * 20;
-      boolean held = s.getInt("anchorNode") == index && now < s.getLong("anchorUntil"),
-          open = heldGate(s, now, index - 4);
-      long ticks =
-          open
-              ? Math.max(
-                  held ? s.getLong("anchorUntil") - now : 0, phase < window ? window - phase : 0)
-              : 240 - phase;
+      int remaining =
+          NetPressure.gateTicks(
+              now,
+              s.getLong("encounterStart"),
+              s.getInt("progress"),
+              index - 4,
+              s.getInt("anchorNode"),
+              s.getLong("anchorUntil"));
+      boolean open = remaining > 0;
+      int ticks = Math.abs(remaining);
       return "GATE "
           + ((index - 4) / 3 + 1)
           + "."
@@ -276,16 +270,27 @@ public final class NetTrials {
         int i = (int) ((n - start) / 24);
         int[] order = s.getIntArray("order");
         if (i < order.length) {
-          var v = NetEncounter.node(p, order[i]);
-          p.playNotifySound(
-              SoundEvents.NOTE_BLOCK_CHIME.value(),
-              SoundSource.BLOCKS,
-              .7f,
-              .65f + order[i] * .14f);
+          NetSound.PALINODE_MEMORY.play(p, .59f, NetSound.memoryPitch(order[i]));
         }
       }
       if (n >= s.getLong("demoUntil")) {
-        double z = NetPressure.waveZ(waveClock(s, n), s.getInt("progress"));
+        int round = s.getInt("progress");
+        double clock = waveClock(s, n);
+        long sweep = 1 + (long) clock / NetPressure.wavePeriod(round);
+        double z = NetPressure.waveZ(clock, round);
+        if (NetPressure.wavePhase(clock, round) == 0 && s.getLong("waveWarningPlayed") != sweep) {
+          NetSound.PALINODE_WARNING.play(p, .42f, 1);
+          s.putLong("waveWarningPlayed", sweep);
+        }
+        if (Double.isFinite(z)
+            && n >= s.getLong("anchorUntil")
+            && p.getZ() - z <= 7
+            && p.getZ() >= z - 1.6
+            && s.getLong("waveSurgePlayed") != sweep) {
+          NetSound.PALINODE_SURGE.play(
+              p, NetEncounter.waveBlocked(p.level(), p.getEyePosition(), p) ? .18f : .47f, 1);
+          s.putLong("waveSurgePlayed", sweep);
+        }
         if (Double.isFinite(z)
             && Math.abs(p.getZ() - z) < 1.6
             && p.getY()
@@ -293,6 +298,7 @@ public final class NetTrials {
             && n >= s.getLong("waveHitReady")
             && !NetEncounter.waveBlocked(p.level(), p.getEyePosition(), p)) {
           s.putLong("waveHitReady", n + 35);
+          NetSound.PALINODE_HIT.play(p, .54f, 1);
           NetRuntime.damage(p, 22);
           NetEncounter.say(
               p,

@@ -18,20 +18,6 @@ import net.neoforged.neoforge.registries.*;
 public final class NetContent {
   public static final ResourceKey<Level> NET =
       ResourceKey.create(Registries.DIMENSION, Cybernetics2077.id("net"));
-  private static final DeferredRegister<net.minecraft.sounds.SoundEvent> SOUNDS =
-      DeferredRegister.create(Registries.SOUND_EVENT, Cybernetics2077.ID);
-  public static final Supplier<net.minecraft.sounds.SoundEvent> HUM =
-      SOUNDS.register(
-          "blackwall_ambience",
-          () ->
-              net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
-                  Cybernetics2077.id("blackwall_ambience")));
-  public static final Supplier<net.minecraft.sounds.SoundEvent> BREACH =
-      SOUNDS.register(
-          "blackwall_breach",
-          () ->
-              net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
-                  Cybernetics2077.id("blackwall_breach")));
   private static final DeferredRegister<Block> BLOCKS =
       DeferredRegister.create(Registries.BLOCK, Cybernetics2077.ID);
   private static final DeferredRegister<Item> ITEMS =
@@ -115,7 +101,7 @@ public final class NetContent {
                   .build("cybernetics2077:palinode"));
 
   public static void register(IEventBus bus) {
-    SOUNDS.register(bus);
+    NetSound.register(bus);
     BLOCKS.register(bus);
     ITEMS.register(bus);
     ENTITIES.register(bus);

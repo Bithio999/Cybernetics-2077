@@ -2,7 +2,6 @@ package dev.cybernetics2077.net;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.*;
 
 /** Short, authoritative acknowledgements, independent of the encounter dialogue. */
 public final class NetFeedback {
@@ -16,14 +15,11 @@ public final class NetFeedback {
     f.putLong("at", now);
     f.putLong("until", now + (status.equals("QUEUED") ? 20 : 50));
     s.put("toolFeedback", f);
-    if (!status.equals("QUEUED"))
-      p.playNotifySound(
-          status.equals("COMPLETE")
-              ? SoundEvents.NOTE_BLOCK_CHIME.value()
-              : SoundEvents.NOTE_BLOCK_BASS.value(),
-          SoundSource.PLAYERS,
-          .35f,
-          status.equals("COMPLETE") ? 1.5f : .7f);
+    if (status.equals("QUEUED")) NetSound.NET_UPLOAD.play(p, .35f, 1);
+    else if (!status.equals("COMPLETE") && now >= s.getLong("netErrorReady")) {
+      NetSound.NET_REJECT.play(p, .43f, 1);
+      s.putLong("netErrorReady", now + 8);
+    }
     NetNetwork.send(p);
   }
 

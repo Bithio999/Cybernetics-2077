@@ -17,9 +17,16 @@ public final class NetPressure {
 
   public static boolean gateOpen(
       long now, long start, int round, int lane, int held, long holdEnd) {
-    return held == lane + 4 && now < holdEnd
-        || Math.floorMod(now - start + lane % 3 * 80 - lane / 3 * 40, 240)
-            < 110 - Math.clamp(round, 0, 2) * 20;
+    return gateTicks(now, start, round, lane, held, holdEnd) > 0;
+  }
+
+  /** Positive while open, negative while closed. Include any regular opening joined by Anchor. */
+  public static int gateTicks(long now, long start, int round, int lane, int held, long holdEnd) {
+    long until = held == lane + 4 ? Math.max(now, holdEnd) : now;
+    int phase = Math.floorMod(until - start + lane % 3 * 80 - lane / 3 * 40, 240);
+    int window = 110 - Math.clamp(round, 0, 2) * 20;
+    if (until > now) return (int) (until - now) + Math.max(0, window - phase);
+    return phase < window ? window - phase : phase - 240;
   }
 
   public static int drainRate(int round) {

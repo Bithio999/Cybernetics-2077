@@ -354,6 +354,10 @@ public final class NetEncounter {
     }
     NetSerpent.tick(p);
     boolean spotted = spotted(p);
+    if (spotted && !s.getBoolean("spotted") && n >= s.getLong("lockSoundReady")) {
+      NetSound.VORAX_LOCK.play(p, .56f, 1);
+      s.putLong("lockSoundReady", n + 40);
+    }
     if (spotted) NetSerpent.notice(p);
     s.putBoolean("spotted", spotted);
     long delta = Math.clamp(n - s.getLong("watchClock"), 0, 1);

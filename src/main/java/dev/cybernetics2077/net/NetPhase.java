@@ -4,7 +4,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.*;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -55,9 +54,6 @@ public final class NetPhase {
     for (Vec3 v : new Vec3[] {from, to}) {
       p.serverLevel()
           .sendParticles(ParticleTypes.ELECTRIC_SPARK, v.x, v.y + 1, v.z, 22, .35, .75, .35, .06);
-      p.serverLevel()
-          .playSound(
-              null, v.x, v.y, v.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, .45f, 1.6f);
     }
     NetNetwork.send(p);
     return true;

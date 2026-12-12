@@ -43,5 +43,158 @@
         "stream": false
       }
     ]
+  },
+  "blackwall_touch": {
+    "subtitle": "subtitles.cybernetics2077.blackwall_touch",
+    "sounds": [
+      {
+        "name": "cybernetics2077:blackwall_touch",
+        "stream": false
+      }
+    ]
+  },
+  "blackwall_transfer": {
+    "subtitle": "subtitles.cybernetics2077.blackwall_transfer",
+    "sounds": [
+      {
+        "name": "cybernetics2077:blackwall_transfer",
+        "stream": false
+      }
+    ]
+  },
+  "net_upload": {
+    "subtitle": "subtitles.cybernetics2077.net_upload",
+    "sounds": [
+      {
+        "name": "cybernetics2077:net_upload",
+        "stream": false
+      }
+    ]
+  },
+  "net_reject": {
+    "subtitle": "subtitles.cybernetics2077.net_reject",
+    "sounds": [
+      {
+        "name": "cybernetics2077:net_reject",
+        "stream": false
+      }
+    ]
+  },
+  "net_anchor": {
+    "subtitle": "subtitles.cybernetics2077.net_anchor",
+    "sounds": [
+      {
+        "name": "cybernetics2077:net_anchor",
+        "stream": false
+      }
+    ]
+  },
+  "net_phase": {
+    "subtitle": "subtitles.cybernetics2077.net_phase",
+    "sounds": [
+      {
+        "name": "cybernetics2077:net_phase",
+        "stream": false
+      }
+    ]
+  },
+  "net_secured": {
+    "subtitle": "subtitles.cybernetics2077.net_secured",
+    "sounds": [
+      {
+        "name": "cybernetics2077:net_secured",
+        "stream": false
+      }
+    ]
+  },
+  "palinode_memory": {
+    "subtitle": "subtitles.cybernetics2077.palinode_memory",
+    "sounds": [
+      {
+        "name": "cybernetics2077:palinode_memory",
+        "stream": false
+      }
+    ]
+  },
+  "palinode_warning": {
+    "subtitle": "subtitles.cybernetics2077.palinode_warning",
+    "sounds": [
+      {
+        "name": "cybernetics2077:palinode_warning",
+        "stream": false
+      }
+    ]
+  },
+  "palinode_surge": {
+    "subtitle": "subtitles.cybernetics2077.palinode_surge",
+    "sounds": [
+      {
+        "name": "cybernetics2077:palinode_surge",
+        "stream": false
+      }
+    ]
+  },
+  "palinode_hit": {
+    "subtitle": "subtitles.cybernetics2077.palinode_hit",
+    "sounds": [
+      {
+        "name": "cybernetics2077:palinode_hit",
+        "stream": false
+      }
+    ]
+  },
+  "mercator_packet": {
+    "subtitle": "subtitles.cybernetics2077.mercator_packet",
+    "sounds": [
+      {
+        "name": "cybernetics2077:mercator_packet",
+        "stream": false
+      }
+    ]
+  },
+  "mercator_delivery": {
+    "subtitle": "subtitles.cybernetics2077.mercator_delivery",
+    "sounds": [
+      {
+        "name": "cybernetics2077:mercator_delivery",
+        "stream": false
+      }
+    ]
+  },
+  "mercator_gate": {
+    "subtitle": "subtitles.cybernetics2077.mercator_gate",
+    "sounds": [
+      {
+        "name": "cybernetics2077:mercator_gate",
+        "stream": false
+      }
+    ]
+  },
+  "mercator_warning": {
+    "subtitle": "subtitles.cybernetics2077.mercator_warning",
+    "sounds": [
+      {
+        "name": "cybernetics2077:mercator_warning",
+        "stream": false
+      }
+    ]
+  },
+  "vorax_lock": {
+    "subtitle": "subtitles.cybernetics2077.vorax_lock",
+    "sounds": [
+      {
+        "name": "cybernetics2077:vorax_lock",
+        "stream": false
+      }
+    ]
+  },
+  "vorax_seal": {
+    "subtitle": "subtitles.cybernetics2077.vorax_seal",
+    "sounds": [
+      {
+        "name": "cybernetics2077:vorax_seal",
+        "stream": false
+      }
+    ]
   }
 }
